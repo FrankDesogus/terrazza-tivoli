@@ -1,0 +1,25 @@
+---
+/** Icona decorativa in linea: il significato è sempre dato dal testo accanto. */
+import { iconBody, type IconName } from '../../lib/icons.ts';
+
+interface Props {
+  name: IconName;
+  class?: string;
+  strokeWidth?: number;
+}
+
+const { name, class: className, strokeWidth = 1.6 } = Astro.props;
+---
+
+<svg
+  class:list={['icon', className]}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={iconBody(name)}
+/>

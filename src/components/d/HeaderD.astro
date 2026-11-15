@@ -1,0 +1,70 @@
+---
+/**
+ * Demo D — intestazione.
+ * Smartphone: il disegno del logo in un riquadro bianco, il nome e le lingue;
+ * non resta fissa, perché la navigazione è nella barra in basso.
+ * Schermi larghi: barra fissa con le voci di navigazione e "Chiedi disponibilità".
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { showAvailability } from '../../config/availability.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import LangSwitch from '../shared/LangSwitch.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  /** Indirizzo del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { route, lang, requestHref } = Astro.props;
+const t = useT(lang);
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('d', lang, anchor));
+
+const links = (
+  [
+    ['rooms', t.nav.rooms],
+    ['services', t.nav.services],
+    ['gallery', t.nav.gallery],
+    ['directions', t.nav.location],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+---
+
+<header class="d-header">
+  <div class="d-wrap d-header__bar">
+    <a class="d-brand" href={homePath('d', lang)}>
+      {/* Solo la finestra ad arco (ritaglio della parte alta del logo): il nome è scritto accanto. */}
+      <span class="d-brand__mark">
+        <Image src={logo} alt="" width={58} height={60} fit="cover" position="top" densities={[1, 2, 3]} loading="eager" />
+      </span>
+      <span class="d-brand__text">
+        <span class="d-brand__name">{site.name}</span>
+        <span class="d-brand__place">{site.city}</span>
+      </span>
+      <span class="sr-only">– {t.a11y.home}</span>
+    </a>
+
+    <nav class="d-header__nav" aria-label={t.a11y.mainNav} data-d-spy>
+      <ul>
+        {
+          links.map(([anchor, label]) => (
+            <li>
+              <a href={href(anchor)}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <LangSwitch route={route} lang={lang} class="d-lang" />
+
+    <a class="btn btn--primary d-header__cta" href={requestHref}>{t.rooms.request}</a>
+  </div>
+</header>

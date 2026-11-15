@@ -1,0 +1,77 @@
+---
+/**
+ * Demo G — piè di pagina, con la luce della notte: logo, indice "classico"
+ * delle sezioni (per chi non segue la giornata), dati legali e privacy.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { showAvailability } from '../../config/availability.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, privacyPath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import LegalLines from '../shared/LegalLines.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('g', lang, anchor));
+
+const links = (
+  [
+    ['rooms', t.nav.rooms],
+    ['services', t.nav.services],
+    ['tivoli', t.nav.tivoli],
+    ['directions', t.nav.directions],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+
+const year = new Date().getFullYear();
+---
+
+<footer class="g-footer" data-light="night" data-light-zone>
+  <div class="g-wrap g-footer__grid">
+    <div class="g-footer__brand">
+      <a href={homePath('g', lang)} class="g-footer__logo" aria-label={`${site.name} – ${t.a11y.home}`}>
+        <Image src={logo} alt="" width={132} densities={[1, 2]} loading="lazy" />
+      </a>
+      <p>
+        {site.name}<br />
+        {site.city} ({site.province})
+      </p>
+    </div>
+
+    <nav class="g-footer__nav" aria-label={t.a11y.footerNav}>
+      <p class="g-label">{c.footer.index}</p>
+      <ul>
+        {
+          links.map(([anchor, label]) => (
+            <li>
+              <a href={href(anchor)}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="g-footer__legal">
+      <LegalLines lang={lang} />
+      <p>
+        <a href={privacyPath('g', lang)}>{t.footer.privacy}</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="g-wrap g-footer__base">
+    <p>© {year} {site.name}. {t.footer.rights}</p>
+    <p>{t.footer.noTracking}</p>
+  </div>
+</footer>

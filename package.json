@@ -1,0 +1,41 @@
+{
+  "name": "la-terrazza-tivoli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sito vetrina de La Terrazza (Tivoli): otto proposte statiche a confronto, compatibili con Cloudflare Pages.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && node scripts/check-assets.mjs",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/caveat": "^5.3.0",
+    "@fontsource-variable/cormorant-garamond": "5.3.0",
+    "@fontsource-variable/figtree": "5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/instrument-sans": "5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/dm-serif-display": "^5.3.0",
+    "@fontsource/marcellus": "^5.3.0",
+    "astro": "7.4.12"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.0",
+    "@types/node": "^22.0.0",
+    "lucide-static": "^1.72.0",
+    "playwright-core": "1.65.0",
+    "typescript": "6.0.3"
+  }
+}

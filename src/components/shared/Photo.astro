@@ -1,0 +1,100 @@
+---
+/**
+ * Fotografia responsive.
+ * Genera AVIF e WebP in più larghezze, con JPEG di riserva, a partire dai file
+ * in src/assets/photos. Il testo alternativo arriva da src/data/photos.ts.
+ *
+ * `ratio` ritaglia con il CSS (riquadro a proporzioni fisse).
+ * `crop`  ritaglia già in fase di build: utile quando il riquadro è molto
+ *         diverso dall'originale (es. fascia orizzontale da una foto verticale).
+ */
+import { Picture } from 'astro:assets';
+import { getPhoto, type PhotoId } from '../../data/photos.ts';
+import type { Lang } from '../../i18n/index.ts';
+
+interface Props {
+  id: PhotoId;
+  lang: Lang;
+  /** Larghezza occupata nelle varie finestre, es. "(min-width: 60rem) 40vw, 92vw". */
+  sizes: string;
+  widths?: number[];
+  ratio?: '1x1' | '4x5' | '3x4' | '2x3' | '3x2' | '4x3' | '16x9' | '21x9';
+  crop?: { ratio: number; position?: 'top' | 'centre' | 'bottom' };
+  /** true per l'immagine principale della pagina: caricata subito e con priorità. */
+  eager?: boolean;
+  /** Per sostituire il testo alternativo ('' se l'immagine è puramente decorativa). */
+  alt?: string;
+  class?: string;
+}
+
+const DEFAULT_WIDTHS = [400, 640, 960, 1280, 1600, 1920];
+
+const {
+  id,
+  lang,
+  sizes,
+  widths = DEFAULT_WIDTHS,
+  ratio,
+  crop,
+  eager = false,
+  alt,
+  class: className,
+} = Astro.props;
+
+const photo = getPhoto(id);
+const source = photo.src;
+
+// Mai ingrandire: si usano solo larghezze fino a quella del file originale.
+const usable = widths.filter((w) => w <= source.width);
+const largestRequested = Math.max(...widths);
+if (usable.length === 0 || (largestRequested > source.width && !usable.includes(source.width))) {
+  usable.push(source.width);
+}
+usable.sort((a, b) => a - b);
+const maxWidth = usable[usable.length - 1] ?? source.width;
+
+const cropProps = crop
+  ? {
+      width: maxWidth,
+      height: Math.round(maxWidth / crop.ratio),
+      fit: 'cover' as const,
+      position: crop.position ?? 'centre',
+    }
+  : {};
+
+const framed = Boolean(ratio);
+const focusClass = photo.focus && framed ? `focus-${photo.focus}` : undefined;
+---
+
+{
+  framed ? (
+    <div class:list={['frame', `ar-${ratio}`, focusClass, className]}>
+      <Picture
+        src={source}
+        alt={alt ?? photo.alt[lang]}
+        formats={['avif', 'webp']}
+        fallbackFormat="jpeg"
+        widths={usable}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding={eager ? 'sync' : 'async'}
+        fetchpriority={eager ? 'high' : undefined}
+        {...cropProps}
+      />
+    </div>
+  ) : (
+    <Picture
+      src={source}
+      alt={alt ?? photo.alt[lang]}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpeg"
+      widths={usable}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'sync' : 'async'}
+      fetchpriority={eager ? 'high' : undefined}
+      class={className}
+      {...cropProps}
+    />
+  )
+}

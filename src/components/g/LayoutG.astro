@@ -1,0 +1,64 @@
+---
+/**
+ * DEMO G — "Una giornata a La Terrazza": cornice comune delle pagine.
+ * Intestazione semplice (marchio e lingue); su smartphone, in basso, la barra
+ * "Chiedi disponibilità" / "Chiama", che prende la luce della zona su cui si trova.
+ * Ordine dei fogli di stile: base → componenti condivisi → identità della demo G.
+ */
+import Base from '../../layouts/Base.astro';
+import themeCss from '../../styles/g.css?url';
+import componentsCss from '../../styles/components.css?url';
+import { Font } from 'astro:assets';
+import { useT, type Lang } from '../../i18n/index.ts';
+import type { Route } from '../../lib/routes.ts';
+import DemoRibbon from '../shared/DemoRibbon.astro';
+import MobileDock from '../shared/MobileDock.astro';
+import FooterG from './FooterG.astro';
+import HeaderG from './HeaderG.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Indirizzo del modulo di richiesta: bersaglio di "Chiedi disponibilità" nella barra fissa. */
+  requestHref: string;
+}
+
+const { route, lang, title, description, requestHref } = Astro.props;
+const t = useT(lang);
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  route={route}
+  themeColor="#f6ecd9"
+  bodyClass="theme-g has-dock"
+  sharePhoto="esterni/giardino-edificio-sole"
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={componentsCss} />
+    <link rel="stylesheet" href={themeCss} />
+    <Font cssVariable="--font-newsreader" preload />
+    <Font cssVariable="--font-manrope" preload />
+  </Fragment>
+
+  <a class="skip-link" href="#contenuto">{t.a11y.skip}</a>
+  <DemoRibbon lang={lang} />
+  <HeaderG route={route} lang={lang} />
+  <main id="contenuto" tabindex="-1">
+    <slot />
+  </main>
+  <FooterG route={route} lang={lang} />
+
+  <MobileDock lang={lang} requestHref={requestHref} />
+
+  <slot name="after" />
+</Base>
+
+<script>
+  // Barra del tempo e barra dei contatti prendono la luce della zona su cui si trovano.
+  import '../../scripts/g-light.ts';
+</script>

@@ -1,0 +1,61 @@
+---
+/**
+ * Pagina "non trovata".
+ * Serve anche a Cloudflare Pages: senza un file 404.html il servizio
+ * tratterebbe il sito come un'applicazione a pagina singola e risponderebbe
+ * con la pagina iniziale a qualsiasi indirizzo sbagliato.
+ */
+import { Font } from 'astro:assets';
+import Icon from '../components/shared/Icon.astro';
+import { isDemo, release } from '../config/release.ts';
+import { site } from '../config/site.ts';
+import { useT } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { chooserPath, homePath } from '../lib/routes.ts';
+import chooserCss from '../styles/chooser.css?url';
+
+const it = useT('it');
+const en = useT('en');
+const home = isDemo ? chooserPath : homePath(release.liveVariant, 'it');
+const homeEn = isDemo ? null : homePath(release.liveVariant, 'en');
+---
+
+<Base
+  lang="it"
+  title={it.meta.notFoundTitle}
+  description={it.notFound.text}
+  route={{ kind: 'chooser', path: '/404.html' }}
+  themeColor="#f5f4f0"
+  bodyClass="chooser"
+  utility
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={chooserCss} />
+    <Font cssVariable="--font-figtree" preload />
+  </Fragment>
+
+  <main id="contenuto" class="chooser__main notfound">
+    <p class="chooser__overline">{site.name} · {site.city}</p>
+    <h1>{it.notFound.title}</h1>
+    <p class="chooser__intro">{it.notFound.text}</p>
+    <p>
+      <a class="chooser__btn" href={home}>
+        <span>{it.notFound.back}</span>
+        <Icon name="arrow-right" />
+      </a>
+    </p>
+
+    <div class="notfound__en" lang="en">
+      <p><strong>{en.notFound.title}.</strong> {en.notFound.text}</p>
+      {
+        homeEn && (
+          <p>
+            <a class="chooser__link" href={homeEn} hreflang="en">
+              {en.notFound.back}
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </main>
+</Base>

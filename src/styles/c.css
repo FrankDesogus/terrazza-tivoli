@@ -1,0 +1,1444 @@
+/*
+ * DEMO C — "BELVEDERE AL TRAMONTO"
+ * Fondo notte, testo color crema, un solo accento color brace: la pagina è
+ * la pianura che si accende vista dalla balaustra, e le fotografie sono le
+ * finestre illuminate. Titoli in Fraunces, testi in Manrope.
+ * Motivi ricorrenti (usati con parsimonia): il piccolo sole che tramonta su
+ * una linea d'orizzonte — nei titoli di sezione e sotto la voce attiva della
+ * barra — e i fotogrammi numerati della "pellicola".
+ * Solo i contatti sono su un pannello chiaro color sabbia, come una stanza
+ * con la luce accesa: lì il modulo deve essere il più leggibile possibile.
+ */
+
+/* ───────── Colori e caratteri ───────── */
+.theme-c,
+.theme-c .on-dark {
+  --night: #10151c;
+  --night-deep: #0a0e13;
+  --dusk: #18202a;
+  --cream: #f4ecdd;
+  --cream-soft: #c9c0b0;
+  --ember: #f0a35e;
+  --sand: #f3ead9;
+
+  --bg: var(--night);
+  --bg-alt: var(--dusk);
+  --surface: var(--dusk);
+  --text: var(--cream);
+  --text-soft: var(--cream-soft);
+  --line: #303b49;
+  --line-strong: #7f8a98;
+  --accent: var(--ember);
+  --accent-strong: #f6b77c;
+  --on-accent: #1a1208;
+  --focus: #ffd3a1;
+  --danger: #ff9d8c;
+  --placeholder: #1d2631;
+
+  --font-body: var(--font-manrope), system-ui, 'Segoe UI', sans-serif;
+  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+
+  --radius: 0.5rem;
+  --radius-card: 0.875rem;
+  --btn-radius: 0.625rem;
+
+  /* Calendario: le notti libere sono "luci accese", quelle occupate restano in ombra */
+  --cal-free-bg: #f3d9ac;
+  --cal-free-text: #231a0c;
+  --cal-busy-bg: #1d2733;
+  --cal-busy-stripe: #3d4a5b;
+  --cal-busy-text: #c3cad3;
+  --cal-unknown-line: #8792a0;
+  --cal-past-text: #9aa3ae;
+  --cal-caption-weight: 500;
+
+  --ribbon-bg: #07090c;
+  --ribbon-text: #d8d0c1;
+  --lightbox-bg: #07090c;
+}
+
+.theme-c .on-dark {
+  color: var(--text);
+}
+
+/* Pannello chiaro (contatti e modulo di richiesta): stessi componenti, colori da giorno */
+.theme-c .theme-light {
+  --bg: #fffbf3;
+  --bg-alt: #ebdfc8;
+  --surface: #fbf5e9;
+  --text: #1b1f26;
+  --text-soft: #4f5560;
+  --line: #dccfb6;
+  --line-strong: #7b725f;
+  --accent: #964612;
+  --accent-strong: #7b380c;
+  --on-accent: #fff8ec;
+  --focus: #10151c;
+  --danger: #a3231a;
+  --placeholder: #e6dac3;
+  color: var(--text);
+}
+
+.theme-c {
+  --gutter: 1rem;
+  /* Sotto il piè di pagina (spazio per la barra dei contatti) il fondo resta quello del piè di pagina */
+  background: var(--night-deep);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.theme-c main {
+  background: var(--bg);
+}
+
+.theme-c main:focus {
+  outline: none;
+}
+
+/* Le ancore si fermano sotto la barra delle sezioni. La variabile va dichiarata
+   sull'elemento radice, dove base.css la legge (scroll-padding-top). */
+html:has(.c-bar) {
+  --scroll-offset: 4.25rem;
+}
+
+.theme-c h1,
+.theme-c h2,
+.theme-c h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.theme-c ::selection {
+  background: var(--ember);
+  color: #1a1208;
+}
+
+.theme-c .theme-light ::selection {
+  background: #964612;
+  color: #fff8ec;
+}
+
+.theme-c .frame {
+  border-radius: 0.375rem;
+}
+
+.theme-c figcaption {
+  margin-top: 0.55rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.c-wrap {
+  width: min(100% - 2 * var(--gutter), 76rem);
+  margin-inline: auto;
+}
+
+.c-note {
+  max-width: 40rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* Link di testo: sottolineatura color brace, mai affidato al solo colore */
+.c-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.c-link > span:not(.sr-only):not(.c-link__count) {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+.c-link .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--accent);
+}
+
+.c-link:hover {
+  color: var(--accent-strong);
+}
+
+.c-link__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+}
+
+@media (min-width: 40rem) {
+  .theme-c {
+    --gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .theme-c {
+    --gutter: 2.5rem;
+  }
+}
+
+/* ───────── Barra dei contatti su smartphone ─────────
+ * Una "pillola" scura sospesa sopra la pagina: bordo chiaro e ombra la
+ * staccano sia dalle sezioni notte sia dal pannello color sabbia.
+ */
+.theme-c .dock {
+  --dock-bg: rgba(24, 32, 42, 0.92);
+  --dock-line: rgba(244, 236, 221, 0.24);
+  --dock-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.55);
+  right: max(0.5rem, env(safe-area-inset-right, 0px));
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  left: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding: 0.4rem;
+  border: 1px solid var(--dock-line);
+  border-radius: 1.05rem;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.theme-c .dock .btn {
+  border-radius: 0.7rem;
+}
+
+/* Manrope è più largo dei caratteri delle altre proposte: sotto i 26 rem i due
+   pulsanti restano su una riga con testo e margini appena più piccoli */
+@media (max-width: 25.99rem) {
+  .theme-c .dock .btn {
+    gap: 0.35rem;
+    padding-inline: 0.55rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Quando si ritira deve uscire del tutto dallo schermo, margine compreso */
+.theme-c .dock.is-away {
+  transform: translateY(calc(100% + 1.5rem + env(safe-area-inset-bottom, 0px)));
+}
+
+.theme-c.has-dock {
+  padding-bottom: calc(var(--dock-height, 4rem) + 1.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 55.99rem) {
+  html:has(.theme-c .dock) {
+    scroll-padding-bottom: calc(var(--dock-height, 4rem) + 2rem);
+  }
+}
+
+/* Schermi stretti: margini in pixel (non crescono con il testo ingrandito) e niente icona,
+   così "Chiedi disponibilità" resta intero anche a 320 px */
+@media (max-width: 22.5rem) {
+  .theme-c .dock {
+    right: 8px;
+    left: 8px;
+    padding: 6px;
+  }
+
+  .theme-c .dock .btn {
+    padding-inline: 9px;
+  }
+
+  .theme-c .dock .dock__request .icon {
+    display: none;
+  }
+}
+
+@media (min-width: 56rem) {
+  .theme-c.has-dock {
+    padding-bottom: 0;
+  }
+}
+
+/* ───────── Sezioni ───────── */
+.c-section {
+  padding-block: clamp(3.25rem, 9vw, 6rem);
+}
+
+.c-head {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/* Il motivo della pagina: un piccolo sole che tramonta sulla linea dell'orizzonte */
+.c-head::before,
+.c-hero__place::before {
+  content: '';
+  flex: none;
+  display: block;
+  width: 2.75rem;
+  height: 0.45rem;
+  background: radial-gradient(circle at 0.7rem 100%, var(--accent) 0 0.36rem, transparent 0.4rem);
+  border-bottom: 1px solid var(--accent);
+}
+
+.theme-c .c-title {
+  font-size: clamp(1.85rem, 6.4vw, 3rem);
+}
+
+.c-head__text {
+  max-width: 38rem;
+  font-size: 1.0625rem;
+  color: var(--text-soft);
+}
+
+/* ───────── Intestazione ───────── */
+.c-top {
+  position: relative;
+  z-index: 6;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Pagina iniziale: marchio e lingue stanno sopra la fotografia di apertura */
+.c-top--overlay {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-bottom: 0;
+  text-shadow: 0 1px 0.75rem rgba(7, 9, 12, 0.7);
+}
+
+.c-top__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-height: 3.5rem;
+}
+
+.c-brand {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  padding-block: 0.6rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.c-brand__name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.c-brand__place {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.c-lang {
+  margin-right: -0.5rem;
+}
+
+.theme-c .lang-switch__link {
+  color: var(--text-soft);
+}
+
+.theme-c .lang-switch__link:hover {
+  color: var(--text);
+}
+
+.theme-c .lang-switch__link[aria-current] {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+}
+
+/* ───────── Apertura ─────────
+ * Smartphone: la fotografia occupa tutto lo spazio che resta sopra il testo e
+ * sfuma nel fondo notte; titolo e azioni stanno sul fondo pieno, mai sul
+ * cielo. L'altezza è quella dello schermo meno nastro demo e barra delle
+ * sezioni (unità svh: non salta quando la barra del browser si ritira).
+ */
+.c-hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(11rem, 1fr) auto;
+  min-height: calc(100vh - 5.2rem);
+  min-height: calc(100svh - 5.2rem);
+  background: var(--night);
+  overflow: hidden;
+}
+
+.c-hero__media {
+  position: relative;
+  grid-area: 1 / 1;
+  /* La foto scende un poco sotto il testo, dove è già dissolta nel fondo */
+  margin-bottom: -2rem;
+}
+
+.c-hero__media .frame {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: var(--night);
+}
+
+/* Si tiene in vista la parte bassa della foto: orizzonte e balaustra */
+.c-hero__media .frame > picture > img {
+  object-position: 50% 100%;
+}
+
+.c-hero__media .c-hero__photo--wide {
+  display: none;
+}
+
+/* In alto un velo scuro per marchio e lingue, in basso la dissolvenza verso il testo */
+.c-hero__media::before,
+.c-hero__media::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.c-hero__media::before {
+  top: 0;
+  height: 7.5rem;
+  background: linear-gradient(to bottom, rgba(7, 9, 12, 0.74), rgba(7, 9, 12, 0));
+}
+
+.c-hero__media::after {
+  bottom: 0;
+  height: 7rem;
+  background: linear-gradient(to bottom, rgba(16, 21, 28, 0), var(--night) 70%);
+}
+
+.c-hero__content {
+  position: relative;
+  z-index: 2;
+  grid-area: 2 / 1;
+  display: grid;
+  gap: 0.85rem;
+  padding-bottom: 1.25rem;
+}
+
+.c-hero__h1 {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.c-hero__place {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.c-hero__title {
+  font-size: clamp(2rem, 9.6vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.c-hero__lead {
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.c-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.c-hero__actions .btn {
+  flex: 1 1 auto;
+  padding-inline: 0.9rem;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 40rem) {
+  .c-hero__media .c-hero__photo--tall {
+    display: none;
+  }
+
+  .c-hero__media .c-hero__photo--wide {
+    display: block;
+  }
+
+  .c-hero__media .frame > picture > img {
+    object-position: 50% 86%;
+  }
+
+  .c-hero__actions .btn {
+    flex: 0 1 auto;
+    padding-inline: 1.5rem;
+    font-size: 1rem;
+  }
+}
+
+/* Schermi larghi e orizzontali: la fotografia riempie tutta l'apertura e il
+   testo vi si appoggia in basso a sinistra, sopra un velo scuro. */
+@media (min-width: 48rem) and (min-aspect-ratio: 5 / 4) {
+  .c-hero {
+    min-height: max(calc(100vh - 5.2rem), 30rem);
+    min-height: max(calc(100svh - 5.2rem), 30rem);
+  }
+
+  .c-hero__media {
+    grid-row: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .c-hero__media::after {
+    top: 0;
+    height: auto;
+    background:
+      linear-gradient(90deg, rgba(7, 9, 12, 0.86) 0%, rgba(7, 9, 12, 0.62) 36%, rgba(7, 9, 12, 0) 70%),
+      linear-gradient(0deg, rgba(7, 9, 12, 0.9) 0%, rgba(7, 9, 12, 0) 48%);
+  }
+
+  .c-hero__content {
+    gap: 1.1rem;
+    padding-bottom: clamp(2.5rem, 7vh, 4.5rem);
+  }
+
+  .c-hero__title {
+    max-width: 12em;
+    font-size: clamp(3rem, 5.4vw, 5.25rem);
+  }
+
+  .c-hero__lead {
+    font-size: 1.2rem;
+  }
+}
+
+/* ───────── Barra delle sezioni ─────────
+ * Il bordo inferiore è la linea dell'orizzonte: sotto la voce della sezione
+ * che si sta leggendo c'è il piccolo sole (forma, non solo colore).
+ * Su smartphone le voci scorrono di lato: bordi sfumati e voce tagliata.
+ */
+.c-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(16, 21, 28, 0.92);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.c-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.c-bar__brand,
+.c-bar .c-bar__cta {
+  display: none;
+}
+
+.c-bar__scroller {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 1rem,
+    #000 calc(100% - 3.25rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(to right, transparent 0, #000 1rem, #000 calc(100% - 3.25rem), transparent 100%);
+}
+
+.c-bar__scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.c-bar .c-bar__list {
+  /* Riferimento per section-spy.ts, che tiene al centro la voce attiva */
+  position: relative;
+  display: flex;
+  gap: 0.125rem;
+  width: max-content;
+  margin: 0;
+  /* A fine corsa l'ultima voce resta fuori dalla sfumatura */
+  padding: 0 3.25rem 0 calc(var(--gutter) - 0.8rem);
+  list-style: none;
+}
+
+.c-bar__list a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 0.8rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--text-soft);
+  /* L'anello del focus sta dentro la voce: la barra taglierebbe quello esterno */
+  outline-offset: -5px;
+  transition: color 0.18s ease;
+}
+
+.c-bar__list a:hover {
+  color: var(--text);
+}
+
+.c-bar__list a[aria-current='location'] {
+  color: var(--text);
+}
+
+.c-bar__list a[aria-current='location']::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0.95rem;
+  height: 0.475rem;
+  margin-left: -0.475rem;
+  background: var(--accent);
+  border-radius: 0.95rem 0.95rem 0 0;
+}
+
+@media (min-width: 56rem) {
+  .c-bar__inner {
+    width: min(100% - 2 * var(--gutter), 76rem);
+    margin-inline: auto;
+  }
+
+  .c-bar__scroller {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent 100%);
+  }
+
+  .c-bar .c-bar__list {
+    margin-left: -0.8rem;
+    padding: 0 2.5rem 0 0;
+  }
+
+  /* Qui la barra fissa dei contatti non c'è: la richiesta sta nella barra delle sezioni */
+  .c-bar .c-bar__cta {
+    display: inline-flex;
+    flex: none;
+    min-height: 2.5rem;
+    padding: 0.35rem 1.1rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  .c-bar__scroller {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .c-bar .c-bar__list {
+    padding-right: 0;
+  }
+}
+
+@media (min-width: 82rem) {
+  .c-bar__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-right: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+}
+
+/* ───────── Camere ─────────
+ * Quattro finestre accese. Su smartphone due per riga (le due sul giardino,
+ * le due panoramiche); se il testo è ingrandito o lo schermo è molto stretto
+ * diventano una per riga da sole (colonne di almeno 9,5 rem).
+ */
+.c-inall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+  margin-bottom: 1.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.c-inall__label {
+  font-weight: 700;
+}
+
+.c-inall__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+}
+
+.c-inall__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.c-inall .icon {
+  color: var(--accent);
+}
+
+.c-rooms__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 2.25rem 0.75rem;
+  margin: 0;
+}
+
+.c-room {
+  min-width: 0;
+}
+
+/* Le righe delle schede (foto, nome, descrizione, dati, azioni) sono allineate fra loro */
+@supports (grid-template-rows: subgrid) {
+  .c-room {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: 0;
+  }
+}
+
+.c-room__photo {
+  /* La forma della foto dipende dalla larghezza della scheda (vedi sotto) */
+  container-type: inline-size;
+}
+
+.c-room__photo .frame {
+  aspect-ratio: 4 / 5;
+}
+
+.c-room__photo img {
+  transition: opacity 0.2s ease;
+}
+
+.c-room__photo:hover img {
+  opacity: 0.9;
+}
+
+/* Scheda larga (una per riga, oppure tablet): fotogramma orizzontale */
+@container (min-width: 14rem) {
+  .c-room__photo .frame {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.theme-c .c-room__name {
+  margin-top: 0.8rem;
+  font-size: clamp(1.15rem, 5.2vw, 1.5rem);
+}
+
+.c-room__short {
+  display: none;
+  margin-top: 0.3rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.c-room__facts {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  margin: 0.65rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.c-room__fact {
+  display: grid;
+  grid-template-columns: 1.05rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+}
+
+.c-room__fact dt {
+  padding-top: 0.15rem;
+  color: var(--text-soft);
+}
+
+.c-room__fact .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* Il dato che si cerca per primo: quante persone */
+.c-room__fact--guests dd {
+  font-weight: 700;
+}
+
+.c-room__actions {
+  display: grid;
+  align-content: end;
+  gap: 0.1rem;
+  margin-top: 0.9rem;
+}
+
+.c-room__actions .btn {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+.c-rooms__grid + .c-note {
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 30rem) {
+  .c-rooms__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+
+  .c-room__short {
+    display: block;
+  }
+
+  .c-room__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.1rem;
+  }
+
+  .c-room__actions .btn {
+    width: auto;
+    padding-inline: 1.1rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* Schermi larghi: le quattro camere una accanto all'altra, fotogrammi verticali */
+@media (min-width: 62rem) {
+  .c-rooms__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+
+  .c-room__photo .frame {
+    aspect-ratio: 3 / 4;
+  }
+}
+
+/* ───────── Fotografie: la pellicola ─────────
+ * Fotogrammi tutti della stessa altezza, verticali e orizzontali come le foto
+ * da cui vengono. Il successivo spunta sempre dal bordo: si capisce che si scorre.
+ */
+.c-gallery {
+  background: var(--night-deep);
+}
+
+.c-gallery__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.c-gallery__head .c-head {
+  margin-bottom: 0;
+}
+
+.c-strip__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.c-strip__count {
+  margin-right: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.c-strip__btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--text);
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.c-strip__btn:hover:not([aria-disabled='true']) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.c-strip__btn[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.c-strip {
+  --strip-h: min(62vw, 19rem);
+  /* Il primo fotogramma è allineato al testo della pagina */
+  --edge: max(var(--gutter), calc((100% - 76rem) / 2));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.c-strip .c-strip__list {
+  display: flex;
+  gap: 0.625rem;
+  width: max-content;
+  margin: 0;
+  padding: 0 var(--edge) 0.9rem;
+  list-style: none;
+}
+
+.c-frame {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.c-frame .frame {
+  width: calc(var(--strip-h) * 0.75);
+  height: var(--strip-h);
+  aspect-ratio: auto;
+}
+
+.c-frame--wide .frame {
+  width: calc(var(--strip-h) * 4 / 3);
+}
+
+.c-frame a {
+  /* La striscia taglierebbe un anello esterno */
+  outline-offset: -5px;
+}
+
+.theme-c .c-frame figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-style: normal;
+}
+
+.c-frame__num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+@media (min-width: 40rem) {
+  .c-strip {
+    --strip-h: 22rem;
+  }
+
+  .c-strip .c-strip__list {
+    gap: 0.875rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .c-strip {
+    --strip-h: 27rem;
+  }
+}
+
+/* ───────── La casa ───────── */
+.c-house__grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.c-house__items {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0;
+}
+
+.c-house__items li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.c-house__icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.theme-c .c-house__items h3 {
+  margin-bottom: 0.15rem;
+  font-size: 1.25rem;
+}
+
+.c-house__items p {
+  color: var(--text-soft);
+}
+
+.c-house__photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+/* La seconda foto è appena più in basso: due fotogrammi, non una griglia */
+.c-house__photos figure:last-child {
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 64rem) {
+  .c-house__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .c-house__photos {
+    gap: 1.25rem;
+  }
+
+  .c-house__photos figure:last-child {
+    margin-top: 3.5rem;
+  }
+}
+
+/* ───────── Servizi ───────── */
+.c-services {
+  background: var(--bg-alt);
+}
+
+.c-services__grid {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.theme-c .c-services__group h3 {
+  margin-bottom: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.35rem;
+}
+
+.c-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.c-list li {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  line-height: 1.4;
+}
+
+.c-list .icon {
+  margin-top: 0.1rem;
+  color: var(--accent);
+}
+
+.c-list small {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 40rem) {
+  .c-services__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .c-services__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.5rem;
+  }
+}
+
+/* ───────── Fascia fotografica ───────── */
+.c-band .frame {
+  aspect-ratio: 16 / 9;
+  max-height: 32rem;
+  width: 100%;
+  border-radius: 0;
+}
+
+@media (min-width: 40rem) {
+  .c-band .frame {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+/* ───────── Come arrivare ───────── */
+.c-location__grid {
+  display: grid;
+  gap: 2.75rem;
+}
+
+.c-ways {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.c-ways li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.c-ways .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.1rem;
+  color: var(--accent);
+}
+
+.theme-c .c-ways h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+}
+
+.c-ways p {
+  color: var(--text-soft);
+}
+
+.c-address {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.theme-c .c-nearby h3 {
+  margin-bottom: 0.9rem;
+  font-size: 1.5rem;
+}
+
+.c-distances {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.c-distances li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 1.25rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.c-distances__name {
+  font-weight: 600;
+}
+
+.c-distances__value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+.c-distances__text {
+  grid-column: 1 / -1;
+  font-size: 0.9375rem;
+  color: var(--text-soft);
+}
+
+.c-distances + .c-note {
+  margin-top: 0.9rem;
+}
+
+@media (min-width: 64rem) {
+  .c-location__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 5rem;
+    align-items: start;
+  }
+}
+
+/* ───────── Disponibilità ───────── */
+.c-availability {
+  /* Il riquadro del calendario è più scuro della fascia: le notti libere spiccano */
+  --surface: var(--night);
+  background: var(--bg-alt);
+}
+
+/* Come per il modulo di richiesta: con il testo ingrandito il calendario non
+   deve allargare la pagina. Su schermi stretti il riquadro ha meno margine. */
+.theme-c .cal {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 22.5rem) {
+  .theme-c .cal__panel {
+    padding: 12px 8px;
+  }
+
+  .theme-c .cal__table th {
+    letter-spacing: 0;
+  }
+}
+
+/* "Oggi": doppio anello, visibile anche sulle caselle chiare delle notti libere */
+.theme-c .cal__day.is-today {
+  box-shadow:
+    inset 0 0 0 2px var(--night),
+    0 0 0 2px var(--accent);
+}
+
+/* ───────── Contatti (pannello chiaro) ───────── */
+.c-contact {
+  background: var(--sand);
+}
+
+.c-contact__grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.c-contact__intro {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.c-contact__intro .c-head {
+  margin-bottom: 0.25rem;
+}
+
+/* Testo ingrandito su schermi stretti: i pulsanti con l'etichetta "Demo" dei
+   componenti condivisi non scendono sotto la larghezza del loro contenuto e
+   allargherebbero la pagina. Qui il loro contenuto può andare a capo e le
+   griglie che li contengono non crescono oltre lo schermo. */
+.c-contact__grid,
+.c-contact__intro,
+.theme-c .contact-actions,
+.theme-c .request {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.theme-c .contact-actions .btn,
+.theme-c .request__actions .btn {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.c-contact__small {
+  max-width: 32rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.c-contact .request {
+  box-shadow: 0 1.5rem 2.5rem -1.75rem rgba(27, 31, 38, 0.4);
+}
+
+.theme-c .request__title {
+  font-size: 1.6rem;
+}
+
+.c-contact__portals {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.c-contact__portals > div {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+}
+
+.theme-c .c-contact__portals h3 {
+  font-size: 1.5rem;
+}
+
+@media (min-width: 64rem) {
+  .c-contact__grid,
+  .c-contact__portals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5rem;
+    align-items: start;
+  }
+}
+
+/* ───────── Piè di pagina ───────── */
+.c-footer {
+  padding-block: 3rem 1.5rem;
+  background: var(--night-deep);
+  font-size: 0.9375rem;
+}
+
+.c-footer__grid {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.c-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Il logo ha il fondo bianco: sta su una piccola targa chiara */
+.c-footer__logo {
+  flex: none;
+  display: block;
+  width: 4.75rem;
+  padding: 0.45rem;
+  background: #fff;
+  border-radius: 0.6rem;
+}
+
+.c-footer__logo img {
+  width: 100%;
+  height: auto;
+}
+
+.c-footer__name,
+.c-footer__place {
+  display: block;
+}
+
+.c-footer__name {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.c-footer__place {
+  color: var(--text-soft);
+}
+
+.c-footer__nav ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-footer__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.c-footer__nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+.c-footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  margin-top: 2.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 60rem) {
+  .c-footer__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+    gap: 4rem;
+  }
+}
+
+/* ───────── Pagina informativa ───────── */
+.c-page {
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(4rem, 9vw, 6rem);
+}
+
+.c-page__head {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.c-page .privacy {
+  line-height: 1.7;
+}

@@ -1,0 +1,493 @@
+/*
+ * PAGINA DI CONFRONTO TRA LE PROPOSTE
+ * Usata solo in modalità demo; non fa parte del sito pubblicato.
+ * Ogni scheda anticipa fondo, carattere e colori della proposta.
+ */
+
+body.chooser {
+  --bg: #f5f4f0;
+  --text: #1c1b19;
+  --text-soft: #5d5a54;
+  --line: #dcd9d1;
+  --focus: #1c1b19;
+  --font-body: var(--font-figtree, system-ui), system-ui, 'Segoe UI', sans-serif;
+  --placeholder: #e6e2d9;
+}
+
+.chooser__main {
+  width: min(100% - 2.5rem, 68rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.chooser__main--wide {
+  width: min(100% - 2.5rem, 84rem);
+}
+
+.chooser__main:focus {
+  outline: none;
+}
+
+.chooser__head {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 6vw, 3.5rem);
+}
+
+.chooser__overline,
+.proposal__name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.chooser h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.chooser__intro {
+  font-size: 1.125rem;
+  color: var(--text-soft);
+}
+
+.chooser__grid {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proposal {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.proposal__preview {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 17rem;
+  padding: 1.75rem 1.25rem 1.25rem;
+}
+
+.proposal__preview .frame {
+  width: min(100%, 12.5rem);
+}
+
+.proposal__wordmark {
+  line-height: 1;
+  text-align: center;
+}
+
+/* A — Terrazza mediterranea */
+.proposal--a .proposal__preview {
+  background: #fbf7f0;
+}
+.proposal--a .frame {
+  width: min(100%, 10.5rem);
+  border-radius: 999px 999px 4px 4px;
+}
+.proposal--a .proposal__wordmark {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 2.25rem;
+  font-weight: 500;
+  color: #2a241d;
+}
+
+/* B — Boutique contemporanea */
+.proposal--b .proposal__preview {
+  background: #141614;
+}
+.proposal--b .frame {
+  width: min(100%, 15rem);
+  border-radius: 2px;
+}
+.proposal--b .proposal__wordmark {
+  font-family: var(--font-instrument), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+/* C — Belvedere al tramonto */
+.proposal--c .proposal__preview {
+  padding: 0 0 1.25rem;
+  background: #10151c;
+  align-content: start;
+}
+.proposal--c .frame {
+  width: 100%;
+  border-radius: 0;
+}
+.proposal--c .proposal__wordmark {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 2rem;
+  font-weight: 300;
+  color: #f4ecdd;
+}
+
+/* D — I colori del logo */
+.proposal--d .proposal__preview {
+  background: #eef7f6;
+}
+.proposal--d .frame {
+  border-radius: 28px;
+  box-shadow: 0.6rem 0.6rem 0 #f6c94a;
+}
+.proposal--d .proposal__wordmark {
+  font-family: var(--font-marcellus), Georgia, serif;
+  font-size: 1.9rem;
+  color: #0b6f6b;
+}
+
+/* E — Quattro colori */
+.proposal--e .proposal__preview {
+  background: #f0c419;
+}
+.proposal--e .frame {
+  width: min(100%, 11rem);
+  border: 0.5rem solid #fff;
+  border-radius: 0;
+}
+.proposal--e .proposal__wordmark {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #111;
+}
+
+/* F — Cartoline da Tivoli */
+.proposal--f .proposal__preview {
+  background: #f6efe0;
+}
+.proposal--f .frame {
+  width: min(100%, 14rem);
+  border: 0.45rem solid #fff;
+  border-radius: 2px;
+  box-shadow: 0 0.5rem 1.2rem rgba(43, 38, 34, 0.22);
+  transform: rotate(-3deg);
+}
+.proposal--f .proposal__wordmark {
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-size: 2rem;
+  color: #c8452c;
+}
+
+/* G — Una giornata a La Terrazza */
+.proposal--g .proposal__preview {
+  background: linear-gradient(180deg, #fdf3dd 0%, #f3c98b 42%, #5b5677 76%, #151b2b 100%);
+}
+.proposal--g .frame {
+  width: min(100%, 9.5rem);
+  border-radius: 6px;
+}
+.proposal--g .proposal__wordmark {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 2rem;
+  font-style: italic;
+  color: #fff;
+}
+
+/* H — Biglietto da visita */
+.proposal--h .proposal__preview {
+  background: #f6f3ee;
+}
+.proposal--h .frame {
+  width: 8.5rem;
+  border: 0.3rem solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #d9d4c7;
+}
+.proposal--h .proposal__wordmark {
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1e1d1a;
+}
+
+.proposal__body {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: 1.35rem;
+}
+
+.proposal h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.proposal__body > p:not(.proposal__name) {
+  font-size: 0.9375rem;
+}
+
+.proposal__points {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.proposal__points li {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: 0.55rem;
+  align-items: start;
+}
+
+.proposal__points .icon {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.2rem;
+}
+
+.proposal__swatches {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 50%;
+}
+
+.swatch--a1 {
+  background: #fbf7f0;
+}
+.swatch--a2 {
+  background: #f2e9d9;
+}
+.swatch--a3 {
+  background: #a84a26;
+}
+.swatch--a4 {
+  background: #3d4728;
+}
+.swatch--a5 {
+  background: #2a241d;
+}
+.swatch--b1 {
+  background: #ffffff;
+}
+.swatch--b2 {
+  background: #f3f3f0;
+}
+.swatch--b3 {
+  background: #0d5c5a;
+}
+.swatch--b4 {
+  background: #5c605b;
+}
+.swatch--b5 {
+  background: #141614;
+}
+.swatch--c1 {
+  background: #10151c;
+}
+.swatch--c2 {
+  background: #222c38;
+}
+.swatch--c3 {
+  background: #f0a35e;
+}
+.swatch--c4 {
+  background: #c9c0b0;
+}
+.swatch--c5 {
+  background: #f4ecdd;
+}
+.swatch--d1 {
+  background: #eef7f6;
+}
+.swatch--d2 {
+  background: #12a8a0;
+}
+.swatch--d3 {
+  background: #0b6f6b;
+}
+.swatch--d4 {
+  background: #f6c94a;
+}
+.swatch--d5 {
+  background: #14302f;
+}
+.swatch--e1 {
+  background: #ffffff;
+}
+.swatch--e2 {
+  background: #f0c419;
+}
+.swatch--e3 {
+  background: #6f655c;
+}
+.swatch--e4 {
+  background: #2f6b57;
+}
+.swatch--e5 {
+  background: #111111;
+}
+.swatch--f1 {
+  background: #f6efe0;
+}
+.swatch--f2 {
+  background: #c8452c;
+}
+.swatch--f3 {
+  background: #1f4e79;
+}
+.swatch--f4 {
+  background: #e9dcc0;
+}
+.swatch--f5 {
+  background: #2b2622;
+}
+.swatch--g1 {
+  background: #fdf3dd;
+}
+.swatch--g2 {
+  background: #f3c98b;
+}
+.swatch--g3 {
+  background: #c9785a;
+}
+.swatch--g4 {
+  background: #5b5677;
+}
+.swatch--g5 {
+  background: #151b2b;
+}
+.swatch--h1 {
+  background: #f6f3ee;
+}
+.swatch--h2 {
+  background: #e6e2d8;
+}
+.swatch--h3 {
+  background: #5d7a66;
+}
+.swatch--h4 {
+  background: #e0a93b;
+}
+.swatch--h5 {
+  background: #1e1d1a;
+}
+
+.proposal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  margin-top: 0.6rem;
+}
+
+.chooser__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.3rem;
+  background: var(--text);
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.chooser__btn:hover {
+  background: #000;
+}
+
+.chooser__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.chooser__notes {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 46rem;
+  margin-top: clamp(2.5rem, 7vw, 4rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.chooser__notes h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.chooser__notes ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.chooser__docs {
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 40rem) {
+  .chooser__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .chooser__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 78rem) {
+  .chooser__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Pagina "non trovata" */
+.notfound {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 40rem;
+}
+
+.notfound__en {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--text-soft);
+}

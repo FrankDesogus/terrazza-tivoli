@@ -1,0 +1,120 @@
+---
+/**
+ * Azioni principali: "Chiama" e "Scrivi su WhatsApp".
+ *
+ * I link vengono creati SOLO se i numeri sono configurati in
+ * src/config/site.ts. In caso contrario i pulsanti restano in stato
+ * dimostrativo: non puntano a nessun numero.
+ *  - con `demoHref` diventano link alla sezione contatti (dove c'è la nota);
+ *  - senza `demoHref` sono pulsanti non attivi, descritti dalla nota.
+ */
+import { useT, type Lang } from '../../i18n/index.ts';
+import { getContactLinks } from '../../lib/contact.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  /** Dove portare l'utente quando i contatti sono dimostrativi. */
+  demoHref?: string;
+  /** Mostra anche il pulsante email, se configurata. */
+  withEmail?: boolean;
+  /** Mostra la nota esplicativa sotto i pulsanti (stato demo). */
+  withNote?: boolean;
+  /** Mostra il numero di telefono accanto a "Chiama". */
+  showNumber?: boolean;
+  /** Etichette brevi, per gli spazi stretti (es. barra fissa su smartphone). */
+  short?: boolean;
+  class?: string;
+  /** Identificativo univoco quando il componente compare più volte nella pagina. */
+  id?: string;
+}
+
+const {
+  lang,
+  demoHref,
+  withEmail = false,
+  withNote = false,
+  showNumber = false,
+  short = false,
+  class: className,
+  id = 'contatti-azioni',
+} = Astro.props;
+
+const t = useT(lang);
+const links = getContactLinks();
+const noteId = `${id}-nota`;
+const whatsappLabel = short ? t.contact.whatsappShort : t.contact.whatsapp;
+const describedBy = withNote && links.isDemo ? noteId : undefined;
+---
+
+<div class:list={['contact-actions', className]} data-contact-actions>
+  <div class="contact-actions__buttons">
+    {
+      links.phone ? (
+        <a class="btn btn--primary" href={links.phone.href}>
+          <Icon name="phone" />
+          <span>{showNumber ? t.contact.callNumber(links.phone.display) : t.contact.call}</span>
+        </a>
+      ) : links.isDemo && demoHref ? (
+        <a class="btn btn--primary is-demo" href={demoHref}>
+          <Icon name="phone" />
+          <span>{t.contact.call}</span>
+          <span class="demo-tag">{t.demo.badge}</span>
+          <span class="sr-only">– {t.contact.demoState}</span>
+        </a>
+      ) : links.isDemo ? (
+        <button type="button" class="btn btn--primary is-demo" aria-disabled="true" aria-describedby={describedBy}>
+          <Icon name="phone" />
+          <span>{t.contact.call}</span>
+          <span class="demo-tag">{t.demo.badge}</span>
+          <span class="sr-only">– {t.contact.demoState}</span>
+        </button>
+      ) : null
+    }
+    {
+      links.whatsapp ? (
+        <a
+          class="btn btn--secondary"
+          href={links.whatsapp.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-whatsapp-link
+        >
+          <Icon name="message-circle" />
+          <span>{whatsappLabel}</span>
+          <span class="sr-only">({t.a11y.newTab})</span>
+        </a>
+      ) : links.isDemo && demoHref ? (
+        <a class="btn btn--secondary is-demo" href={demoHref}>
+          <Icon name="message-circle" />
+          <span>{whatsappLabel}</span>
+          <span class="demo-tag">{t.demo.badge}</span>
+          <span class="sr-only">– {t.contact.demoState}</span>
+        </a>
+      ) : links.isDemo ? (
+        <button type="button" class="btn btn--secondary is-demo" aria-disabled="true" aria-describedby={describedBy}>
+          <Icon name="message-circle" />
+          <span>{whatsappLabel}</span>
+          <span class="demo-tag">{t.demo.badge}</span>
+          <span class="sr-only">– {t.contact.demoState}</span>
+        </button>
+      ) : null
+    }
+    {
+      withEmail && links.email && (
+        <a class="btn btn--ghost" href={links.email.href}>
+          <Icon name="mail" />
+          <span>{t.contact.email}</span>
+        </a>
+      )
+    }
+  </div>
+  {
+    withNote && links.isDemo && (
+      <p class="contact-actions__note" id={noteId}>
+        <Icon name="info" />
+        <span>{t.contact.demoNote}</span>
+      </p>
+    )
+  }
+</div>

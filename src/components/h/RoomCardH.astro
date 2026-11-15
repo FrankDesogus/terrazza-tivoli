@@ -1,0 +1,111 @@
+---
+/**
+ * Demo H — una camera in forma di cartoncino compatto, pensato per il confronto:
+ * miniatura, nome e, sempre nello stesso ordine, ospiti, letti, vista e
+ * superficie. Tutto ciò che serve per scegliere è visibile senza toccare nulla.
+ *
+ * Azioni: "Chiedi disponibilità" (porta al modulo con la camera già scelta) e
+ * le foto della camera (miniatura e link "N foto" aprono la galleria).
+ * La descrizione e le due foto che raccontano la camera (ciò che la distingue
+ * e il bagno) stanno nella voce "Descrizione", che si apre al tocco: le foto
+ * dentro la voce vengono scaricate solo quando la si apre.
+ */
+import type { Room } from '../../config/rooms.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { roomKeyFacts, roomViewLabel } from '../../lib/room-facts.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  room: Room;
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { room, lang, requestHref } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const name = room.name[lang];
+/** Gruppo della galleria a tutto schermo con tutte le foto della camera. */
+const group = `camera-${room.id}`;
+const facts = roomKeyFacts(room, lang).map((fact) =>
+  fact.key === 'view' ? { ...fact, value: roomViewLabel(room, lang) } : fact,
+);
+---
+
+<li class="h-room" data-room-card={room.id}>
+  <div class="h-room__top">
+    <ZoomLink id={room.cover} group={group} lang={lang} class="h-room__thumb">
+      <Photo id={room.cover} lang={lang} ratio="2x3" sizes="5.5rem" widths={[120, 180, 264]} />
+    </ZoomLink>
+
+    <div class="h-room__body">
+      <h3 class="h-room__name">{name}</h3>
+      <ul class="h-room__facts">
+        {
+          facts.map((fact) => (
+            <li class={`is-${fact.key}`}>
+              <Icon name={fact.icon} />
+              <span>
+                <span class="sr-only">{fact.label}: </span>
+                {fact.value}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="h-room__actions">
+    <a
+      class="btn h-room__request"
+      href={requestHref}
+      data-select-room={room.id}
+      data-room-request
+      aria-label={t.rooms.requestOf(name)}
+    >
+      {t.rooms.request}
+    </a>
+    <ZoomLink id={room.photos[0] ?? room.cover} group={group} lang={lang} class="h-link h-room__photos" textLink>
+      <Icon name="images" />
+      <span class="sr-only">{t.rooms.seePhotosOf(name)} – </span>
+      <span>{t.rooms.photoCount(room.photos.length)}</span>
+    </ZoomLink>
+  </div>
+
+  <details class="h-room__more">
+    <summary class="h-room__summary">
+      <span>
+        {c.rooms.about}<span class="sr-only">: {name}</span>
+      </span>
+      <span class="h-sign h-sign--small" aria-hidden="true">
+        <Icon name="plus" class="h-sign__plus" strokeWidth={2} />
+        <Icon name="minus" class="h-sign__minus" strokeWidth={2} />
+      </span>
+    </summary>
+    <div class="h-room__panel">
+      <p>{room.description[lang]}</p>
+      <ul class="h-room__shots">
+        {
+          room.highlights.map((id) => (
+            <li>
+              <ZoomLink id={id} group={group} lang={lang}>
+                <Photo
+                  id={id}
+                  lang={lang}
+                  ratio="4x5"
+                  sizes="(min-width: 36rem) 15rem, 44vw"
+                  widths={[240, 360, 480, 640]}
+                />
+              </ZoomLink>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </details>
+</li>

@@ -1,0 +1,31 @@
+---
+/**
+ * Demo C — intestazione: marchio a sinistra, lingue a destra, sempre visibili.
+ * Nella pagina iniziale è appoggiata sopra la fotografia di apertura; le
+ * sezioni si raggiungono dalla barra che segue la fotografia (SectionBarC).
+ */
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, type Route } from '../../lib/routes.ts';
+import LangSwitch from '../shared/LangSwitch.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const overPhoto = route.kind === 'home';
+---
+
+<header class:list={['c-top', overPhoto && 'c-top--overlay']}>
+  <div class="c-wrap c-top__bar">
+    <a class="c-brand" href={homePath('c', lang)}>
+      <span class="c-brand__name">{site.name}</span>
+      <span class="c-brand__place">{site.city}</span>
+      <span class="sr-only">– {t.a11y.home}</span>
+    </a>
+    <LangSwitch route={route} lang={lang} class="c-lang" />
+  </div>
+</header>

@@ -1,0 +1,63 @@
+---
+/**
+ * Testo dell'informativa privacy (bozza).
+ * I campi {{...}} presenti in src/data/privacy.ts vengono evidenziati: sono
+ * i punti che il titolare deve completare prima della pubblicazione.
+ */
+import { privacySections } from '../../data/privacy.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+type Part = { kind: 'text'; value: string } | { kind: 'todo'; value: string };
+
+function tokenise(text: string): Part[] {
+  return text
+    .split(/(\{\{.*?\}\})/g)
+    .filter(Boolean)
+    .map((part) =>
+      part.startsWith('{{') ? { kind: 'todo', value: part.slice(2, -2) } : { kind: 'text', value: part },
+    );
+}
+
+const hasPlaceholders = privacySections.some((section) =>
+  section.paragraphs[lang].some((paragraph) => paragraph.includes('{{')),
+);
+---
+
+<div class="privacy">
+  {
+    hasPlaceholders && (
+      <p class="privacy__draft">
+        <span class="demo-tag">{t.privacy.draftBadge}</span>
+        <span>{t.privacy.draftNotice}</span>
+      </p>
+    )
+  }
+  {
+    privacySections.map((section) => (
+      <section class="privacy__section">
+        <h2>{section.heading[lang]}</h2>
+        {section.paragraphs[lang].map((paragraph) => (
+          <p>
+            {tokenise(paragraph).map((part) =>
+              part.kind === 'todo' ? (
+                <mark class="privacy__todo">
+                  <span class="sr-only">{t.privacy.placeholderLabel}: </span>
+                  {part.value}
+                </mark>
+              ) : (
+                part.value
+              ),
+            )}
+          </p>
+        ))}
+      </section>
+    ))
+  }
+</div>

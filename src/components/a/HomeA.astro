@@ -1,0 +1,166 @@
+---
+/**
+ * DEMO A — "Terrazza mediterranea": pagina unica, impianto editoriale.
+ * Ordine: copertina → camere (confronto e capitoli) → la casa → servizi →
+ * galleria → Tivoli e come arrivare → disponibilità → contatti.
+ *
+ * Su smartphone il primo schermo mostra fotografia, messaggio e azioni; le
+ * camere vengono prima del racconto. Dopo la copertina compare la barra dei
+ * contatti (MobileDock), che si ritira vicino al modulo di richiesta.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import type { PhotoId } from '../../data/photos.ts';
+import { useT } from '../../i18n/index.ts';
+import type { Route } from '../../lib/routes.ts';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import AvailabilityA from './AvailabilityA.astro';
+import ContactA from './ContactA.astro';
+import GalleryA from './GalleryA.astro';
+import LayoutA from './LayoutA.astro';
+import RoomsA from './RoomsA.astro';
+import ServicesA from './ServicesA.astro';
+import TivoliA from './TivoliA.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'home' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const a = t.a;
+
+/** Selezione per la galleria a mosaico: un racconto misto di esterni, camere e dettagli. */
+const galleryIds: PhotoId[] = [
+  'esterni/giardino-sentiero-tramonto',
+  'gialla/letto-fronte',
+  'esterni/vista-tramonto-pianura',
+  'tripla-deluxe/finestra-scrittoio',
+  'sala-comune/tavolo-finestra',
+  'quadrupla-deluxe/letto-seconda-stanza',
+  'bianca/portafinestra-giardino',
+  'esterni/vista-alberi-autunno',
+  'gialla/lampada-dettaglio',
+  'esterni/giardino-pergolato',
+  'quadrupla-deluxe/quadri',
+  'tripla-deluxe/bagno-lavabo',
+  'bianca/letto-finestra',
+  'sala-comune/orchidea-angolo-caffe',
+  'gialla/scrittoio-poltroncina',
+  'quadrupla-deluxe/finestra-vista',
+  'dettagli/dipinti-paesaggi',
+  'esterni/giardino-sentiero-verde',
+  'tripla-deluxe/letto-dettaglio',
+  'bianca/quadri',
+  'gialla/dettaglio-luce',
+];
+
+/** Identificativo del modulo di richiesta: bersaglio di tutti i "Chiedi disponibilità". */
+const requestId = 'richiesta-a';
+
+const groups: Record<string, PhotoId[]> = {
+  galleria: galleryIds,
+  ...Object.fromEntries(rooms.map((room) => [`camera-${room.id}`, room.photos])),
+};
+---
+
+<LayoutA
+  route={route}
+  lang={lang}
+  title={t.meta.title}
+  description={t.meta.description}
+  dock={`#${requestId}`}
+>
+  <section class="a-hero" id={t.anchors.top}>
+    <div class="wrap a-hero__grid">
+      <figure class="a-hero__figure">
+        <Photo
+          id="esterni/vista-terrazzo-autunno"
+          lang={lang}
+          ratio="3x4"
+          class="arch"
+          sizes="(min-width: 64rem) 34rem, (min-width: 34rem) 30rem, 92vw"
+          widths={[400, 640, 800, 1100, 1500]}
+          eager
+        />
+        <figcaption>{a.hero.caption}</figcaption>
+      </figure>
+      <div class="a-hero__text">
+        <p class="overline">{a.hero.overline}</p>
+        <h1 class="a-hero__title">{a.hero.title} <em>{a.hero.titleAccent}</em></h1>
+        <p class="a-hero__lead">{a.hero.lead}</p>
+        <div class="a-hero__cta" data-dock-hide>
+          <a class="btn btn--primary" href={`#${requestId}`}>{a.hero.ctaPrimary}</a>
+          <a class="link-arrow" href={`#${t.anchors.rooms}`}>
+            <span>{a.hero.ctaSecondary}</span>
+            <Icon name="arrow-down" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <RoomsA lang={lang} requestHref={`#${requestId}`} />
+
+  <section class="a-section a-house" id={t.anchors.house} aria-labelledby="a-house-title">
+    <div class="wrap a-house__grid">
+      <div class="a-house__intro">
+        <p class="overline">{a.house.overline}</p>
+        <h2 class="a-title" id="a-house-title">{a.house.title}</h2>
+        <p class="a-house__lead">{a.house.p1}</p>
+        <p>{a.house.p2}</p>
+        <ul class="a-facts">
+          {a.house.facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+      </div>
+      <figure class="a-house__garden">
+        <Photo
+          id="esterni/giardino-edificio-sole"
+          lang={lang}
+          ratio="4x5"
+          sizes="(min-width: 64rem) 30rem, (min-width: 40rem) 70vw, 88vw"
+          widths={[400, 640, 960, 1280, 1500]}
+        />
+        <figcaption>{a.house.captionGarden}</figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap a-house__duo">
+      <figure class="a-house__view">
+        <Photo
+          id="esterni/vista-panorama-ora-blu"
+          lang={lang}
+          ratio="3x2"
+          sizes="(min-width: 64rem) 42rem, 88vw"
+          widths={[480, 800, 1200, 1600, 2000]}
+        />
+        <figcaption>{a.house.captionView}</figcaption>
+      </figure>
+      <div class="a-house__garden-text">
+        <h3 class="a-subtitle">{a.house.gardenTitle}</h3>
+        <p>{a.house.gardenText}</p>
+        <figure class="a-house__lounge">
+          <Photo
+            id="sala-comune/angolo-caffe"
+            lang={lang}
+            ratio="3x2"
+            sizes="(min-width: 64rem) 22rem, 88vw"
+            widths={[400, 640, 960, 1280]}
+          />
+          <figcaption>{a.house.captionLounge}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <ServicesA lang={lang} />
+  <GalleryA lang={lang} ids={galleryIds} />
+  <TivoliA lang={lang} />
+  {showAvailability && <AvailabilityA lang={lang} requestHref={`#${requestId}`} />}
+  <ContactA lang={lang} requestId={requestId} />
+
+  <Lightbox slot="after" lang={lang} groups={groups} />
+</LayoutA>

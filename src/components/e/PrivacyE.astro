@@ -1,0 +1,29 @@
+---
+/** Demo E — pagina dell'informativa privacy (bozza). */
+import { useT } from '../../i18n/index.ts';
+import { homePath, type Route } from '../../lib/routes.ts';
+import Icon from '../shared/Icon.astro';
+import PrivacyContent from '../shared/PrivacyContent.astro';
+import LayoutE from './LayoutE.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'privacy' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+---
+
+<LayoutE route={route} lang={lang} title={t.meta.privacyTitle} description={t.privacy.draftNotice}>
+  <article class="e-wrap e-page">
+    <header class="e-page__head">
+      <a class="e-link" href={homePath('e', lang)}>
+        <Icon name="arrow-left" />
+        <span>{t.privacy.back}</span>
+      </a>
+      <h1 class="e-h2">{t.privacy.title}</h1>
+    </header>
+    <PrivacyContent lang={lang} />
+  </article>
+</LayoutE>

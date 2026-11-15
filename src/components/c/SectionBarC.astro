@@ -1,0 +1,63 @@
+---
+/**
+ * Demo C — barra delle sezioni: resta in cima allo schermo mentre si scorre e
+ * segna la sezione che si sta leggendo (src/scripts/section-spy.ts).
+ * Su smartphone le voci scorrono di lato: i bordi sfumati e la voce tagliata
+ * a metà lo fanno capire; con la tastiera si raggiungono tutte con Tab.
+ * Sugli schermi larghi, dove la barra fissa dei contatti non c'è, porta anche
+ * il pulsante "Chiedi disponibilità".
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import type { AnchorKey } from '../../lib/routes.ts';
+import { copy } from './copy.ts';
+
+interface Props {
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { lang, requestHref } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+
+// Stesso ordine delle sezioni nella pagina: la voce evidenziata avanza da sinistra a destra.
+const links = (
+  [
+    ['rooms', t.nav.rooms],
+    ['gallery', c.nav.gallery],
+    ['house', t.nav.house],
+    ['services', t.nav.services],
+    ['directions', t.nav.directions],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+---
+
+<nav class="c-bar" aria-label={c.sections}>
+  <div class="c-bar__inner">
+    <a class="c-bar__brand" href={`#${t.anchors.top}`}>
+      {site.name}
+      <span class="sr-only">– {t.footer.backToTop}</span>
+    </a>
+    <div class="c-bar__scroller" data-spy="follow" data-spy-scroller data-bar-scroller>
+      <ul class="c-bar__list">
+        {
+          links.map(([anchor, label]) => (
+            <li>
+              <a href={`#${t.anchors[anchor]}`}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <a class="btn btn--primary c-bar__cta" href={requestHref}>{t.rooms.request}</a>
+  </div>
+</nav>
+
+<script>
+  import '../../scripts/section-spy.ts';
+</script>

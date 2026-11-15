@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>La Terrazza</title>
+  <rect width="64" height="64" rx="14" fill="#fbf7f0"/>
+  <path d="M18 54V30a14 14 0 0 1 28 0v24z" fill="none" stroke="#2a241d" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="27" cy="29" r="4.5" fill="#d9a441"/>
+  <path d="M19.75 46c5-6 9.5-6 13 0 3.500-6 8-6 11.500 0v6.250H19.750z" fill="#a84a26"/>
+</svg>

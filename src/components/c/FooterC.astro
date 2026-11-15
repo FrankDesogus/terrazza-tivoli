@@ -1,0 +1,74 @@
+---
+/** Demo C — piè di pagina: marchio, indice delle sezioni, dati legali, privacy. */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { showAvailability } from '../../config/availability.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, privacyPath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import LegalLines from '../shared/LegalLines.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('c', lang, anchor));
+
+const links = (
+  [
+    ['rooms', t.nav.rooms],
+    ['gallery', c.nav.gallery],
+    ['house', t.nav.house],
+    ['services', t.nav.services],
+    ['directions', t.nav.directions],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+
+const year = new Date().getFullYear();
+---
+
+<footer class="c-footer">
+  <div class="c-wrap c-footer__grid">
+    <div class="c-footer__brand">
+      <a href={homePath('c', lang)} class="c-footer__logo" aria-label={`${site.name} – ${t.a11y.home}`}>
+        <Image src={logo} alt="" width={160} densities={[1, 2]} loading="lazy" />
+      </a>
+      <p>
+        <span class="c-footer__name">{site.name}</span>
+        <span class="c-footer__place">{c.footer.tagline}</span>
+      </p>
+    </div>
+
+    <nav class="c-footer__nav" aria-label={t.a11y.footerNav}>
+      <ul>
+        {
+          links.map(([anchor, label]) => (
+            <li>
+              <a href={href(anchor)}>{label}</a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={privacyPath('c', lang)}>{t.footer.privacy}</a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="c-footer__legal">
+      <LegalLines lang={lang} />
+    </div>
+  </div>
+
+  <div class="c-wrap c-footer__base">
+    <p>© {year} {site.name}. {t.footer.rights}</p>
+    <p>{t.footer.noTracking}</p>
+  </div>
+</footer>

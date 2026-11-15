@@ -1,0 +1,202 @@
+---
+/**
+ * DEMO B — scheda di una camera.
+ * Fotografie (striscia scorrevole su smartphone, griglia su desktop), scheda
+ * tecnica, dotazioni, disponibilità della sola camera, richiesta precompilata.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { getRoom, rooms } from '../../config/rooms.ts';
+import { servicesInRoom } from '../../data/services.ts';
+import { useT } from '../../i18n/index.ts';
+import { sectionPath, type Route } from '../../lib/routes.ts';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+import ContactButtons from '../shared/ContactButtons.astro';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import LayoutB from './LayoutB.astro';
+import RoomCardB from './RoomCardB.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'room' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const b = t.b.room;
+const room = getRoom(route.room);
+const name = room.name[lang];
+const index = rooms.findIndex((item) => item.id === room.id) + 1;
+const others = rooms.filter((item) => item.id !== room.id);
+const group = 'camera';
+
+const specs: [string, string][] = [
+  [t.rooms.guests, t.rooms.guestsUpTo(room.guests)],
+  [t.rooms.size, t.rooms.sqm(room.sizeSqm)],
+  [t.rooms.beds, room.beds[lang]],
+  [t.rooms.view, room.view === 'garden' ? t.rooms.viewGarden : t.rooms.viewPanorama],
+  [t.rooms.bathroom, t.rooms.bathroomValue],
+  [t.rooms.outdoor, t.rooms.outdoorValue],
+];
+
+/** Modulo di richiesta di questa pagina: la camera è già selezionata. */
+const requestHref = '#richiesta-camera';
+---
+
+<LayoutB
+  route={route}
+  lang={lang}
+  title={`${name} · ${t.meta.title}`}
+  description={t.meta.roomDescription(name, room.kind[lang])}
+  requestHref={requestHref}
+>
+  <article class="b-room" data-room-card={room.id}>
+    <div class="b-wrap b-room__head">
+      <a class="b-link b-link--back" href={sectionPath('b', lang, 'rooms')}>
+        <Icon name="arrow-left" />
+        <span>{b.back}</span>
+      </a>
+      <p class="b-label">
+        <span aria-hidden="true">{String(index).padStart(2, '0')} · </span>{room.kind[lang]}
+      </p>
+      <h1 class="b-room__title">{name}</h1>
+      <p class="b-room__lead">{room.short[lang]}</p>
+    </div>
+
+    <section class="b-wrap b-room__photos" aria-label={b.photos}>
+      <ul class="b-shots" tabindex="0" role="list" aria-label={`${b.photos}: ${name}`}>
+        {
+          room.photos.map((id, i) => (
+            <li>
+              <ZoomLink id={id} group={group} lang={lang}>
+                <Photo
+                  id={id}
+                  lang={lang}
+                  ratio={i === 0 ? '4x3' : '1x1'}
+                  sizes={
+                    i === 0
+                      ? '(min-width: 60rem) 40rem, 82vw'
+                      : '(min-width: 60rem) 19rem, 82vw'
+                  }
+                  widths={[400, 640, 960, 1280, 1600]}
+                  eager={i === 0}
+                />
+              </ZoomLink>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="b-room__all">
+        <ZoomLink
+          id={room.photos[0] ?? room.cover}
+          group={group}
+          lang={lang}
+          class="btn btn--ghost"
+          textLink
+        >
+          <Icon name="images" />
+          <span>{t.rooms.seePhotos} ({room.photos.length})</span>
+          <span class="sr-only">– {name}</span>
+        </ZoomLink>
+      </p>
+    </section>
+
+    <div class="b-wrap b-room__grid">
+      <div class="b-room__main">
+        <section aria-labelledby="b-room-about">
+          <h2 class="b-label" id="b-room-about">{b.about}</h2>
+          <p class="b-room__text">{room.description[lang]}</p>
+        </section>
+
+        <section aria-labelledby="b-room-included">
+          <h2 class="b-label" id="b-room-included">{b.included}</h2>
+          <ul class="b-sheet__items b-room__included">
+            {
+              servicesInRoom.map((item) => (
+                <li>
+                  <Icon name={item.icon} />
+                  <span>{item.label[lang]}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside class="b-room__aside" aria-labelledby="b-room-specs">
+        <h2 class="b-label" id="b-room-specs">{b.specs}</h2>
+        <dl class="b-specs">
+          {
+            specs.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="b-note">{t.rooms.sourceNote}</p>
+        <a class="btn btn--primary b-room__actions" href={requestHref} data-select-room={room.id} data-room-request>
+          <Icon name="calendar-days" />
+          <span>{b.request}</span>
+        </a>
+      </aside>
+    </div>
+
+    {
+      showAvailability && (
+        <section class="b-section b-section--tint" id={t.anchors.availability} aria-labelledby="b-room-availability">
+          <div class="b-wrap">
+            <header class="b-head">
+              <h2 class="b-title" id="b-room-availability">
+                {b.availabilityTitle}
+              </h2>
+              <p class="b-head__text">{t.b.availability.text}</p>
+            </header>
+            <AvailabilityCalendar
+              lang={lang}
+              rooms={[room.id]}
+              initialRoom={room.id}
+              months={2}
+              contactHref={requestHref}
+              id="calendario-camera"
+            />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="b-section b-contact on-dark" id={t.anchors.contact} aria-labelledby="b-room-contact" data-dock-hide>
+      <div class="b-wrap b-contact__grid">
+        <div class="b-contact__intro">
+          <h2 class="b-title b-title--xl" id="b-room-contact">{b.contactTitle}</h2>
+          <p class="b-contact__text">{b.contactText}</p>
+          <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-camera" />
+          <p class="b-note">{t.contact.noBooking}</p>
+          <div class="b-contact__listings">
+            <h3 class="b-label">{t.contact.portalsTitle}</h3>
+            <PortalLinks lang={lang} room={room.id} />
+          </div>
+        </div>
+        <RequestBuilder lang={lang} room={room.id} class="theme-light" id="richiesta-camera" />
+      </div>
+    </section>
+
+    <section class="b-section" aria-labelledby="b-room-others">
+      <div class="b-wrap">
+        <header class="b-head">
+          <h2 class="b-title" id="b-room-others">{t.rooms.others}</h2>
+        </header>
+        <ul class="b-cards b-cards--three">
+          {others.map((item) => <RoomCardB room={item} lang={lang} requestHref={requestHref} />)}
+        </ul>
+      </div>
+    </section>
+  </article>
+
+  <Lightbox slot="after" lang={lang} groups={{ [group]: room.photos }} />
+</LayoutB>

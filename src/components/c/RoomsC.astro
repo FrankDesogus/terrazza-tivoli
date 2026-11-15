@@ -1,0 +1,113 @@
+---
+/**
+ * Demo C — le camere, subito dopo l'apertura.
+ * Quattro schede uguali per struttura, come quattro finestre accese: foto,
+ * nome, poi ospiti, letti, vista e superficie sempre nello stesso ordine.
+ * Su smartphone stanno affiancate a due a due (le due sul giardino, le due
+ * panoramiche), così si confrontano senza scorrere avanti e indietro.
+ * Ciò che è uguale per tutte (bagno e spazio esterno privati) è detto una
+ * volta sola, sopra le schede.
+ * "Chiedi disponibilità" porta al modulo con la camera già selezionata;
+ * la foto e "Guarda le foto" aprono tutte le fotografie di quella camera.
+ */
+import { rooms } from '../../config/rooms.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { commonRoomFacts, roomKeyFacts, roomViewLabel } from '../../lib/room-facts.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { lang, requestHref } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+---
+
+<section class="c-section c-rooms" id={t.anchors.rooms} aria-labelledby="c-rooms-title">
+  <div class="c-wrap">
+    <header class="c-head">
+      <h2 class="c-title" id="c-rooms-title">{c.rooms.title}</h2>
+      <p class="c-head__text">{c.rooms.text}</p>
+    </header>
+
+    <div class="c-inall">
+      <p class="c-inall__label">{t.rooms.inAll}</p>
+      <ul class="c-inall__list">
+        {
+          commonRoomFacts(lang).map((fact) => (
+            <li>
+              <Icon name={fact.icon} />
+              <span>
+                {fact.label}: {fact.value.toLowerCase()}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <ul class="c-rooms__grid">
+      {
+        rooms.map((room) => {
+          const name = room.name[lang];
+          const group = `camera-${room.id}`;
+          // La vista è scritta per esteso ("Vista giardino"): si legge anche senza etichetta.
+          const facts = roomKeyFacts(room, lang).map((fact) =>
+            fact.key === 'view' ? { ...fact, value: roomViewLabel(room, lang) } : fact,
+          );
+          return (
+            <li class="c-room" data-room-card={room.id}>
+              <ZoomLink id={room.cover} group={group} lang={lang} class="c-room__photo">
+                <Photo
+                  id={room.cover}
+                  lang={lang}
+                  ratio="4x5"
+                  sizes="(min-width: 62rem) 18rem, (min-width: 30rem) 46vw, (min-width: 21.75rem) 45vw, 92vw"
+                  widths={[240, 360, 480, 640, 800]}
+                />
+              </ZoomLink>
+              <h3 class="c-room__name">{name}</h3>
+              <p class="c-room__short">{room.short[lang]}</p>
+              <dl class="c-room__facts">
+                {facts.map((fact) => (
+                  <div class={`c-room__fact c-room__fact--${fact.key}`}>
+                    <dt>
+                      <Icon name={fact.icon} />
+                      <span class="sr-only">{fact.label}</span>
+                    </dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div class="c-room__actions">
+                <a
+                  class="btn btn--secondary"
+                  href={requestHref}
+                  data-select-room={room.id}
+                  data-room-request
+                  aria-label={t.rooms.requestOf(name)}
+                >
+                  {t.rooms.request}
+                </a>
+                <ZoomLink id={room.cover} group={group} lang={lang} class="link-arrow c-link" textLink>
+                  <Icon name="images" />
+                  <span>{t.rooms.seePhotos}</span>
+                  <span class="c-link__count">{room.photos.length}</span>
+                  <span class="sr-only">– {name}</span>
+                </ZoomLink>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <p class="c-note">{t.rooms.sourceNote}</p>
+  </div>
+</section>

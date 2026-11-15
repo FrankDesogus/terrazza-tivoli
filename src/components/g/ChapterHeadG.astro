@@ -1,0 +1,37 @@
+---
+/**
+ * Demo G — apertura di un capitolo: l'arco con il sole, il nome del momento
+ * ("Arrivo", "Tramonto"…), l'orario SOLO quando è un dato vero (check-in e
+ * check-out) e il titolo. Il testo introduttivo arriva dallo slot.
+ */
+import { accent, type Moment } from './copy.ts';
+import SunArcG from './SunArcG.astro';
+
+interface Props {
+  moment: Moment;
+  /** Nome del momento, es. "Arrivo". */
+  label: string;
+  /** Orario reale, es. "Check-in dalle 15:00 alle 20:00". Solo dati di src/config/site.ts. */
+  time?: string;
+  /** Titolo; le parole fra asterischi vanno in corsivo. */
+  title: string;
+  /** Id del titolo (per aria-labelledby della sezione). */
+  id: string;
+}
+
+const { moment, label, time, title, id } = Astro.props;
+---
+
+<header class="g-head">
+  <p class="g-moment">
+    <SunArcG moment={moment} />
+    <span class="g-moment__text">
+      <span class="g-moment__label">{label}</span>
+      {time && <span class="g-moment__time">{time}</span>}
+    </span>
+  </p>
+  <h2 class="g-title" id={id}>
+    {accent(title).map((part) => (part.em ? <em>{part.text}</em> : part.text))}
+  </h2>
+  <slot />
+</header>

@@ -1,0 +1,21 @@
+---
+/**
+ * Demo F — francobollo: un rettangolo dentellato (solo CSS) con dentro il logo
+ * della struttura. È un ornamento: nessun valore, nessuna scritta postale.
+ * Va messo dentro un contenitore con aria-hidden="true".
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={['f-stamp', className]}>
+  <span class="f-stamp__face">
+    <Image src={logo} alt="" width={64} densities={[1, 2, 3]} loading="lazy" />
+  </span>
+</span>

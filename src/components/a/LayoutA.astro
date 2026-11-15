@@ -1,0 +1,55 @@
+---
+/**
+ * DEMO A — "Terrazza mediterranea": cornice comune delle pagine.
+ * Ordine dei fogli di stile: base → componenti condivisi → identità della demo A.
+ */
+import Base from '../../layouts/Base.astro';
+import themeCss from '../../styles/a.css?url';
+import componentsCss from '../../styles/components.css?url';
+import { Font } from 'astro:assets';
+import { useT, type Lang } from '../../i18n/index.ts';
+import type { Route } from '../../lib/routes.ts';
+import DemoRibbon from '../shared/DemoRibbon.astro';
+import MobileDock from '../shared/MobileDock.astro';
+import FooterA from './FooterA.astro';
+import HeaderA from './HeaderA.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Ancora del modulo di richiesta: se indicata, su smartphone compare la barra dei contatti. */
+  dock?: string;
+}
+
+const { route, lang, title, description, dock } = Astro.props;
+const t = useT(lang);
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  route={route}
+  themeColor="#fbf7f0"
+  bodyClass={dock ? 'theme-a has-dock' : 'theme-a'}
+  sharePhoto="esterni/vista-terrazzo-autunno"
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={componentsCss} />
+    <link rel="stylesheet" href={themeCss} />
+    <Font cssVariable="--font-cormorant" preload />
+    <Font cssVariable="--font-figtree" preload />
+  </Fragment>
+
+  <a class="skip-link" href="#contenuto">{t.a11y.skip}</a>
+  <DemoRibbon lang={lang} />
+  <HeaderA route={route} lang={lang} />
+  <main id="contenuto" tabindex="-1">
+    <slot />
+  </main>
+  <FooterA route={route} lang={lang} />
+  {dock && <MobileDock lang={lang} requestHref={dock} />}
+  <slot name="after" />
+</Base>

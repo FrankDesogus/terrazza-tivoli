@@ -1,0 +1,86 @@
+---
+/** Demo B — piè di pagina su griglia: marchio, dati legali, collegamenti. */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, privacyPath, roomPath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import LegalLines from '../shared/LegalLines.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('b', lang, anchor));
+
+const links = (
+  [
+    ['services', t.nav.services],
+    ['gallery', t.nav.gallery],
+    ['directions', t.nav.location],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+
+const year = new Date().getFullYear();
+---
+
+<footer class="b-footer">
+  <div class="b-wrap b-footer__grid">
+    <div class="b-footer__brand">
+      <a href={homePath('b', lang)} class="b-footer__logo" aria-label={`${site.name} – ${t.a11y.home}`}>
+        <Image src={logo} alt="" width={160} densities={[1, 2]} loading="lazy" />
+      </a>
+      <p>
+        {site.name}<br />
+        {site.city} ({site.province})
+      </p>
+    </div>
+
+    <nav class="b-footer__nav" aria-label={t.a11y.footerNav}>
+      <div>
+        <p class="b-label">{t.nav.rooms}</p>
+        <ul>
+          {
+            rooms.map((room) => (
+              <li>
+                <a href={roomPath('b', lang, room.id)}>{room.name[lang]}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <p class="b-label">{site.name}</p>
+        <ul>
+          {
+            links.map(([anchor, label]) => (
+              <li>
+                <a href={href(anchor)}>{label}</a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={privacyPath('b', lang)}>{t.footer.privacy}</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="b-footer__legal">
+      <LegalLines lang={lang} />
+    </div>
+  </div>
+
+  <div class="b-wrap b-footer__base">
+    <p>© {year} {site.name}. {t.footer.rights}</p>
+    <p>{t.footer.noTracking}</p>
+  </div>
+</footer>

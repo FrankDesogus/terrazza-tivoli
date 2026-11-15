@@ -1,0 +1,152 @@
+---
+/**
+ * Calendario delle disponibilità, camera per camera.
+ *
+ * Oggi mostra dati dimostrativi generati nel browser; con
+ * `availabilityConfig.source = 'api'` leggerà le date occupate dalla funzione
+ * Cloudflare (vedi docs/CALENDARIO-ICAL.md). In entrambi i casi i tre stati
+ * (disponibile, occupato, non verificata) sono distinti da forma e testo,
+ * non solo dal colore.
+ *
+ * È un calendario di SOLA CONSULTAZIONE: non si selezionano date e nulla
+ * viene prenotato. "Chiedi disponibilità" porta al modulo di richiesta con
+ * la camera già scelta; le date si indicano lì.
+ */
+import { availabilityConfig } from '../../config/availability.ts';
+import { roomIds, rooms as allRooms, type RoomId } from '../../config/rooms.ts';
+import { dateLocale, useT, type Lang } from '../../i18n/index.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  /** Camere selezionabili (predefinito: tutte). */
+  rooms?: readonly RoomId[];
+  initialRoom?: RoomId;
+  /** Mesi affiancati sugli schermi larghi. */
+  months?: 1 | 2;
+  /** Link "Chiedi conferma". */
+  contactHref: string;
+  /** Prefisso per gli id, necessario se nella pagina ci sono più calendari. */
+  id?: string;
+  class?: string;
+}
+
+const {
+  lang,
+  rooms: shownIds = roomIds,
+  initialRoom = shownIds[0],
+  months = 1,
+  contactHref,
+  id = 'calendario',
+  class: className,
+} = Astro.props;
+
+const t = useT(lang);
+const a = t.availability;
+const shown = allRooms.filter((room) => shownIds.includes(room.id));
+const isDemoData = availabilityConfig.source === 'demo';
+
+const config = {
+  source: availabilityConfig.source,
+  endpoint: availabilityConfig.endpoint,
+  roomIds,
+  demoUnconfigured: availabilityConfig.demoUnconfigured,
+  demoKnownDays: availabilityConfig.demoKnownDays,
+  monthsAhead: availabilityConfig.monthsAhead,
+  months,
+  locale: dateLocale[lang],
+  rooms: shown.map((room) => ({ id: room.id, name: room.name[lang] })),
+  labels: {
+    free: a.free,
+    busy: a.busy,
+    unknown: a.unknown,
+    past: a.past,
+    today: a.today,
+    updatedLabel: a.updatedLabel,
+    updatedDemo: a.updatedDemo,
+    updatedNever: a.updatedNever,
+    stateUnconfigured: a.stateUnconfigured,
+    stateError: a.stateError,
+    stateStale: a.stateStale,
+    monthSummary: a.monthSummary,
+    calendarOf: a.calendarOf('{room}'),
+  },
+};
+---
+
+<availability-calendar
+  class:list={['cal', months === 2 && 'cal--two', className]}
+  data-config={JSON.stringify(config)}
+  data-room={initialRoom}
+>
+  <p class="cal__notice">
+    <Icon name="info" />
+    <span>
+      <strong>{isDemoData ? a.demoNotice : a.liveNotice}</strong>
+      <span class="cal__notice-detail">{isDemoData ? a.demoDetail : a.liveDetail}</span>
+    </span>
+  </p>
+
+  {
+    shown.length > 1 && (
+      <fieldset class="cal__rooms">
+        <legend class="sr-only">{a.roomPicker}</legend>
+        {shown.map((room) => (
+          <label class="cal__room" data-room={room.id}>
+            <input type="radio" name={`${id}-camera`} value={room.id} checked={room.id === initialRoom} />
+            <span>{room.name[lang]}</span>
+          </label>
+        ))}
+      </fieldset>
+    )
+  }
+
+  <div class="cal__panel">
+    <div class="cal__nav">
+      <button type="button" class="cal__nav-btn" data-cal-prev disabled>
+        <Icon name="chevron-left" />
+        <span class="sr-only">{a.prev}</span>
+      </button>
+      <p class="cal__title" data-cal-title aria-hidden="true"></p>
+      <button type="button" class="cal__nav-btn" data-cal-next disabled>
+        <Icon name="chevron-right" />
+        <span class="sr-only">{a.next}</span>
+      </button>
+    </div>
+
+    <div class="cal__months" data-cal-months>
+      <p class="cal__loading">{a.loading}</p>
+    </div>
+
+    <p class="cal__state" data-cal-state hidden></p>
+  </div>
+
+  <div class="cal__footer">
+    <ul class="cal__legend" aria-label={a.legend}>
+      <li><span class="cal__swatch is-free" aria-hidden="true"></span>{a.free}</li>
+      <li><span class="cal__swatch is-busy" aria-hidden="true"></span>{a.busy}</li>
+      <li><span class="cal__swatch is-unknown" aria-hidden="true">?</span>{a.unknown}</li>
+    </ul>
+    <p class="cal__meta">
+      <span>{a.nightsNote}</span>
+      <span>{a.consultOnly}</span>
+      <span data-cal-updated>{a.updatedLabel}: {isDemoData ? a.updatedDemo : '…'}</span>
+    </p>
+    <p class="cal__ask">
+      <a class="btn btn--primary" href={contactHref} data-cal-ask>
+        <Icon name="calendar-days" />
+        <span>{a.askRoom}</span>
+      </a>
+    </p>
+  </div>
+
+  <p class="sr-only" role="status" aria-live="polite" data-cal-live></p>
+
+  <noscript>
+    <p class="cal__noscript">{a.noScript}</p>
+  </noscript>
+</availability-calendar>
+
+<script>
+  import '../../scripts/calendar.ts';
+</script>

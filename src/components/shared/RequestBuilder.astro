@@ -1,0 +1,199 @@
+---
+/**
+ * "Prepara la richiesta": compone un messaggio con camera, date e ospiti.
+ *
+ * Tutto avviene nel browser: il sito non riceve nulla. Il messaggio può
+ * essere copiato oppure, se il numero WhatsApp è configurato, aperto in
+ * WhatsApp già compilato. Non è un sistema di prenotazione.
+ *
+ * Regole (logica in src/lib/request.ts, provata da `npm test`):
+ *  - le date sono facoltative, ma una sola data compilata viene segnalata;
+ *  - partenza prima dell'arrivo, arrivo nel passato o ospiti non validi
+ *    bloccano invio e copia, con l'errore accanto ai campi;
+ *  - il numero di ospiti parte vuoto e non viene mai corretto in automatico:
+ *    se supera la capienza della camera scelta compare un avviso con le
+ *    camere adatte; se resta vuoto il messaggio semplicemente non lo cita.
+ * Per un contatto libero restano i pulsanti "Chiama" e "Scrivi su WhatsApp".
+ *
+ * L'elemento porta l'`id` indicato: i pulsanti "Chiedi disponibilità" puntano
+ * a `#<id>` e, con `data-select-room="<camera>"`, preselezionano la camera.
+ */
+import { rooms as allRooms, type RoomId } from '../../config/rooms.ts';
+import { dateLocale, useT, type Lang } from '../../i18n/index.ts';
+import { getContactLinks } from '../../lib/contact.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  /** Camera preselezionata (es. nella scheda di una camera). */
+  room?: RoomId;
+  id?: string;
+  class?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { lang, room, id = 'richiesta', class: className, headingLevel: Heading = 'h3' } = Astro.props;
+const t = useT(lang);
+const r = t.request;
+const links = getContactLinks();
+
+// Il numero di ospiti parte vuoto: il modulo non scrive nel messaggio nulla che l'utente non abbia indicato.
+const selected = room ? allRooms.find((item) => item.id === room) : undefined;
+const defaultMessage = `${r.msgIntro} ${
+  selected ? r.msgRoom.replace('{room}', selected.name[lang]) : r.msgAnyRoom
+}. ${r.msgEnd}`;
+
+const config = {
+  locale: dateLocale[lang],
+  whatsapp: links.whatsapp?.number ?? null,
+  rooms: allRooms.map((item) => ({ id: item.id, name: item.name[lang], guests: item.guests })),
+  labels: {
+    msgIntro: r.msgIntro,
+    msgRoom: r.msgRoom,
+    msgAnyRoom: r.msgAnyRoom,
+    msgDates: r.msgDates,
+    msgNight: r.msgNight,
+    msgNights: r.msgNights,
+    msgGuest: r.msgGuest,
+    msgGuests: r.msgGuests,
+    msgEnd: r.msgEnd,
+    hintArrival: r.hintArrival,
+    hintDeparture: r.hintDeparture,
+    errorOrder: r.errorOrder,
+    errorPast: r.errorPast,
+    errorDate: r.errorDate,
+    errorGuests: r.errorGuests,
+    noteCapacity: r.noteCapacity,
+    noteSuitable: r.noteSuitable,
+    noteSeveral: r.noteSeveral,
+    listJoin: r.listJoin,
+    previewBlocked: r.previewBlocked,
+    blocked: r.blocked,
+    copied: r.copied,
+    copyFailed: r.copyFailed,
+  },
+};
+
+const datesHelp = `${id}-date-aiuto`;
+const datesError = `${id}-date-errore`;
+const guestsError = `${id}-ospiti-errore`;
+const guestsNote = `${id}-ospiti-nota`;
+---
+
+<request-builder id={id} class:list={['request', className]} data-config={JSON.stringify(config)}>
+  <Heading class="request__title">{r.title}</Heading>
+  <p class="request__intro">{r.intro}</p>
+
+  <noscript>
+    <p class="request__note">{r.noScript}</p>
+  </noscript>
+
+  <form class="request__form" novalidate>
+    <div class="field field--wide">
+      <label for={`${id}-camera`}>{r.room}</label>
+      <select id={`${id}-camera`} name="room">
+        <option value="">{r.anyRoom}</option>
+        {
+          allRooms.map((item) => (
+            <option value={item.id} selected={item.id === room}>
+              {item.name[lang]} · {t.rooms.guestsUpTo(item.guests)}
+            </option>
+          ))
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for={`${id}-arrivo`}>{r.arrival}</label>
+      <input
+        type="date"
+        id={`${id}-arrivo`}
+        name="arrival"
+        autocomplete="off"
+        aria-describedby={`${datesHelp} ${datesError}`}
+      />
+    </div>
+    <div class="field">
+      <label for={`${id}-partenza`}>{r.departure}</label>
+      <input
+        type="date"
+        id={`${id}-partenza`}
+        name="departure"
+        autocomplete="off"
+        aria-describedby={`${datesHelp} ${datesError}`}
+      />
+    </div>
+    <div class="field field--wide request__messages">
+      <p class="request__hint" id={datesHelp} data-req-dates-hint>{r.datesOptional}</p>
+      <p class="request__error" id={datesError} data-req-dates-error role="alert" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for={`${id}-ospiti`}>{r.guests}</label>
+      <input
+        type="number"
+        id={`${id}-ospiti`}
+        name="guests"
+        min="1"
+        max="99"
+        step="1"
+        inputmode="numeric"
+        autocomplete="off"
+        aria-describedby={`${guestsError} ${guestsNote}`}
+      />
+    </div>
+    <div class="field field--wide request__messages">
+      <p class="request__error" id={guestsError} data-req-guests-error role="alert" hidden></p>
+      <p class="request__note" id={guestsNote} data-req-guests-note role="status" hidden></p>
+    </div>
+  </form>
+
+  <div class="request__preview">
+    <p class="request__preview-label" id={`${id}-anteprima`}>{r.preview}</p>
+    <p class="request__message" data-req-message aria-labelledby={`${id}-anteprima`}>{defaultMessage}</p>
+  </div>
+
+  <div class="request__actions">
+    {
+      links.whatsapp ? (
+        <a
+          class="btn btn--primary"
+          href={`${links.whatsapp.href}?text=${encodeURIComponent(defaultMessage)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-req-send
+        >
+          <Icon name="message-circle" />
+          <span>{r.send}</span>
+          <span class="sr-only">({t.a11y.newTab})</span>
+        </a>
+      ) : (
+        <button type="button" class="btn btn--primary is-demo" aria-disabled="true" aria-describedby={`${id}-demo`}>
+          <Icon name="message-circle" />
+          <span>{r.send}</span>
+          <span class="demo-tag">{t.demo.badge}</span>
+          <span class="sr-only">– {t.contact.demoState}</span>
+        </button>
+      )
+    }
+    <button type="button" class="btn btn--ghost" data-req-copy>
+      <Icon name="copy" />
+      <span>{r.copy}</span>
+    </button>
+    <span class="request__status" data-req-status role="status" aria-live="polite"></span>
+  </div>
+
+  {
+    !links.whatsapp && (
+      <p class="request__demo" id={`${id}-demo`}>
+        {t.contact.demoNote}
+      </p>
+    )
+  }
+  <p class="request__privacy">{r.free}</p>
+  <p class="request__privacy">{r.privacy}</p>
+</request-builder>
+
+<script>
+  import '../../scripts/request.ts';
+</script>

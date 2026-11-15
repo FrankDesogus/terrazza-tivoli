@@ -1,0 +1,53 @@
+---
+/**
+ * Demo G — intestazione: marchio a sinistra, lingue a destra. Sugli schermi
+ * larghi compaiono anche tre voci "classiche" (Camere, Come arrivare,
+ * Contatti) per chi le cerca in alto; su smartphone bastano le due azioni
+ * della copertina, la barra del tempo e la barra dei contatti.
+ * L'intestazione scorre via con la pagina: a restare in vista è la barra del tempo.
+ */
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import LangSwitch from '../shared/LangSwitch.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('g', lang, anchor));
+
+const links: [AnchorKey, string][] = [
+  ['rooms', t.nav.rooms],
+  ['directions', t.nav.directions],
+  ['contact', t.nav.contact],
+];
+---
+
+<header class="g-header">
+  <div class="g-wrap g-header__bar">
+    <a class="g-brand" href={homePath('g', lang)}>
+      <span class="g-brand__name">{site.name}</span>
+      <span class="g-brand__place">{site.city}</span>
+      <span class="sr-only">– {t.a11y.home}</span>
+    </a>
+
+    <nav class="g-header__nav" aria-label={t.a11y.mainNav}>
+      <ul>
+        {
+          links.map(([anchor, label]) => (
+            <li>
+              <a href={href(anchor)}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <LangSwitch route={route} lang={lang} class="g-lang" />
+  </div>
+</header>

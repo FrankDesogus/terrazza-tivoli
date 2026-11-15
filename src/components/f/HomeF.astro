@@ -1,0 +1,361 @@
+---
+/**
+ * DEMO F — "Cartoline da Tivoli": pagina unica.
+ * Ordine: cartolina d'apertura (fotografia, messaggio, due azioni) → le
+ * quattro camere come cartoline confrontabili → due righe sulla casa →
+ * servizi e cose utili → i luoghi vicini → come arrivare → qualche scatto →
+ * calendario → contatti, con la richiesta presentata come una busta di posta
+ * aerea.
+ *
+ * Regole della proposta:
+ *  - la scrittura a mano (classe f-hand) compare solo in accenti di poche
+ *    parole; tutto ciò che è pratico resta nel carattere di testo;
+ *  - sono inclinate soltanto le fotografie, mai testi, moduli o pulsanti;
+ *  - dei monumenti di Tivoli non abbiamo fotografie: quella sezione è fatta
+ *    di soli testi, e le foto della struttura non vengono usate al loro posto.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { getPhoto, photoIds, type PhotoId } from '../../data/photos.ts';
+import { goodToKnow, servicesInRoom, servicesShared, type ServiceItem } from '../../data/services.ts';
+import { places } from '../../data/tivoli.ts';
+import { useT } from '../../i18n/index.ts';
+import type { IconName } from '../../lib/icons.ts';
+import { commonRoomFacts } from '../../lib/room-facts.ts';
+import type { AnchorKey, Route } from '../../lib/routes.ts';
+import AddressBlock from '../shared/AddressBlock.astro';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+import ContactButtons from '../shared/ContactButtons.astro';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+import LayoutF from './LayoutF.astro';
+import PostmarkF from './PostmarkF.astro';
+import RoomCardF from './RoomCardF.astro';
+import StampF from './StampF.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'home' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const c = copy[lang];
+const d = t.directions;
+const anchor = (key: AnchorKey) => `#${t.anchors[key]}`;
+/** Modulo di richiesta: bersaglio di tutti i "Chiedi disponibilità". */
+const requestId = 'richiesta-f';
+const requestHref = `#${requestId}`;
+
+// ───── In tutte le camere: detto una volta sola, sopra le cartoline ─────
+const common = commonRoomFacts(lang);
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
+// ───── La casa: due stampe con la didascalia scritta a mano ─────
+const housePrints: { id: PhotoId; hand: string; ratio: '4x3' | '3x2' }[] = [
+  { id: 'esterni/giardino-edificio-sole', hand: c.house.handGarden, ratio: '4x3' },
+  { id: 'sala-comune/angolo-caffe', hand: c.house.handCoffee, ratio: '3x2' },
+];
+const housePrintIds = housePrints.map((print) => print.id);
+/** Ingrandendo una stampa si sfogliano tutte le foto di giardino, vista e sala comune. */
+const houseIds: PhotoId[] = [
+  ...housePrintIds,
+  ...photoIds.filter((id) => {
+    const photo = getPhoto(id);
+    return !housePrintIds.includes(id) && (photo.category === 'outdoors' || photo.category === 'shared');
+  }),
+];
+
+// ───── Servizi ─────
+const serviceGroups: { title: string; items: ServiceItem[]; note?: boolean }[] = [
+  { title: t.services.inRoom, items: servicesInRoom },
+  { title: t.services.shared, items: servicesShared },
+  { title: t.services.goodToKnow, items: goodToKnow, note: true },
+];
+
+// ───── Come arrivare ─────
+const ways: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'car', title: d.car, text: d.carText },
+  { icon: 'train-front', title: d.train, text: d.trainText },
+  { icon: 'bus', title: d.bus, text: d.busText },
+  { icon: 'plane', title: d.plane, text: d.planeText },
+];
+
+// ───── Qualche scatto: giardino, vista e sala comune, alternati alle camere ─────
+const around: PhotoId[] = [
+  'esterni/vista-panorama-ora-blu',
+  'esterni/giardino-sentiero-tramonto',
+  'sala-comune/tavolo-finestra',
+  'esterni/vista-tramonto-pianura',
+  'esterni/giardino-pergolato',
+  'esterni/vista-alberi-autunno',
+  'esterni/giardino-sentiero-verde',
+  'sala-comune/orchidea-angolo-caffe',
+];
+/** Una foto orizzontale per camera, diversa da quelle già viste sulle cartoline. */
+const roomShots = rooms.map((room) => room.coverWide);
+const galleryIds: PhotoId[] = [];
+around.forEach((id, index) => {
+  galleryIds.push(id);
+  const roomShot = index % 2 === 1 ? roomShots[(index - 1) / 2] : undefined;
+  if (roomShot && !galleryIds.includes(roomShot)) galleryIds.push(roomShot);
+});
+
+const groups: Record<string, PhotoId[]> = {
+  galleria: galleryIds,
+  casa: houseIds,
+  ...Object.fromEntries(rooms.map((room) => [`camera-${room.id}`, room.photos])),
+};
+---
+
+<LayoutF
+  route={route}
+  lang={lang}
+  title={t.meta.title}
+  description={t.meta.description}
+  requestHref={requestHref}
+>
+  <!-- Apertura: su smartphone la fotografia viene prima del testo (vedi f.css) -->
+  <section class="f-hero" id={t.anchors.top}>
+    <div class="f-wrap f-hero__grid">
+      <div class="f-hero__text">
+        <p class="f-hand f-hero__hand">{c.hero.hand}</p>
+        <h1 class="f-hero__title">{c.hero.title}</h1>
+        <p class="f-hero__lead">{c.hero.lead}</p>
+        <div class="f-hero__actions" data-dock-hide>
+          <a class="btn btn--primary" href={anchor('rooms')}>{c.hero.ctaRooms}</a>
+          <a class="btn btn--secondary" href={requestHref}>{t.rooms.request}</a>
+        </div>
+      </div>
+      <figure class="f-hero__media">
+        <div class="f-print f-hero__print">
+          <Photo
+            id="esterni/vista-terrazzo-autunno"
+            lang={lang}
+            ratio="4x3"
+            sizes="(min-width: 56rem) 36rem, 92vw"
+            widths={[400, 640, 800, 1100, 1500]}
+            eager
+          />
+        </div>
+        <PostmarkF uid="annullo-apertura" class="f-hero__postmark" />
+        <figcaption class="f-hand f-hero__caption">{c.hero.handPhoto}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="f-section f-rooms" id={t.anchors.rooms} aria-labelledby="f-rooms-title">
+    <div class="f-wrap">
+      <header class="f-head">
+        <h2 class="f-title" id="f-rooms-title">{c.rooms.title}</h2>
+        <p class="f-intro">{c.rooms.intro}</p>
+      </header>
+      <p class="f-common">
+        <span class="f-common__icons">{common.map((fact) => <Icon name={fact.icon} />)}</span>
+        <span><strong>{t.rooms.inAll}:</strong> {lowerFirst(t.rooms.inAllText)}</span>
+      </p>
+      <ul class="f-rooms__list">
+        {rooms.map((room) => <RoomCardF room={room} lang={lang} requestHref={requestHref} />)}
+      </ul>
+      <p class="f-note">{t.rooms.sourceNote}</p>
+    </div>
+  </section>
+
+  <section class="f-section f-section--alt f-house" id={t.anchors.house} aria-labelledby="f-house-title">
+    <div class="f-wrap f-house__grid">
+      <div class="f-house__text">
+        <h2 class="f-title" id="f-house-title">{c.house.title}</h2>
+        <p>{c.house.p1}</p>
+        <p>{c.house.p2}</p>
+      </div>
+      <div class="f-house__prints">
+        {
+          housePrints.map((print, index) => (
+            <figure class:list={['f-house__print', `f-house__print--${index + 1}`]}>
+              <ZoomLink id={print.id} group="casa" lang={lang} class="f-print">
+                <Photo
+                  id={print.id}
+                  lang={lang}
+                  ratio={print.ratio}
+                  sizes="(min-width: 60rem) 28rem, 92vw"
+                  widths={[400, 640, 960, 1280]}
+                />
+              </ZoomLink>
+              <figcaption class="f-hand">{print.hand}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="f-section f-services" id={t.anchors.services} aria-labelledby="f-services-title">
+    <div class="f-wrap">
+      <header class="f-head">
+        <h2 class="f-title" id="f-services-title">{c.services.title}</h2>
+        <p class="f-intro">{c.services.intro}</p>
+      </header>
+      <div class="f-services__grid">
+        {
+          serviceGroups.map((group) => (
+            <div class:list={['f-services__group', group.note && 'f-services__group--note']}>
+              <h3 class="f-subtitle">{group.title}</h3>
+              <ul class="f-list">
+                {group.items.map((item) => (
+                  <li>
+                    <Icon name={item.icon} />
+                    <span>
+                      {item.label[lang]}
+                      {item.note && <small>{item.note[lang]}</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Luoghi vicini: solo testo. Non abbiamo fotografie dei monumenti e non ne suggeriamo. -->
+  <section class="f-section f-section--alt f-tivoli" id={t.anchors.tivoli} aria-labelledby="f-tivoli-title">
+    <div class="f-wrap">
+      <header class="f-head">
+        <h2 class="f-title" id="f-tivoli-title">{c.tivoli.title}</h2>
+        <p class="f-intro">{c.tivoli.intro}</p>
+        <p class="f-hand">{c.tivoli.hand}</p>
+      </header>
+      <ul class="f-places">
+        {
+          places.map((place) => (
+            <li class="f-place">
+              <h3 class="f-place__name">{place.name[lang]}</h3>
+              <p class="f-place__distance">
+                <span>{t.tivoli.about}</span>
+                <strong>{place.distance}</strong>
+              </p>
+              <p class="f-place__text">{place.text[lang]}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="f-note">{t.tivoli.distancesNote}</p>
+    </div>
+  </section>
+
+  <section class="f-section f-directions" id={t.anchors.directions} aria-labelledby="f-directions-title">
+    <div class="f-wrap">
+      <header class="f-head">
+        <h2 class="f-title" id="f-directions-title">{c.directions.title}</h2>
+        <p class="f-intro">{c.directions.intro}</p>
+      </header>
+      <div class="f-directions__grid">
+        <ul class="f-ways">
+          {
+            ways.map((way) => (
+              <li class="f-way">
+                <span class="f-way__icon">
+                  <Icon name={way.icon} />
+                </span>
+                <div>
+                  <h3 class="f-way__title">{way.title}</h3>
+                  <p>{way.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+        <AddressBlock lang={lang} class="f-directions__address" />
+      </div>
+    </div>
+  </section>
+
+  <section class="f-section f-section--alt f-gallery" id={t.anchors.gallery} aria-labelledby="f-gallery-title">
+    <div class="f-wrap">
+      <header class="f-head">
+        <h2 class="f-title" id="f-gallery-title">{c.gallery.title}</h2>
+        <p class="f-intro">{t.gallery.hint}</p>
+      </header>
+      <ul class="f-gallery__grid">
+        {
+          galleryIds.map((id) => (
+            <li>
+              <ZoomLink id={id} group="galleria" lang={lang} class="f-print">
+                <Photo
+                  id={id}
+                  lang={lang}
+                  sizes="(min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 44vw"
+                  widths={[320, 480, 760, 1000]}
+                />
+              </ZoomLink>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    showAvailability && (
+      <section class="f-section f-availability" id={t.anchors.availability} aria-labelledby="f-availability-title">
+        <div class="f-wrap">
+          <header class="f-head">
+            <h2 class="f-title" id="f-availability-title">{c.availability.title}</h2>
+            <p class="f-intro">{c.availability.text}</p>
+          </header>
+          <AvailabilityCalendar
+            lang={lang}
+            months={2}
+            contactHref={requestHref}
+            id="calendario-f"
+            class="f-calendar"
+          />
+        </div>
+      </section>
+    )
+  }
+
+  <section
+    class="f-section f-section--alt f-contact"
+    id={t.anchors.contact}
+    aria-labelledby="f-contact-title"
+    data-dock-hide
+  >
+    <div class="f-wrap f-contact__grid">
+      <div class="f-contact__intro">
+        <h2 class="f-title" id="f-contact-title">{c.contact.title}</h2>
+        <p class="f-intro">{c.contact.text}</p>
+        <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-f" />
+        <p class="f-note">{t.contact.noBooking}</p>
+      </div>
+
+      <!-- La richiesta come una busta di posta aerea: bordo a righe, francobollo e annullo -->
+      <div class="f-envelope">
+        <div class="f-envelope__paper">
+          <div class="f-envelope__corner" aria-hidden="true">
+            <StampF />
+            <PostmarkF uid="annullo-busta" class="f-envelope__postmark" />
+          </div>
+          <RequestBuilder lang={lang} id={requestId} />
+        </div>
+      </div>
+    </div>
+
+    <div class="f-wrap f-portals">
+      <div class="f-portals__text">
+        <h3 class="f-subtitle">{t.contact.portalsTitle}</h3>
+        <p>{t.contact.portalsText}</p>
+        <p class="f-note">{t.contact.reviewsNote}</p>
+      </div>
+      <PortalLinks lang={lang} />
+    </div>
+  </section>
+
+  <Lightbox slot="after" lang={lang} groups={groups} />
+</LayoutF>

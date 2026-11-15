@@ -1,0 +1,324 @@
+---
+/**
+ * DEMO E — "Quattro colori": pagina unica, impianto da manifesto.
+ * Ogni camera ha il colore della sua parete (bianco, giallo sole, tortora,
+ * verde) e quel colore compare sempre insieme al suo nome scritto per esteso.
+ *
+ * Ordine: apertura (titolo, due azioni, le quattro camere) → indice a tasselli
+ * che resta in alto → camere a confronto (tabella) → una fascia per camera →
+ * la casa → servizi → Tivoli in metri → come arrivare → provino fotografico →
+ * date → contatti.
+ *
+ * Su smartphone il primo schermo mostra titolo, azioni e le fotografie delle
+ * camere; il confronto arriva subito dopo. Passata l'apertura compare in basso
+ * la barra dei contatti (MobileDock), che si ritira vicino al modulo di richiesta.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { site } from '../../config/site.ts';
+import { photoIds, type PhotoId } from '../../data/photos.ts';
+import { goodToKnow, servicesInRoom, servicesShared, type ServiceItem } from '../../data/services.ts';
+import { useT } from '../../i18n/index.ts';
+import type { Route } from '../../lib/routes.ts';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+import ContactButtons from '../shared/ContactButtons.astro';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import CompareE from './CompareE.astro';
+import { copy } from './copy.ts';
+import IndexE from './IndexE.astro';
+import LayoutE from './LayoutE.astro';
+import PlaceE from './PlaceE.astro';
+import RoomE from './RoomE.astro';
+import { REQUEST_ID } from './sections.ts';
+
+interface Props {
+  route: Extract<Route, { kind: 'home' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const c = copy[lang];
+const requestHref = `#${REQUEST_ID}`;
+
+// ───── La casa: i numeri arrivano dai dati delle camere, le parole da copy.ts ─────
+const figures = [
+  { value: rooms.length, label: c.house.figureRooms },
+  { value: rooms.filter((room) => room.view === 'garden').length, label: c.house.figureGarden },
+  { value: rooms.filter((room) => room.view === 'panorama').length, label: c.house.figurePanorama },
+];
+const housePhotos: { id: PhotoId; title: string; text: string }[] = [
+  { id: 'esterni/giardino-edificio-sole', title: c.house.gardenTitle, text: c.house.gardenText },
+  { id: 'sala-comune/angolo-caffe', title: c.house.loungeTitle, text: c.house.loungeText },
+];
+
+// ───── Servizi: gli orari di arrivo e partenza diventano le cifre grandi della sezione ─────
+const checkIn = goodToKnow.find((item) => item.icon === 'log-in');
+const checkOut = goodToKnow.find((item) => item.icon === 'log-out');
+const hours = [
+  { item: checkIn, figure: `${site.stay.checkInFrom}–${site.stay.checkInUntil}` },
+  { item: checkOut, figure: site.stay.checkOutUntil },
+].flatMap(({ item, figure }) => (item ? [{ item, figure }] : []));
+const otherNotes = goodToKnow.filter((item) => item !== checkIn && item !== checkOut);
+const serviceGroups: { title: string; items: ServiceItem[] }[] = [
+  { title: t.services.inRoom, items: servicesInRoom },
+  { title: t.services.shared, items: servicesShared },
+];
+
+// ───── Provino: sedici scatti tra giardino, panorama, sala comune e dettagli ─────
+// (le camere hanno già le loro foto nelle fasce: qui non si ripetono)
+const sheet: PhotoId[] = [
+  'esterni/vista-terrazzo-autunno',
+  'esterni/giardino-sentiero-verde',
+  'esterni/vista-panorama-ora-blu',
+  'sala-comune/tavolo-finestra',
+  'esterni/giardino-pergolato',
+  'esterni/vista-tramonto-pianura',
+  'sala-comune/orchidea-angolo-caffe',
+  'gialla/lampada-dettaglio',
+  'esterni/giardino-sentiero-tramonto',
+  'bianca/quadri',
+  'sala-comune/tavolo-orchidea',
+  'esterni/vista-alberi-autunno',
+  'quadrupla-deluxe/quadri',
+  'tripla-deluxe/lampada',
+  'sala-comune/angolo-caffe-tavolo',
+  'dettagli/dipinti-paesaggi',
+];
+
+const groups: Record<string, PhotoId[]> = {
+  ...Object.fromEntries(rooms.map((room) => [`camera-${room.id}`, room.photos])),
+  // Le due foto della sezione "La casa" aprono la stessa galleria del provino.
+  galleria: [...housePhotos.map((photo) => photo.id), ...sheet],
+  tutte: photoIds,
+};
+---
+
+<LayoutE route={route} lang={lang} title={t.meta.title} description={t.meta.description} dock={requestHref}>
+  <section class="e-hero" id={t.anchors.top}>
+    <div class="e-wrap e-hero__text">
+      <h1 class="e-hero__title">{c.hero.title}</h1>
+      <div class="e-hero__side">
+        <p class="e-hero__lead">{c.hero.lead}</p>
+        <div class="e-hero__actions" data-dock-hide>
+          <a class="btn btn--primary" href={`#${t.anchors.rooms}`}>{c.hero.compare}</a>
+          <a class="btn btn--secondary" href={requestHref}>{t.rooms.request}</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Le quattro camere: fotografia sopra, nome sul colore della parete sotto -->
+    <ul class="e-cards">
+      {
+        rooms.map((room, index) => (
+          <li>
+            <a class="e-card e-tone" data-tone={room.id} href={`#${room.slug[lang]}`}>
+              <Photo
+                id={room.cover}
+                lang={lang}
+                alt=""
+                ratio="1x1"
+                sizes="(min-width: 56rem) 21rem, 50vw"
+                widths={[240, 400, 640, 900]}
+                eager={index < 2}
+              />
+              <span class="e-card__label">
+                <span class="e-card__name">{room.name[lang]}</span>
+                <span class="e-card__wall">{c.walls[room.id]}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <IndexE lang={lang} />
+
+  <section class="e-rooms" id={t.anchors.rooms} aria-labelledby="e-rooms-title">
+    <header class="e-wrap e-head e-rooms__head">
+      <h2 class="e-h2" id="e-rooms-title">{c.compare.title}</h2>
+      <p class="e-head__text">{c.compare.intro}</p>
+    </header>
+    <CompareE lang={lang} requestHref={requestHref} />
+    {rooms.map((room) => <RoomE room={room} lang={lang} requestHref={requestHref} />)}
+  </section>
+
+  <section class="e-section e-house" id={t.anchors.house} aria-labelledby="e-house-title">
+    <div class="e-wrap">
+      <header class="e-head">
+        <h2 class="e-h2" id="e-house-title">{c.house.title}</h2>
+        <p class="e-head__text">{c.house.lead}</p>
+      </header>
+
+      <ul class="e-figures">
+        {
+          figures.map((figure) => (
+            <li class="e-figure">
+              <span class="e-num">{figure.value}</span>
+              <span class="e-figure__label">{figure.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <ul class="e-house__photos">
+        {
+          housePhotos.map((photo) => (
+            <li>
+              <figure>
+                <ZoomLink id={photo.id} group="galleria" lang={lang}>
+                  <Photo
+                    id={photo.id}
+                    lang={lang}
+                    ratio="3x2"
+                    sizes="(min-width: 56rem) 39rem, 92vw"
+                    widths={[400, 640, 960, 1280]}
+                  />
+                </ZoomLink>
+                <figcaption>
+                  <strong>{photo.title}</strong>
+                  <span>{photo.text}</span>
+                </figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="e-section e-services" id={t.anchors.services} aria-labelledby="e-services-title">
+    <div class="e-wrap">
+      <header class="e-head">
+        <h2 class="e-h2" id="e-services-title">{c.services.title}</h2>
+        <p class="e-head__text">{c.services.text}</p>
+      </header>
+
+      <div class="e-services__grid">
+        {
+          serviceGroups.map((group) => (
+            <div class="e-services__group">
+              <h3 class="e-label">{group.title}</h3>
+              <ul class="e-list">
+                {group.items.map((item) => (
+                  <li>
+                    {item.label[lang]}
+                    {item.note && <small>{item.note[lang]}</small>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        <div class="e-services__group">
+          <h3 class="e-label">{t.services.goodToKnow}</h3>
+          <ul class="e-hours">
+            {
+              hours.map(({ item, figure }) => (
+                <li>
+                  <span class="e-num" aria-hidden="true">
+                    {figure}
+                  </span>
+                  <span class="e-hours__label">
+                    {item.label[lang]}
+                    {item.note && <small>{item.note[lang]}</small>}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="e-list">
+            {
+              otherNotes.map((item) => (
+                <li>
+                  {item.label[lang]}
+                  {item.note && <small>{item.note[lang]}</small>}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <PlaceE lang={lang} />
+
+  <section class="e-section e-gallery on-dark" id={t.anchors.gallery} aria-labelledby="e-gallery-title">
+    <div class="e-wrap">
+      <header class="e-head">
+        <h2 class="e-h2" id="e-gallery-title">{c.gallery.title}</h2>
+        <p class="e-head__text">{c.gallery.text} {t.gallery.hint}</p>
+      </header>
+    </div>
+    <ul class="e-sheet">
+      {
+        sheet.map((id) => (
+          <li>
+            <ZoomLink id={id} group="galleria" lang={lang}>
+              <Photo
+                id={id}
+                lang={lang}
+                ratio="1x1"
+                sizes="(min-width: 56rem) 10.5rem, 25vw"
+                widths={[160, 240, 400]}
+              />
+            </ZoomLink>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="e-wrap e-gallery__more">
+      <ZoomLink id={photoIds[0] ?? 'esterni/vista-terrazzo-autunno'} group="tutte" lang={lang} class="btn btn--secondary" textLink>
+        <Icon name="images" />
+        <span>{t.gallery.showAll(photoIds.length)}</span>
+      </ZoomLink>
+    </p>
+  </section>
+
+  {
+    showAvailability && (
+      <section class="e-section e-dates" id={t.anchors.availability} aria-labelledby="e-dates-title">
+        <div class="e-wrap">
+          <header class="e-head">
+            <h2 class="e-h2" id="e-dates-title">
+              {c.availability.title}
+            </h2>
+            <p class="e-head__text">{c.availability.text}</p>
+          </header>
+          <AvailabilityCalendar lang={lang} months={2} contactHref={requestHref} id="calendario-e" />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="e-section e-contact on-dark" id={t.anchors.contact} aria-labelledby="e-contact-title" data-dock-hide>
+    <div class="e-wrap e-contact__grid">
+      <div class="e-contact__intro">
+        <h2 class="e-h2" id="e-contact-title">{c.contact.title}</h2>
+        <p class="e-contact__text">{c.contact.text}</p>
+        <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-e" />
+        <p class="e-note">{t.contact.noBooking}</p>
+        <p class="e-note">{t.contact.languages}</p>
+      </div>
+      <RequestBuilder lang={lang} class="theme-light" id={REQUEST_ID} />
+    </div>
+
+    <div class="e-wrap e-contact__portals">
+      <div>
+        <h3 class="e-label">{t.contact.portalsTitle}</h3>
+        <p>{t.contact.portalsText}</p>
+        <p class="e-note">{t.contact.reviewsNote}</p>
+      </div>
+      <PortalLinks lang={lang} />
+    </div>
+  </section>
+
+  <Lightbox slot="after" lang={lang} groups={groups} />
+</LayoutE>

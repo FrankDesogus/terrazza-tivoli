@@ -1,0 +1,130 @@
+---
+/**
+ * Demo E — la fascia di una camera, nel colore della sua parete.
+ * È la scheda completa (data-room-card): foto di copertina, nome per esteso,
+ * tipologia, una riga di descrizione, i quattro dati sempre nello stesso
+ * ordine (ospiti, letti, vista, superficie), le foto che raccontano la camera
+ * e le azioni. Il colore non resta mai solo: sopra il nome è scritto a parole
+ * di che colore è la parete.
+ *
+ * Le foto arrivano da src/config/rooms.ts: la copertina, poi le prime della
+ * camera (ciò che la distingue, la zona scrittoio, il bagno, la finestra).
+ * Tutte aprono la galleria di quella camera.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import type { Room } from '../../config/rooms.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { roomKeyFacts } from '../../lib/room-facts.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  room: Room;
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { room, lang, requestHref } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const name = room.name[lang];
+const group = `camera-${room.id}`;
+const titleId = `e-camera-${room.id}`;
+/** Le prime cinque foto raccontano la camera: tolta la copertina, ne restano quattro. */
+const shots = room.photos
+  .slice(0, 5)
+  .filter((id) => id !== room.cover)
+  .slice(0, 4);
+---
+
+<article
+  class="e-room e-tone"
+  data-tone={room.id}
+  data-room-card={room.id}
+  id={room.slug[lang]}
+  aria-labelledby={titleId}
+>
+  <div class="e-room__grid">
+    <ZoomLink id={room.cover} group={group} lang={lang} class="e-room__cover">
+      <Photo
+        id={room.cover}
+        lang={lang}
+        ratio="4x3"
+        sizes="(min-width: 56rem) 40vw, 100vw"
+        widths={[400, 640, 960, 1280, 1500]}
+      />
+    </ZoomLink>
+
+    <div class="e-room__body">
+      <p class="e-label e-room__wall">{c.walls[room.id]}</p>
+      <h3 class="e-room__name" id={titleId}>{name}</h3>
+      <p class="e-room__kind">{room.kind[lang]}</p>
+      <p class="e-room__short">{room.short[lang]}</p>
+
+      <dl class="e-room__facts">
+        {
+          roomKeyFacts(room, lang).map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <ul class="e-room__shots">
+        {
+          shots.map((id) => (
+            <li>
+              <ZoomLink id={id} group={group} lang={lang}>
+                <Photo
+                  id={id}
+                  lang={lang}
+                  ratio="1x1"
+                  sizes="(min-width: 56rem) 9rem, 23vw"
+                  widths={[160, 240, 400]}
+                />
+              </ZoomLink>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="e-room__actions">
+        <a
+          class="btn btn--primary"
+          href={requestHref}
+          data-select-room={room.id}
+          data-room-request
+          aria-label={t.rooms.requestOf(name)}
+        >
+          {t.rooms.request}
+        </a>
+        <div class="e-room__links">
+          <ZoomLink id={room.photos[0] ?? room.cover} group={group} lang={lang} class="e-link" textLink>
+            <Icon name="images" />
+            <span>{t.rooms.seePhotos}</span>
+            <span class="e-count">{room.photos.length}</span>
+            <span class="sr-only">– {name}</span>
+          </ZoomLink>
+          {
+            showAvailability && (
+              <a
+                class="e-link"
+                href={`#${t.anchors.availability}`}
+                data-select-room={room.id}
+                aria-label={t.rooms.seeAvailabilityOf(name)}
+              >
+                <Icon name="calendar-days" />
+                <span>{t.rooms.seeAvailability}</span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</article>

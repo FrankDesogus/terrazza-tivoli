@@ -1,0 +1,1214 @@
+/*
+ * DEMO H — "BIGLIETTO DA VISITA"
+ * La proposta più immediata da telefono: una sola colonna pensata per il
+ * pollice, su fondo bianco caldo, con cartoncini bianchi dagli angoli morbidi.
+ * Verde salvia per le azioni, un punto di giallo sole per le voci aperte.
+ * Un solo carattere (Outfit): la gerarchia la fanno peso e dimensione.
+ * Motivi ricorrenti: il cartoncino (come un biglietto da visita), la tessera
+ * con il logo e il segno +/− delle voci che si aprono al tocco.
+ * Nessuna animazione oltre a focus e passaggio del puntatore.
+ */
+
+/* ───────── Colori e caratteri ───────── */
+.theme-h,
+.theme-h .theme-light {
+  --paper: #f6f3ee;
+  --card: #ffffff;
+  --ink: #1e1d1a;
+  /* Il salvia chiaro è solo decorativo; per pulsanti e link si usa quello scuro
+     (testo bianco sopra: contrasto 7:1). */
+  --sage: #5d7a66;
+  --sage-deep: #42604d;
+  --sage-ink: #26402f;
+  --sage-tint: #e3ebe4;
+  --sun: #e0a93b;
+  --sun-tint: #f7ebcd;
+
+  --bg: var(--paper);
+  --bg-alt: #ece8df;
+  --surface: var(--card);
+  --text: var(--ink);
+  --text-soft: #5d5b52;
+  --line: #e6e2d8;
+  --line-strong: #8b8878;
+  --accent: var(--sage-deep);
+  --accent-strong: #34503f;
+  --on-accent: #ffffff;
+  --focus: var(--ink);
+  --danger: #a32020;
+  --placeholder: #e9e5db;
+
+  --font-body: var(--font-outfit), system-ui, 'Segoe UI', sans-serif;
+  --font-display: var(--font-outfit), system-ui, 'Segoe UI', sans-serif;
+
+  --radius: 0.625rem;
+  --radius-card: 1.25rem;
+  --btn-radius: 0.875rem;
+
+  --cal-free-bg: #dce8dd;
+  --cal-free-text: #22382a;
+  --cal-busy-bg: #eeeae1;
+  --cal-busy-stripe: #c8c3b4;
+  --cal-busy-text: #3a382f;
+  --cal-unknown-line: #8b8878;
+  --cal-past-text: #696759;
+  --cal-caption-weight: 600;
+
+  --ribbon-bg: #1e1d1a;
+  --ribbon-text: #f6f3ee;
+  --lightbox-bg: #141412;
+}
+
+.theme-h .theme-light {
+  color: var(--text);
+}
+
+/* Spazio sopra le ancore: va dichiarato su <html>, dove il browser lo legge (vedi base.css) */
+html:has(.theme-h) {
+  --scroll-offset: 1rem;
+}
+
+.theme-h {
+  --gutter: 0.75rem;
+  --shadow-card: 0 1px 2px rgba(30, 29, 26, 0.04), 0 8px 24px rgba(30, 29, 26, 0.06);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.theme-h h1,
+.theme-h h2,
+.theme-h h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.theme-h ::selection {
+  background: var(--sage-deep);
+  color: #fff;
+}
+
+.theme-h main:focus {
+  outline: none;
+}
+
+/* Pulsanti: il secondario è un cartoncino bianco con il bordo, non un contorno nero */
+.theme-h .btn--secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+.theme-h .btn--secondary:hover {
+  background: var(--surface);
+  border-color: var(--text);
+  color: var(--text);
+}
+
+/* Link di testo con icona (foto delle camere, "Torna al sito").
+   Il secondo selettore prevale sulla regola comune che rende "a blocco" i link alle foto. */
+.theme-h .h-link,
+.theme-h .zoom-link.h-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  color: var(--sage-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+}
+
+.theme-h .h-link:hover {
+  color: var(--accent-strong);
+}
+
+.h-note {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.h-note--inset {
+  padding-inline: 0.25rem;
+}
+
+/* Il segno delle voci espandibili: + chiusa, − aperta (e il cerchio si accende di giallo).
+   Lo stato cambia la FORMA del segno, non solo il colore. */
+.h-sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.h-sign .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.h-sign--small {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+details:not([open]) > summary .h-sign__minus,
+details[open] > summary .h-sign__plus {
+  display: none;
+}
+
+details[open] > summary .h-sign {
+  background: var(--sun);
+  border-color: var(--sun);
+}
+
+/* ───────── Impianto: fronte e retro del biglietto ───────── */
+.h-shell {
+  width: min(100%, 35.5rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.h-shell--page {
+  width: min(100%, 46rem);
+}
+
+/* ───────── Riga del marchio ───────── */
+.h-brandbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.25rem;
+}
+
+.h-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+/* La tessera bianca del logo (il file ha il fondo bianco) */
+.h-brand__tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.25rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.h-brand__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.h-brand__text {
+  display: grid;
+  line-height: 1.2;
+}
+
+.h-brand__name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.h-brand__line {
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+/* Lingue: la lingua attiva è in grassetto dentro una pastiglia bianca bordata */
+.theme-h .lang-switch__list {
+  gap: 0.125rem;
+}
+
+.theme-h .lang-switch__link {
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.theme-h .lang-switch__link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.theme-h .lang-switch__link[aria-current] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ───────── Copertina: foto, messaggio, azioni ───────── */
+.h-hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+/* Il panorama all'ora blu, a filo del cartoncino. La foto è 4:3: sui telefoni
+   alti si vede intera, sugli altri ne resta la fascia con orizzonte e balaustra. */
+.theme-h .h-hero__photo {
+  aspect-ratio: 16 / 10;
+  border-radius: calc(1.5rem - 1px) calc(1.5rem - 1px) 0 0;
+}
+
+/* Telefoni bassi: foto più schiacciata, così titolo e azioni restano nel primo schermo */
+@media (max-height: 43.75rem) {
+  .theme-h .h-hero__photo {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* Telefoni alti: c'è spazio per una foto più grande */
+@media (min-height: 50rem) and (max-width: 35.99rem) {
+  .theme-h .h-hero__photo {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.h-hero__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 1rem 1rem 1.125rem;
+}
+
+.theme-h .h-hero__title {
+  font-size: clamp(1.5rem, 7.2vw, 1.875rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.h-hero__lead {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.h-hero__actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.theme-h .h-hero__actions .btn {
+  min-height: 3.25rem;
+  font-size: 1.0625rem;
+}
+
+@media (max-width: 22.5rem) {
+  .h-hero__card {
+    padding: 0.875rem 0.875rem 1rem;
+  }
+
+  .h-hero__lead {
+    font-size: 1rem;
+  }
+}
+
+/* ───────── Sezioni ───────── */
+.h-section {
+  margin-top: 2.25rem;
+}
+
+.h-section--first {
+  margin-top: 1.75rem;
+}
+
+.h-section__head {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.875rem;
+  padding-inline: 0.25rem;
+}
+
+.theme-h .h-section__title {
+  font-size: 1.375rem;
+}
+
+.h-section__text {
+  color: var(--text-soft);
+}
+
+/* ───────── Camere ───────── */
+/* Ciò che è uguale per tutte (bagno e spazio esterno privati) è detto una volta sola */
+.h-inall {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  background: var(--sage-tint);
+  border-radius: 1rem;
+  line-height: 1.4;
+}
+
+.h-inall .icon {
+  margin-top: 0.1em;
+  color: var(--sage-deep);
+}
+
+.h-inall strong {
+  display: block;
+  font-weight: 600;
+}
+
+.h-rooms {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.h-room {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Miniatura e dati affiancati; se il testo è molto ingrandito vanno uno sotto l'altro */
+.h-room__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 0.875rem;
+  padding: 0.875rem 0.875rem 0;
+}
+
+.theme-h .h-room__thumb {
+  flex: 0 0 5.5rem;
+  align-self: flex-start;
+  border-radius: 0.75rem;
+}
+
+.h-room__thumb .frame {
+  border-radius: 0.75rem;
+}
+
+.h-room__body {
+  flex: 1 1 10rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+}
+
+.theme-h .h-room__name {
+  font-size: 1.1875rem;
+}
+
+/* Sempre gli stessi quattro dati, nello stesso ordine: ospiti, letti, vista, superficie */
+.h-room__facts {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.h-room__facts li {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+  line-height: 1.35;
+}
+
+.h-room__facts .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.15rem;
+  color: var(--sage-deep);
+}
+
+/* La capienza è il primo dato che si cerca: una pastiglia color sole la fa trovare subito */
+.h-room__facts .is-guests {
+  justify-self: start;
+  margin-left: -0.4375rem;
+  padding: 0.125rem 0.75rem 0.125rem 0.4375rem;
+  background: var(--sun-tint);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.h-room__facts .is-guests .icon {
+  color: var(--text);
+}
+
+.h-room__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.875rem;
+  padding: 0.875rem;
+}
+
+/* Pulsante "tonale": l'azione piena resta una sola, quella della barra in basso */
+.theme-h .h-room__request {
+  flex: 1 1 auto;
+  background: var(--sage-tint);
+  border-color: var(--sage-tint);
+  color: var(--sage-ink);
+}
+
+.theme-h .h-room__request:hover {
+  background: #d2e0d4;
+  border-color: #d2e0d4;
+}
+
+.theme-h .h-room__photos {
+  flex: none;
+  padding-inline: 0.25rem;
+}
+
+/* Schermi stretti: pulsante e "N foto" restano sulla stessa riga */
+@media (max-width: 22.5rem) {
+  .h-room__actions {
+    column-gap: 0.5rem;
+  }
+
+  .theme-h .h-room__request {
+    padding-inline: 0.75rem;
+  }
+
+  .h-room__photos .icon {
+    display: none;
+  }
+}
+
+/* "Descrizione": si apre al tocco */
+.h-room__more {
+  border-top: 1px solid var(--line);
+}
+
+.h-room__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.h-room__more[open] > .h-room__summary {
+  border-radius: 0;
+}
+
+.h-room__summary::-webkit-details-marker {
+  display: none;
+}
+
+.theme-h .h-room__summary:focus-visible,
+.theme-h .h-fold__summary:focus-visible {
+  outline-offset: -4px;
+  border-radius: 1rem;
+}
+
+.h-room__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  padding: 0.125rem 0.875rem 0.875rem;
+}
+
+.h-room__shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.h-room__shots .frame {
+  border-radius: 0.75rem;
+}
+
+/* ───────── In breve ───────── */
+.h-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+  gap: 0.625rem;
+  margin: 0;
+}
+
+@media (min-width: 30rem) {
+  .h-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.h-fact {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+  padding: 0.875rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.125rem;
+}
+
+.h-fact dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-soft);
+}
+
+.h-fact dt .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--sage-deep);
+}
+
+.h-fact dd {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.h-fact__value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.h-fact__detail {
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+/* Schermi stretti: gli orari restano su una riga */
+@media (max-width: 22.5rem) {
+  .h-fact {
+    padding: 0.75rem;
+  }
+
+  .h-fact__value {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Scorciatoie verso le voci qui sotto (il link le apre) */
+.h-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.h-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem 0.25rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.h-chip .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--sage-deep);
+}
+
+.h-chip:hover {
+  border-color: var(--text);
+}
+
+/* ───────── Voci espandibili ("Per saperne di più") ───────── */
+.h-folds {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.h-fold + .h-fold {
+  border-top: 1px solid var(--line);
+}
+
+/* Area di tocco ampia: tutta la riga, alta almeno 64 px */
+.h-fold__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.625rem 0.875rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.h-fold__summary::-webkit-details-marker {
+  display: none;
+}
+
+.h-fold__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--sage-tint);
+  border-radius: 0.75rem;
+  color: var(--sage-deep);
+}
+
+.h-fold__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.0625rem;
+}
+
+.h-fold__label {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.h-fold__hint {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+/* La voce raggiunta da un link interno resta riconoscibile */
+.h-fold:target > .h-fold__summary .h-fold__label {
+  text-decoration: underline;
+  text-decoration-color: var(--sun);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+}
+
+.h-fold__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+  padding: 0.375rem 0.875rem 1.25rem;
+  /* I riquadri dei componenti condivisi (calendario) si staccano appena dal cartoncino */
+  --surface: #fbfaf7;
+}
+
+/* Elenchi con icona: servizi e "Buono a sapersi" */
+.h-group {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.theme-h .h-group__title,
+.theme-h .h-way__title,
+.theme-h .h-place__name {
+  font-size: 1.0625rem;
+  letter-spacing: -0.005em;
+}
+
+.h-list {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+}
+
+.h-list li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  line-height: 1.4;
+}
+
+.h-list .icon {
+  margin-top: 0.1em;
+  color: var(--sage-deep);
+}
+
+.h-list small {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--text-soft);
+}
+
+/* Come arrivare */
+.h-ways {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.h-way {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.h-way__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--sage-tint);
+  border-radius: 0.625rem;
+  color: var(--sage-deep);
+}
+
+.h-way__title {
+  margin-bottom: 0.125rem;
+}
+
+.theme-h .h-address {
+  padding: 0.875rem;
+  background: var(--bg);
+  border-radius: 1rem;
+}
+
+/* Tivoli e dintorni: nome, distanza (sempre "circa") e una riga di testo */
+.h-places {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.h-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.h-place:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.h-place__distance {
+  padding: 0.125rem 0.625rem;
+  background: var(--sun-tint);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.h-place__text {
+  grid-column: 1 / -1;
+  color: var(--text-soft);
+}
+
+/* Fotografie: tre per riga, quadrate; si scaricano solo quando la voce viene aperta */
+.h-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin: 0;
+}
+
+.h-gallery .frame {
+  border-radius: 0.625rem;
+}
+
+/* La casa */
+.h-figure {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.h-figure .frame {
+  border-radius: 1rem;
+}
+
+.h-figure figcaption {
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+/* Calendario dentro la voce: su schermi stretti il riquadro ha meno margine */
+@media (max-width: 26rem) {
+  .h-fold__panel .cal__panel {
+    padding: 0.75rem 0.5rem;
+  }
+}
+
+/* ───────── Contatti (sempre visibili, mai dentro una voce) ───────── */
+.h-contact {
+  display: grid;
+  /* minmax(0, …): con il testo molto ingrandito il modulo va a capo, non allarga la pagina */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.h-contact .h-section__head {
+  margin-bottom: 0;
+}
+
+.h-contact .contact-actions {
+  padding-inline: 0.25rem;
+}
+
+/* I due pulsanti uno sotto l'altro, a tutta larghezza; se il testo è molto
+   ingrandito l'etichetta "Demo" va a capo dentro il pulsante */
+.h-contact .contact-actions__buttons .btn {
+  flex: 1 1 18rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* Componenti condivisi su schermi stretti con testo ingrandito: le loro griglie
+   possono restringersi (il contenuto va a capo) invece di allargare la pagina. */
+.theme-h .request,
+.theme-h .cal,
+.theme-h .contact-actions,
+.theme-h .privacy,
+.theme-h .privacy__section {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.theme-h .request__actions .btn {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+@media (max-width: 22rem) {
+  .theme-h .request__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.h-fold__panel .cal__ask .btn {
+  max-width: 100%;
+  padding-inline: 0.75rem;
+}
+
+.theme-h .request {
+  box-shadow: var(--shadow-card);
+}
+
+.theme-h .request__title,
+.theme-h .h-portals__title {
+  font-size: 1.1875rem;
+}
+
+.h-portals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* ───────── Piè di pagina ───────── */
+.h-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+  margin-top: 2.5rem;
+  padding: 1.5rem 0.25rem 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.h-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  line-height: 1.35;
+}
+
+.h-footer__brand strong {
+  font-weight: 600;
+}
+
+.h-footer__logo {
+  flex: none;
+  width: 4.75rem;
+  padding: 0.5rem 0.625rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.h-footer__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.h-footer__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration-color: var(--line-strong);
+}
+
+.h-footer__nav a:hover {
+  text-decoration-color: currentColor;
+}
+
+.h-footer__small {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+/* ───────── Barra dei contatti: un cartoncino che galleggia sopra la pagina ─────────
+ * La barra è anche un "contenitore" (container query): le regole qui sotto
+ * guardano la SUA larghezza misurata in rem, quindi reagiscono sia agli
+ * schermi stretti sia al testo ingrandito dall'utente.
+ */
+.theme-h .dock {
+  --dock-bg: #ffffff;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  container-type: inline-size;
+  max-width: 33rem;
+  margin-inline: auto;
+  padding: 0.4375rem;
+  border: 1px solid var(--line);
+  border-radius: 1.3125rem;
+  box-shadow:
+    0 2px 6px rgba(30, 29, 26, 0.08),
+    0 14px 34px rgba(30, 29, 26, 0.18);
+}
+
+.theme-h .dock.is-away {
+  transform: translateY(calc(100% + 2rem + env(safe-area-inset-bottom, 0px)));
+}
+
+/* "Chiama" tiene la sua misura; "Chiedi disponibilità" prende il resto e,
+   se serve, va a capo: mai tagliata con i puntini */
+.theme-h .dock .dock__request {
+  flex: 1 1 0;
+}
+
+.theme-h .dock .dock__call {
+  flex: 0 0 auto;
+}
+
+.theme-h .dock .btn,
+.theme-h .dock .btn span:not(.sr-only):not(.demo-tag) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/* Barra stretta: l'icona del calendario lascia il posto al testo */
+@container (max-width: 22.75rem) {
+  .theme-h .dock .dock__request .icon {
+    display: none;
+  }
+}
+
+/* Barra molto stretta rispetto al testo (testo ingrandito): un pulsante per riga */
+@container (max-width: 18rem) {
+  .theme-h .dock .btn {
+    flex: 1 1 100%;
+  }
+
+  .theme-h .dock .dock__request .icon {
+    display: block;
+  }
+}
+
+/* Lo spazio in fondo alla pagina tiene conto anche del distacco dal bordo */
+body.theme-h.has-dock {
+  padding-bottom: calc(var(--dock-height, 4rem) + 1.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+html:has(body.theme-h.has-dock) {
+  scroll-padding-bottom: calc(var(--dock-height, 4rem) + 2rem);
+}
+
+@media print {
+  .theme-h .dock {
+    display: none;
+  }
+}
+
+/* ───────── Pagina informativa ───────── */
+.h-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-block: 0.75rem 1rem;
+}
+
+.h-page__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  justify-items: start;
+  padding-inline: 0.25rem;
+}
+
+.theme-h .h-page__title {
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+}
+
+.h-page__body {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.h-page__body .privacy {
+  --surface: #fbfaf7;
+  overflow-wrap: anywhere;
+}
+
+.theme-h .privacy__section h2 {
+  font-size: 1.25rem;
+}
+
+/* ───────── Schermi larghi: il fronte a sinistra, fermo; il retro a destra, che scorre ─────────
+ * Resta un biglietto: la colonna dei contenuti non supera i 33rem. A sinistra
+ * lo stesso cartoncino della copertina, grande quanto lo schermo: la foto del
+ * panorama, il messaggio e le due azioni, sempre a portata di mano (qui la
+ * barra in basso non serve).
+ */
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .h-shell--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 33rem);
+    gap: 2.5rem;
+    align-items: start;
+    width: min(100%, 96rem);
+    padding-inline: 2rem;
+  }
+
+  /* Il fronte occupa lo schermo meno un margine; con il nastro "demo" in cima
+     alla pagina è più basso di quanto il nastro è alto, così si vede intero
+     anche prima di scorrere. */
+  .h-shell--split {
+    --front-gap: 1rem;
+    --ribbon-height: 0rem;
+    padding-top: var(--front-gap);
+  }
+
+  body:has(.demo-ribbon) .h-shell--split {
+    --ribbon-height: 1.875rem;
+  }
+
+  .h-shell--split .h-front {
+    position: sticky;
+    top: calc(var(--front-gap) + var(--ribbon-height) / 2);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 2 * var(--front-gap) - var(--ribbon-height));
+    height: calc(100dvh - 2 * var(--front-gap) - var(--ribbon-height));
+  }
+
+  .h-shell--split .h-brandbar {
+    min-height: 3.25rem;
+    padding-block: 0 0.5rem;
+  }
+
+  .h-shell--split .h-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: 1.75rem;
+  }
+
+  .theme-h .h-shell--split .h-hero__photo {
+    flex: 1;
+    min-height: 10rem;
+    aspect-ratio: auto;
+    border-radius: calc(1.75rem - 1px) calc(1.75rem - 1px) 0 0;
+  }
+
+  .h-shell--split .h-hero__card {
+    gap: 0.75rem;
+    padding: 1.75rem 2rem 2rem;
+  }
+
+  .theme-h .h-shell--split .h-hero__title {
+    font-size: clamp(2rem, 3vw, 2.75rem);
+  }
+
+  .h-shell--split .h-hero__lead {
+    max-width: 36rem;
+    font-size: 1.1875rem;
+  }
+
+  .h-shell--split .h-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .theme-h .h-shell--split .h-hero__actions .btn {
+    flex: 0 1 auto;
+    min-width: 14rem;
+    padding-inline: 1.75rem;
+  }
+
+  .h-shell--split .h-back {
+    padding-top: 0.5rem;
+  }
+
+  .h-shell--split .h-section--first {
+    margin-top: 0.75rem;
+  }
+
+  .h-shell--page {
+    padding-inline: 2rem;
+  }
+
+  /* Le azioni sono già nel fronte, sempre visibili: niente barra in basso */
+  .theme-h .dock {
+    display: none;
+  }
+
+  body.theme-h.has-dock {
+    padding-bottom: 0;
+  }
+
+  html:has(body.theme-h.has-dock) {
+    scroll-padding-bottom: 0;
+  }
+}

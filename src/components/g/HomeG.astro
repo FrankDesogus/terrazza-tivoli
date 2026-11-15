@@ -1,0 +1,549 @@
+---
+/**
+ * DEMO G — "Una giornata a La Terrazza": pagina iniziale.
+ * La pagina segue una giornata e la sua luce cambia con le ore, ma resta un
+ * sito pratico. Ordine:
+ *   copertina (foto, messaggio, due azioni) → barra del tempo →
+ *   ARRIVO     le quattro camere (subito, prima del racconto) e le scorciatoie
+ *   TRAMONTO   il panorama verso la pianura
+ *   NOTTE      l'ora blu, le camere di sera, ciò che c'è in ogni camera
+ *   MATTINA    il giardino, la sala comune, "buono a sapersi"
+ *   DI GIORNO  Tivoli a piedi, poi come arrivare
+ *   PARTENZA   calendario, richiesta e contatti
+ * Nessuno è obbligato a seguire la cronologia: dal primo schermo si va alle
+ * camere e alla richiesta, la barra del tempo porta ovunque e su smartphone
+ * resta in basso la barra "Chiedi disponibilità" / "Chiama".
+ *
+ * Verità dei testi: gli unici orari sono check-in e check-out, letti da
+ * src/config/site.ts e src/data/services.ts. Le didascalie dicono solo ciò che
+ * le foto mostrano; le foto delle camere portano sempre il nome della camera.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { getRoom, rooms } from '../../config/rooms.ts';
+import { site } from '../../config/site.ts';
+import { getPhoto, type PhotoId } from '../../data/photos.ts';
+import { goodToKnow, servicesInRoom, servicesShared } from '../../data/services.ts';
+import { places } from '../../data/tivoli.ts';
+import { useT } from '../../i18n/index.ts';
+import type { IconName } from '../../lib/icons.ts';
+import type { Route } from '../../lib/routes.ts';
+import AddressBlock from '../shared/AddressBlock.astro';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+import ContactButtons from '../shared/ContactButtons.astro';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+import ChapterHeadG from './ChapterHeadG.astro';
+import { accent, copy } from './copy.ts';
+import FactsG from './FactsG.astro';
+import FigureG from './FigureG.astro';
+import LayoutG from './LayoutG.astro';
+import RailG from './RailG.astro';
+import RoomCardG from './RoomCardG.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'home' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const c = copy[lang];
+const d = t.directions;
+const stay = site.stay;
+const anchor = (key: keyof typeof t.anchors) => `#${t.anchors[key]}`;
+/** Modulo di richiesta: bersaglio di tutti i "Chiedi disponibilità". */
+const requestHref = '#richiesta-g';
+
+// ───── Orari veri: le uniche ore che compaiono nella pagina ─────
+const checkIn = goodToKnow.find((item) => item.icon === 'log-in')?.label[lang];
+const checkOut = goodToKnow.find((item) => item.icon === 'log-out')?.label[lang];
+
+// ───── Barra del tempo: momento + etichetta pratica ─────
+const entries = [
+  {
+    href: anchor('rooms'),
+    moment: c.moments.arrival,
+    label: t.nav.rooms,
+    time: c.rail.arrivalTime(stay.checkInFrom, stay.checkInUntil),
+  },
+  { href: `#${c.anchors.sunset}`, moment: c.moments.sunset, label: c.topics.sunset },
+  { href: anchor('services'), moment: c.moments.night, label: c.topics.night },
+  { href: anchor('house'), moment: c.moments.morning, label: c.topics.morning },
+  { href: anchor('tivoli'), moment: c.moments.day, label: t.nav.tivoli },
+  { href: anchor('directions'), moment: c.moments.day, label: t.nav.directions },
+  ...(showAvailability
+    ? [
+        {
+          href: anchor('availability'),
+          moment: c.moments.departure,
+          label: t.nav.availability,
+          time: c.rail.departureTime(stay.checkOutUntil),
+        },
+      ]
+    : []),
+  {
+    href: anchor('contact'),
+    moment: c.moments.departure,
+    label: c.topics.request,
+    time: showAvailability ? undefined : c.rail.departureTime(stay.checkOutUntil),
+  },
+];
+
+// ───── Fotografie del racconto: scelte per la luce che mostrano davvero ─────
+const STORY = 'giornata';
+const eveningPhoto: PhotoId = 'gialla/letto-sera';
+const lampPhoto: PhotoId = 'tripla-deluxe/lampada';
+/** Nome della camera a cui appartiene una foto: arriva dal registro, non è scritto a mano. */
+const roomNameOf = (id: PhotoId) => {
+  const roomId = getPhoto(id).room;
+  return roomId ? getRoom(roomId).name[lang] : site.name;
+};
+
+const storyIds: PhotoId[] = [
+  'esterni/vista-tramonto-pianura',
+  'esterni/vista-alberi-autunno',
+  'esterni/vista-panorama-ora-blu',
+  eveningPhoto,
+  lampPhoto,
+  'esterni/giardino-sentiero-verde',
+  'sala-comune/angolo-caffe',
+  'esterni/giardino-pergolato',
+  'sala-comune/tavolo-finestra',
+  'esterni/vista-terrazzo-autunno',
+];
+
+const groups: Record<string, PhotoId[]> = {
+  [STORY]: storyIds,
+  ...Object.fromEntries(rooms.map((room) => [`camera-${room.id}`, room.photos])),
+};
+
+const panoramaRooms = rooms.filter((room) => room.view === 'panorama');
+
+// ───── Come arrivare: i quattro testi condivisi, riportati per intero ─────
+const ways: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'car', title: d.car, text: d.carText },
+  { icon: 'train-front', title: d.train, text: d.trainText },
+  { icon: 'bus', title: d.bus, text: d.busText },
+  { icon: 'plane', title: d.plane, text: d.planeText },
+];
+---
+
+<LayoutG route={route} lang={lang} title={t.meta.title} description={t.meta.description} requestHref={requestHref}>
+  <div class="g-day">
+    <!-- ───────── Copertina ───────── -->
+    <section class="g-hero" id={t.anchors.top} data-light="afternoon" data-light-zone>
+      <div class="g-hero__grid">
+        <figure class="g-hero__figure">
+          <Photo
+            id="esterni/giardino-edificio-sole"
+            lang={lang}
+            ratio="4x5"
+            class="g-hero__photo"
+            sizes="(min-width: 75rem) 28rem, (min-width: 56rem) 42vw, 100vw"
+            widths={[400, 640, 800, 1100, 1500]}
+            eager
+          />
+          <figcaption>{c.hero.caption}</figcaption>
+        </figure>
+        <div class="g-hero__text">
+          <p class="g-label">{c.hero.overline}</p>
+          <h1 class="g-hero__title">
+            {accent(c.hero.title).map((part) => (part.em ? <em>{part.text}</em> : part.text))}
+          </h1>
+          <p class="g-hero__lead">{c.hero.lead}</p>
+          <div class="g-hero__actions" data-dock-hide>
+            <a class="btn btn--primary" href={anchor('rooms')}>{c.hero.ctaRooms}</a>
+            <a class="btn btn--secondary" href={requestHref}>{c.hero.ctaRequest}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <RailG
+      entries={entries}
+      label={c.rail.label}
+      title={c.rail.title}
+      requestHref={requestHref}
+      requestLabel={t.rooms.request}
+    />
+
+    <!-- ───────── ARRIVO · le camere ───────── -->
+    <section
+      class="g-chapter g-chapter--arrival"
+      id={t.anchors.rooms}
+      data-light="afternoon"
+      data-light-zone
+      data-chapter
+      aria-labelledby="g-arrivo"
+    >
+      <div class="g-wrap">
+        <ChapterHeadG moment="arrival" label={c.moments.arrival} time={checkIn} title={c.arrival.title} id="g-arrivo">
+          <p class="g-lead">{c.arrival.text} {c.arrival.text2}</p>
+        </ChapterHeadG>
+
+        <p class="g-inall">
+          <Icon name="check" />
+          <span>
+            <strong>{t.rooms.inAll}.</strong>{' '}{t.rooms.inAllText}
+          </span>
+        </p>
+
+        <ul class="g-rooms">
+          {rooms.map((room) => <RoomCardG room={room} lang={lang} requestHref={requestHref} />)}
+        </ul>
+        <p class="g-note">{t.rooms.sourceNote}</p>
+
+        <nav class="g-shortcuts" aria-label={c.shortcuts.label}>
+          <p>{c.shortcuts.text}</p>
+          <ul>
+            <li>
+              <a class="g-link" href={anchor('directions')}>
+                <span>{t.nav.directions}</span>
+                <Icon name="arrow-down" />
+              </a>
+            </li>
+            {
+              showAvailability && (
+                <li>
+                  <a class="g-link" href={anchor('availability')}>
+                    <span>{t.nav.availability}</span>
+                    <Icon name="arrow-down" />
+                  </a>
+                </li>
+              )
+            }
+            <li>
+              <a class="g-link" href={requestHref}>
+                <span>{c.shortcuts.request}</span>
+                <Icon name="arrow-down" />
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ───────── TRAMONTO · il panorama ───────── -->
+    <section
+      class="g-chapter g-chapter--sunset"
+      id={c.anchors.sunset}
+      data-light="dusk"
+      data-light-zone
+      data-chapter
+      aria-labelledby="g-tramonto"
+    >
+      <div class="g-wrap g-story g-story--sunset">
+        <div class="g-story__text">
+          <ChapterHeadG moment="sunset" label={c.moments.sunset} title={c.sunset.title} id="g-tramonto">
+            <p class="g-lead">{c.sunset.text}</p>
+          </ChapterHeadG>
+          <p class="g-roomline">
+            <span>{c.sunset.rooms}</span>
+            {
+              panoramaRooms.map((room) => (
+                <a class="g-link" href={`#${room.slug[lang]}`}>
+                  <span>{room.name[lang]}</span>
+                </a>
+              ))
+            }
+          </p>
+        </div>
+        <FigureG
+          class="g-story__main g-bleed"
+          id="esterni/vista-tramonto-pianura"
+          lang={lang}
+          group={STORY}
+          ratio="4x3"
+          caption={c.sunset.captionPlain}
+          sizes="(min-width: 75rem) 36rem, (min-width: 56rem) 54vw, 100vw"
+          widths={[480, 800, 1200, 1600, 2000]}
+        />
+        <FigureG
+          class="g-story__band"
+          id="esterni/vista-alberi-autunno"
+          lang={lang}
+          group={STORY}
+          ratio="21x9"
+          caption={c.sunset.captionTrees}
+          sizes="(min-width: 75rem) 64rem, 92vw"
+          widths={[480, 800, 1200, 1600, 2000]}
+        />
+      </div>
+    </section>
+
+    <!-- ───────── NOTTE · in camera ───────── -->
+    <section
+      class="g-chapter g-chapter--night"
+      id={t.anchors.services}
+      data-light="night"
+      data-light-zone
+      data-chapter
+      aria-labelledby="g-notte"
+    >
+      <div class="g-wrap g-story g-story--night">
+        <div class="g-story__text">
+          <ChapterHeadG moment="night" label={c.moments.night} title={c.night.title} id="g-notte">
+            <p class="g-lead">{c.night.text}</p>
+          </ChapterHeadG>
+        </div>
+        <FigureG
+          class="g-story__main g-bleed"
+          id="esterni/vista-panorama-ora-blu"
+          lang={lang}
+          group={STORY}
+          ratio="4x3"
+          caption={c.night.captionBlue}
+          sizes="(min-width: 75rem) 36rem, (min-width: 56rem) 54vw, 100vw"
+          widths={[480, 800, 1200, 1600, 2000]}
+        />
+        <FactsG class="g-story__facts" lang={lang} title={t.services.inRoom} items={servicesInRoom} />
+        <div class="g-story__pair">
+          <FigureG
+            id={eveningPhoto}
+            lang={lang}
+            group={STORY}
+            ratio="4x5"
+            caption={c.night.captionEvening(roomNameOf(eveningPhoto))}
+            sizes="(min-width: 75rem) 15rem, (min-width: 56rem) 22vw, 46vw"
+            widths={[240, 400, 640, 900]}
+          />
+          <FigureG
+            id={lampPhoto}
+            lang={lang}
+            group={STORY}
+            ratio="4x5"
+            caption={c.night.captionLamp(roomNameOf(lampPhoto))}
+            sizes="(min-width: 75rem) 15rem, (min-width: 56rem) 22vw, 46vw"
+            widths={[240, 400, 640, 900]}
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── MATTINA · giardino e sala comune ───────── -->
+    <section
+      class="g-chapter g-chapter--morning"
+      id={t.anchors.house}
+      data-light="morning"
+      data-light-zone
+      data-chapter
+      aria-labelledby="g-mattina"
+    >
+      <div class="g-wrap g-story g-story--morning">
+        <div class="g-story__text">
+          <ChapterHeadG moment="morning" label={c.moments.morning} title={c.morning.title} id="g-mattina">
+            <p class="g-lead">{c.morning.text}</p>
+          </ChapterHeadG>
+        </div>
+        <div class="g-story__mosaic">
+          <FigureG
+            class="g-mosaic__a"
+            id="esterni/giardino-sentiero-verde"
+            lang={lang}
+            group={STORY}
+            ratio="4x5"
+            caption={c.morning.captionPath}
+            sizes="(min-width: 75rem) 32rem, (min-width: 40rem) 46vw, 92vw"
+            widths={[400, 640, 960, 1280]}
+          />
+          <FigureG
+            class="g-mosaic__b"
+            id="sala-comune/angolo-caffe"
+            lang={lang}
+            group={STORY}
+            ratio="3x2"
+            caption={c.morning.captionCoffee}
+            sizes="(min-width: 75rem) 32rem, (min-width: 40rem) 46vw, 92vw"
+            widths={[400, 640, 960, 1280]}
+          />
+          <FigureG
+            class="g-mosaic__c"
+            id="esterni/giardino-pergolato"
+            lang={lang}
+            group={STORY}
+            ratio="4x5"
+            caption={c.morning.captionPergola}
+            sizes="(min-width: 75rem) 16rem, (min-width: 40rem) 23vw, 46vw"
+            widths={[240, 400, 640, 900]}
+          />
+          <FigureG
+            class="g-mosaic__d"
+            id="sala-comune/tavolo-finestra"
+            lang={lang}
+            group={STORY}
+            ratio="4x5"
+            caption={c.morning.captionTable}
+            sizes="(min-width: 75rem) 16rem, (min-width: 40rem) 23vw, 46vw"
+            widths={[240, 400, 640, 900]}
+          />
+        </div>
+        <div class="g-story__lists">
+          <FactsG lang={lang} title={t.services.shared} items={servicesShared} card />
+          <FactsG lang={lang} title={t.services.goodToKnow} items={goodToKnow} card />
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── DI GIORNO · Tivoli a piedi ───────── -->
+    <section
+      class="g-chapter g-chapter--day"
+      id={t.anchors.tivoli}
+      data-light="day"
+      data-light-zone
+      data-chapter
+      aria-labelledby="g-giorno"
+    >
+      <div class="g-wrap g-story g-story--day">
+        <div class="g-story__text">
+          <ChapterHeadG moment="day" label={c.moments.day} title={c.day.title} id="g-giorno">
+            <p class="g-lead">{c.day.text}</p>
+          </ChapterHeadG>
+
+          <h3 class="g-label g-walk__title">{c.day.places}</h3>
+          <ol class="g-walk">
+            {
+              places.map((place) => (
+                <li class="g-walk__stop">
+                  <p class="g-walk__distance">
+                    <span class="sr-only">{t.tivoli.about} </span>
+                    <span aria-hidden="true">~</span>
+                    {place.distance}
+                  </p>
+                  <div>
+                    <h4 class="g-walk__name">{place.name[lang]}</h4>
+                    <p class="g-walk__text">{place.text[lang]}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="g-note">{t.tivoli.distancesNote}</p>
+        </div>
+        <FigureG
+          class="g-story__main"
+          id="esterni/vista-terrazzo-autunno"
+          lang={lang}
+          group={STORY}
+          ratio="4x5"
+          caption={c.day.captionTerrace}
+          sizes="(min-width: 75rem) 26rem, (min-width: 56rem) 40vw, 92vw"
+          widths={[400, 640, 960, 1280, 1500]}
+        />
+      </div>
+    </section>
+
+    <!-- ───────── DI GIORNO · come arrivare ───────── -->
+    <section
+      class="g-chapter g-chapter--day g-chapter--cont"
+      id={t.anchors.directions}
+      data-light="day"
+      data-light-zone
+      aria-labelledby="g-arrivare"
+    >
+      <div class="g-wrap g-directions">
+        <div class="g-directions__main">
+          <header class="g-head">
+            <p class="g-label">{c.moments.day}</p>
+            <h2 class="g-title g-title--plain" id="g-arrivare">{c.directions.title}</h2>
+            <p class="g-lead">{c.directions.text}</p>
+          </header>
+          <ul class="g-ways">
+            {
+              ways.map((way) => (
+                <li>
+                  <Icon name={way.icon} strokeWidth={1.5} />
+                  <div>
+                    <h3 class="g-ways__title">{way.title}</h3>
+                    <p>{way.text}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <AddressBlock lang={lang} class="g-card g-directions__address" />
+      </div>
+    </section>
+
+    <!-- ───────── PARTENZA · disponibilità ───────── -->
+    {
+      showAvailability && (
+        <section
+          class="g-chapter g-chapter--departure"
+          id={t.anchors.availability}
+          data-light="departure"
+          data-light-zone
+          data-chapter
+          aria-labelledby="g-partenza"
+        >
+          <div class="g-wrap">
+            <ChapterHeadG
+              moment="departure"
+              label={c.moments.departure}
+              time={checkOut}
+              title={c.departure.title}
+              id="g-partenza"
+            >
+              <p class="g-lead">{c.departure.text}</p>
+            </ChapterHeadG>
+            <h3 class="g-label g-cal__title">{t.nav.availability}</h3>
+            <AvailabilityCalendar lang={lang} months={2} contactHref={requestHref} id="calendario-g" />
+          </div>
+        </section>
+      )
+    }
+
+    <!-- ───────── PARTENZA · richiesta e contatti ───────── -->
+    <section
+      class:list={['g-chapter g-chapter--departure', showAvailability && 'g-chapter--cont']}
+      id={t.anchors.contact}
+      data-light="departure"
+      data-light-zone
+      data-chapter={showAvailability ? undefined : ''}
+      data-dock-hide
+      aria-labelledby="g-contatti"
+    >
+      <div class="g-wrap g-contact">
+        <div class="g-contact__intro">
+          {
+            showAvailability ? (
+              <header class="g-head">
+                <p class="g-label">{c.moments.departure}</p>
+                <h2 class="g-title" id="g-contatti">
+                  {accent(c.contact.title).map((part) => (part.em ? <em>{part.text}</em> : part.text))}
+                </h2>
+                <p class="g-lead">{c.contact.text}</p>
+              </header>
+            ) : (
+              <ChapterHeadG
+                moment="departure"
+                label={c.moments.departure}
+                time={checkOut}
+                title={c.contact.title}
+                id="g-contatti"
+              >
+                <p class="g-lead">{c.contact.text}</p>
+              </ChapterHeadG>
+            )
+          }
+          <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-g" />
+          <p class="g-note">{t.contact.noBooking}</p>
+        </div>
+
+        <RequestBuilder lang={lang} id="richiesta-g" class="g-contact__form" />
+
+        <div class="g-contact__portals">
+          <h3 class="g-subtitle">{t.contact.portalsTitle}</h3>
+          <p>{t.contact.portalsText}</p>
+          <PortalLinks lang={lang} />
+          <p class="g-note">{t.contact.reviewsNote}</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <Lightbox slot="after" lang={lang} groups={groups} />
+</LayoutG>

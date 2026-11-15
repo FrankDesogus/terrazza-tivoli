@@ -1,0 +1,1239 @@
+/*
+ * DEMO B — "BOUTIQUE CONTEMPORANEA"
+ * Fondo chiaro, accenti scuri, un solo carattere lineare (Instrument Sans).
+ * Angoli vivi, filetti sottili, griglia ordinata: l'opposto della demo A.
+ * Unico colore oltre al nero: il verde-petrolio ripreso dal logo.
+ */
+
+/* ───────── Colori e caratteri ───────── */
+.theme-b,
+.theme-b .theme-light {
+  --paper: #ffffff;
+  --mist: #f3f3f0;
+  --ink: #141614;
+  --teal: #0d5c5a;
+
+  --bg: var(--paper);
+  --bg-alt: var(--mist);
+  --surface: #ffffff;
+  --text: var(--ink);
+  --text-soft: #5c605b;
+  --line: #e2e2dd;
+  --line-strong: #8b8f89;
+  --accent: var(--ink);
+  --accent-strong: #000000;
+  --on-accent: #ffffff;
+  --focus: var(--teal);
+  --danger: #a11616;
+  --placeholder: #e9e9e4;
+
+  --font-body: var(--font-instrument), system-ui, 'Segoe UI', sans-serif;
+  --font-display: var(--font-instrument), system-ui, 'Segoe UI', sans-serif;
+
+  --radius: 2px;
+  --radius-card: 4px;
+  --btn-radius: 2px;
+
+  --cal-free-bg: #d3ebe5;
+  --cal-free-text: #06403e;
+  --cal-busy-bg: #ededea;
+  --cal-busy-stripe: #b9bbb6;
+  --cal-busy-text: #2c2f2b;
+  --cal-unknown-line: #8b8f89;
+  --cal-past-text: #6a6e68;
+  --cal-caption-weight: 600;
+
+  --ribbon-bg: #141614;
+  --ribbon-text: #ffffff;
+  --lightbox-bg: #0e0f0e;
+}
+
+.theme-b .on-dark {
+  --btn-hover-text: #141614;
+  --bg: transparent;
+  --bg-alt: rgba(255, 255, 255, 0.08);
+  --text: #ffffff;
+  --text-soft: #cdd0cb;
+  --line: rgba(255, 255, 255, 0.2);
+  --line-strong: rgba(255, 255, 255, 0.6);
+  --accent: #ffffff;
+  --accent-strong: #e4e4e0;
+  --on-accent: #141614;
+  --focus: #ffffff;
+  color: var(--text);
+}
+
+.theme-b .theme-light {
+  color: var(--text);
+}
+
+/* Altezza della barra fissa: va su <html> perché le ancore non ci finiscano sotto (vedi base.css) */
+html:has(.theme-b) {
+  --scroll-offset: 5rem;
+}
+
+.theme-b {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* Barra dei contatti su smartphone: bianca, a filo, come la barra superiore */
+.theme-b .dock {
+  --dock-bg: #ffffff;
+  --dock-line: var(--ink);
+  --dock-shadow: none;
+}
+
+/* Con il menu aperto la barra in basso si fa da parte: mai due pannelli sovrapposti */
+.b-header.is-open ~ .dock {
+  visibility: hidden;
+}
+
+.theme-b h1,
+.theme-b h2,
+.theme-b h3,
+.theme-b h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.theme-b ::selection {
+  background: var(--teal);
+  color: #fff;
+}
+
+.theme-b main:focus {
+  outline: none;
+}
+
+.b-wrap {
+  width: min(100% - 2rem, 80rem);
+  margin-inline: auto;
+}
+
+.theme-b .b-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.b-note {
+  max-width: 40rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.theme-b .b-title {
+  font-size: clamp(1.75rem, 5.2vw, 2.75rem);
+}
+
+.theme-b .b-title--xl {
+  font-size: clamp(2.1rem, 7.2vw, 3.75rem);
+  letter-spacing: -0.03em;
+}
+
+.theme-b figcaption {
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+}
+
+.b-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.b-link span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.b-link .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 0.18s ease;
+}
+
+.b-link:hover .icon {
+  transform: translateX(3px);
+}
+
+.b-link--back:hover .icon {
+  transform: translateX(-3px);
+}
+
+.b-link .b-link__down,
+.b-link:hover .b-link__down {
+  transform: rotate(90deg);
+}
+
+.b-link--quiet {
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+/* ───────── Barra superiore ───────── */
+.b-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.b-header__bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-height: 3.75rem;
+}
+
+.b-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding-block: 0.9rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.b-brand__name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.b-brand__place {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+/* Schermi molto stretti: la barra resta su una riga (il luogo è già nel titolo della pagina) */
+@media (max-width: 23.5rem) {
+  .b-header__bar {
+    gap: 0 0.5rem;
+  }
+
+  .b-brand__place {
+    display: none;
+  }
+}
+
+.b-header__toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.6rem;
+}
+
+.b-header__toggle .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.b-header__toggle-close,
+.b-header.is-open .b-header__toggle-open {
+  display: none;
+}
+
+.b-header.is-open .b-header__toggle-close {
+  display: block;
+}
+
+.b-header__panel {
+  flex-basis: 100%;
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 0 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Con JavaScript il pannello diventa a scomparsa e si sovrappone alla pagina */
+.b-header.is-enhanced .b-header__panel {
+  position: absolute;
+  top: 100%;
+  right: -1rem;
+  left: -1rem;
+  display: none;
+  padding: 0.25rem 1rem 1.25rem;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 18px 28px -18px rgba(20, 22, 20, 0.35);
+}
+
+.b-header.is-enhanced.is-open .b-header__panel {
+  display: grid;
+}
+
+.b-header__nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.b-header__nav a {
+  display: flex;
+  align-items: center;
+  min-height: 3.1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.b-lang {
+  margin-left: auto;
+}
+
+.b-lang .lang-switch__list {
+  gap: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+}
+
+.b-lang .lang-switch__link {
+  min-width: 2.6rem;
+  min-height: 2.25rem;
+  color: var(--text-soft);
+}
+
+.b-lang .lang-switch__link[aria-current] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.b-header__cta {
+  min-height: 2.75rem;
+  justify-self: start;
+}
+
+@media (min-width: 60rem) {
+  .theme-b {
+    padding-bottom: 0;
+  }
+
+  .b-header__bar {
+    flex-wrap: nowrap;
+  }
+
+  .b-header .b-header__toggle {
+    display: none;
+  }
+
+  /* Ordine nella barra larga: marchio, voci, lingua, pulsante contatti */
+  .b-header .b-header__panel,
+  .b-header.is-enhanced .b-header__panel {
+    display: contents;
+  }
+
+  .b-header__nav {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .b-lang {
+    order: 3;
+    margin-left: 0.75rem;
+  }
+
+  .b-header__cta {
+    order: 4;
+  }
+
+  .b-header__nav ul {
+    display: flex;
+    gap: 1.75rem;
+  }
+
+  .b-header__nav a {
+    min-height: 2.75rem;
+    border: 0;
+    font-size: 0.9375rem;
+  }
+
+  .b-header__nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.4em;
+  }
+
+  .b-header__cta {
+    min-height: 2.5rem;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ───────── Presentazione ─────────
+ * Titolo breve, le due anime della casa (giardino e panorama) una accanto
+ * all'altra, poi le due azioni: su smartphone tutto sta nel primo schermo.
+ */
+.b-hero {
+  padding-top: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.b-hero__grid {
+  display: grid;
+  gap: 1.1rem;
+}
+
+/* Smartphone: etichetta e titolo → fotografie → testo e azioni */
+.b-hero__text {
+  display: contents;
+}
+
+.b-hero .b-label {
+  order: 1;
+}
+
+.theme-b .b-hero__title {
+  order: 2;
+  margin-top: -0.5rem;
+  font-size: clamp(1.95rem, 8.2vw, 3.6rem);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+.b-hero__pair {
+  order: 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin-inline: -1rem;
+}
+
+.b-hero__pair figure {
+  position: relative;
+}
+
+.b-hero__pair .frame {
+  height: clamp(11rem, 30vh, 18rem);
+  height: clamp(11rem, 30svh, 18rem);
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.theme-b .b-hero__pair figcaption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  background: var(--ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.b-hero__lead {
+  order: 4;
+  max-width: 34rem;
+  font-size: clamp(1rem, 2.6vw, 1.2rem);
+  color: var(--text-soft);
+}
+
+.b-hero__actions {
+  order: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.b-hero__actions .btn {
+  flex: 1 1 auto;
+}
+
+.b-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: clamp(1.75rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--ink);
+}
+
+.b-fact {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  padding: 0.85rem 0.75rem 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.b-fact:nth-child(even) {
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+}
+
+.b-fact dd {
+  font-size: clamp(1.2rem, 4.6vw, 2rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.b-fact dt {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+@media (min-width: 40rem) {
+  .b-hero__pair {
+    gap: 0.75rem;
+    margin-inline: 0;
+  }
+
+  .b-hero__pair .frame {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 2px;
+  }
+
+  .b-hero__actions {
+    width: auto;
+  }
+
+  .b-hero__actions .btn {
+    flex: 0 1 auto;
+  }
+}
+
+@media (min-width: 52rem) {
+  .b-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .b-fact {
+    padding-block: 1.1rem;
+  }
+
+  .b-fact + .b-fact {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 64rem) {
+  .b-hero__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .b-hero__text {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  /* Su due colonne il titolo si adatta alla larghezza della colonna, non dello schermo */
+  .theme-b .b-hero__title {
+    margin-top: 0;
+    font-size: clamp(2.5rem, 4.2vw, 3.9rem);
+  }
+
+  .b-hero__actions {
+    margin-top: 0.4rem;
+  }
+
+  .b-hero__pair .frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Le due fotografie leggermente sfalsate */
+  .b-hero__pair figure:last-child {
+    margin-top: 3.5rem;
+  }
+}
+
+/* ───────── Sezioni ───────── */
+.b-section {
+  padding-block: clamp(3.5rem, 9vw, 6.5rem);
+}
+
+.b-section--tint {
+  background: var(--mist);
+}
+
+.b-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--text);
+}
+
+.b-head__num {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+}
+
+.b-head .b-title {
+  flex: 1 1 14rem;
+}
+
+.b-head__text {
+  flex: 1 1 100%;
+  max-width: 34rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 64rem) {
+  .b-head__num {
+    flex: 0 0 4.5rem;
+  }
+
+  .b-head__text {
+    flex: 0 1 26rem;
+  }
+}
+
+/* ───────── Camere ───────── */
+.b-cards {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.b-card {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.b-card__media {
+  display: block;
+  align-self: start;
+}
+
+.b-card__media img {
+  transition: transform 0.4s ease;
+}
+
+.b-card:hover .b-card__media img {
+  transform: scale(1.03);
+}
+
+.b-card__body {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.b-card__index {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+}
+
+.theme-b .b-card__name {
+  font-size: 1.35rem;
+}
+
+.b-card__name a {
+  text-decoration: none;
+}
+
+.b-card__name a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.b-card__kind {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.b-card__specs {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.b-card__specs li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.b-card__specs .icon {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+  color: var(--text-soft);
+}
+
+.b-card__actions {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: start;
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+}
+
+.b-card__actions .btn {
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  font-size: 0.9375rem;
+}
+
+.b-cards + .b-note {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .b-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+    border: 0;
+  }
+
+  .b-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    align-content: start;
+    padding: 0;
+    border: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .b-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .b-cards--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ───────── L'essenziale (scheda servizi) ───────── */
+.b-sheet {
+  border-bottom: 1px solid var(--line);
+}
+
+.b-sheet__row {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.theme-b .b-sheet__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.b-sheet__items {
+  display: grid;
+  gap: 0.7rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.b-sheet__items li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: start;
+  line-height: 1.4;
+}
+
+.b-sheet__items .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.12rem;
+}
+
+.b-sheet__items small {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 40rem) {
+  .b-sheet__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .b-sheet__row {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+/* ───────── Fotografie ───────── */
+.b-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.b-chip {
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.b-chip:hover {
+  border-color: var(--ink);
+}
+
+.b-chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.b-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.b-gallery__grid img {
+  transition: opacity 0.2s ease;
+}
+
+.b-gallery__grid a:hover img {
+  opacity: 0.88;
+}
+
+.b-gallery__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+/* Evita lo sfarfallio iniziale: con JavaScript attivo le foto oltre le prime restano nascoste da subito */
+@media (scripting: enabled) {
+  .b-gallery:not(.is-ready) li[data-extra] {
+    display: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .b-gallery__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .b-gallery__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+/* ───────── Posizione ───────── */
+.b-location {
+  display: grid;
+  gap: 3rem;
+}
+
+.b-distances,
+.b-ways {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.b-distances li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 1.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.b-distances__name {
+  font-weight: 600;
+}
+
+.b-distances__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.b-distances__text {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+.b-distances + .b-note {
+  margin-top: 0.9rem;
+}
+
+.b-ways li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.b-ways .icon {
+  margin-top: 0.1rem;
+}
+
+.theme-b .b-ways h4 {
+  margin-bottom: 0.15rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.b-ways p {
+  font-size: 0.9375rem;
+  color: var(--text-soft);
+}
+
+.b-address {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+}
+
+@media (min-width: 64rem) {
+  .b-location {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5rem;
+  }
+}
+
+/* ───────── Contatti ───────── */
+.b-contact {
+  background: var(--ink);
+}
+
+.b-contact__grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.b-contact__intro {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+}
+
+.b-contact__text {
+  max-width: 30rem;
+  font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+  color: var(--text-soft);
+}
+
+.b-contact__portals {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(2.5rem, 7vw, 4.5rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.b-contact__portals > div,
+.b-contact__listings {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+.b-contact__listings {
+  margin-top: 1rem;
+}
+
+.theme-b .request__title {
+  font-size: 1.5rem;
+}
+
+@media (min-width: 64rem) {
+  .b-contact__grid,
+  .b-contact__portals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5rem;
+    align-items: start;
+  }
+}
+
+/* ───────── Scheda camera ───────── */
+.b-room__head {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  padding-block: clamp(0.75rem, 3vw, 2rem) 1.5rem;
+}
+
+.theme-b .b-room__title {
+  font-size: clamp(2.4rem, 9.5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.b-room__lead {
+  max-width: 36rem;
+  font-size: 1.125rem;
+  color: var(--text-soft);
+}
+
+/* Smartphone: striscia orizzontale da scorrere con il dito */
+.b-shots {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -1rem;
+  padding: 0 1rem 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: thin;
+}
+
+.b-shots li {
+  flex: 0 0 82%;
+  scroll-snap-align: start;
+}
+
+.b-shots .frame {
+  aspect-ratio: 4 / 5;
+}
+
+.b-room__all {
+  margin-top: 0.9rem;
+}
+
+.b-room__grid {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.b-room__main {
+  display: grid;
+  gap: 2.5rem;
+  align-content: start;
+}
+
+.b-room__main section {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.b-room__text {
+  max-width: 40rem;
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.b-room__aside {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: 1.5rem;
+  background: var(--mist);
+  border-radius: 4px;
+}
+
+.b-specs {
+  border-top: 1px solid var(--ink);
+}
+
+.b-specs div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.b-specs dt {
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+.b-specs dd {
+  font-weight: 600;
+}
+
+.theme-b .b-room__actions {
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 60rem) {
+  /* Desktop: griglia con la prima foto grande e quattro piccole */
+  .b-shots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .b-shots li:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .b-shots li:nth-child(n + 6) {
+    display: none;
+  }
+
+  /* Tutti i riquadri sono quadrati: quello grande occupa esattamente due righe */
+  .b-shots .frame {
+    aspect-ratio: 1;
+  }
+
+  .b-room__grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .b-room__aside {
+    position: sticky;
+    top: 5.25rem;
+  }
+}
+
+/* ───────── Piè di pagina ───────── */
+.b-footer {
+  padding-block: 3rem 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.b-footer__grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.b-footer__brand {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.b-footer__logo img {
+  width: 5.5rem;
+  height: auto;
+}
+
+.b-footer__nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.b-footer__nav ul {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.b-footer__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  text-decoration: none;
+}
+
+.b-footer__nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.b-footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 60rem) {
+  .b-footer__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr);
+    gap: 4rem;
+  }
+}
+
+/* ───────── Pagina informativa ───────── */
+.b-page {
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(4rem, 9vw, 6rem);
+}
+
+.b-page__head {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-bottom: 2rem;
+}

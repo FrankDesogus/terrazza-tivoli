@@ -1,0 +1,95 @@
+---
+/**
+ * Demo F — intestazione: marchio, lingue e voci della pagina.
+ *
+ * Su smartphone le voci stanno in un pannello che si apre sotto la barra con
+ * il pulsante "Menu" (senza JavaScript restano semplicemente visibili); sugli
+ * schermi larghi sono in riga. Dove la barra dei contatti in basso non c'è
+ * più (da 56rem in su) compare qui "Chiedi disponibilità".
+ *
+ * Il selettore lingua è scritto due volte, una per la barra stretta e una per
+ * quella larga: il CSS ne mostra una sola alla volta, così l'ordine di
+ * lettura e di tabulazione coincide sempre con quello che si vede.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import Icon from '../shared/Icon.astro';
+import LangSwitch from '../shared/LangSwitch.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  /** Indirizzo del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { route, lang, requestHref } = Astro.props;
+const t = useT(lang);
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('f', lang, anchor));
+
+const links = (
+  [
+    ['rooms', t.nav.rooms],
+    ['house', t.nav.house],
+    ['services', t.nav.services],
+    ['tivoli', t.nav.tivoli],
+    ['directions', t.nav.directions],
+    ['gallery', t.nav.gallery],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+---
+
+<header class="f-header" data-f-header>
+  <div class="f-wrap f-header__bar">
+    <a class="f-brand" href={homePath('f', lang)}>
+      <span class="f-brand__name">{site.name}</span>
+      <span class="f-brand__place">{site.city}</span>
+      <span class="sr-only">– {t.a11y.home}</span>
+    </a>
+
+    <LangSwitch route={route} lang={lang} class="f-header__lang f-header__lang--narrow" />
+
+    <button
+      type="button"
+      class="f-header__toggle"
+      data-f-menu-toggle
+      aria-expanded="false"
+      aria-controls="menu-f"
+      hidden
+    >
+      <span class="f-header__toggle-open"><Icon name="menu" /></span>
+      <span class="f-header__toggle-close"><Icon name="x" /></span>
+      <!-- La scritta visibile sparisce sugli schermi più stretti: il nome del pulsante resta -->
+      <span class="f-header__toggle-label" aria-hidden="true">{t.a11y.menu}</span>
+      <span class="sr-only">{t.a11y.menu}</span>
+    </button>
+
+    <!-- data-dock-hide: mentre il pannello è aperto la barra dei contatti si fa da parte -->
+    <div class="f-header__panel" id="menu-f" data-f-menu-panel data-dock-hide>
+      <nav class="f-nav" aria-label={t.a11y.mainNav} data-spy>
+        <ul class="f-nav__list">
+          {
+            links.map(([anchor, label]) => (
+              <li class:list={[anchor === 'contact' && 'f-nav__contact']}>
+                <a href={href(anchor)}>{label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <LangSwitch route={route} lang={lang} class="f-header__lang f-header__lang--wide" />
+    <a class="btn btn--primary f-header__cta" href={requestHref}>{t.rooms.request}</a>
+  </div>
+</header>
+
+<script>
+  import '../../scripts/f-menu.ts';
+  import '../../scripts/section-spy.ts';
+</script>

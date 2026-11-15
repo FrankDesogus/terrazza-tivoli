@@ -1,0 +1,72 @@
+---
+/** Demo A — piè di pagina: marchio, indice delle sezioni, dati legali, privacy. */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { showAvailability } from '../../config/availability.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, privacyPath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import LegalLines from '../shared/LegalLines.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('a', lang, anchor));
+
+const links: [AnchorKey, string][] = (
+  [
+    ['rooms', t.nav.rooms],
+    ['house', t.nav.house],
+    ['services', t.nav.services],
+    ['gallery', t.nav.gallery],
+    ['tivoli', t.nav.tivoli],
+    ['directions', t.nav.directions],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+
+const year = new Date().getFullYear();
+---
+
+<footer class="a-footer">
+  <div class="wrap a-footer__grid">
+    <div class="a-footer__brand">
+      <a href={homePath('a', lang)} class="a-footer__logo" aria-label={`${site.name} – ${t.a11y.home}`}>
+        <Image src={logo} alt="" width={220} densities={[1, 2]} loading="lazy" />
+      </a>
+      <p>
+        {site.name} · {site.city} ({site.province})
+      </p>
+    </div>
+
+    <nav class="a-footer__nav" id="indice" aria-label={t.a11y.footerNav}>
+      <ul>
+        {
+          links.map(([anchor, label]) => (
+            <li>
+              <a href={href(anchor)}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="a-footer__legal">
+      <LegalLines lang={lang} />
+      <p>
+        <a href={privacyPath('a', lang)}>{t.footer.privacy}</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="wrap a-footer__base">
+    <p>© {year} {site.name}. {t.footer.rights}</p>
+    <p>{t.footer.noTracking}</p>
+  </div>
+</footer>

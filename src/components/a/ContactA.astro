@@ -1,0 +1,41 @@
+---
+/** Demo A — contatti su fondo terracotta: azioni principali, richiesta e portali. */
+import { useT, type Lang } from '../../i18n/index.ts';
+import ContactButtons from '../shared/ContactButtons.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+
+interface Props {
+  lang: Lang;
+  /** Identificativo del modulo di richiesta (bersaglio di "Chiedi disponibilità"). */
+  requestId: string;
+}
+
+const { lang, requestId } = Astro.props;
+const t = useT(lang);
+const a = t.a.contact;
+---
+
+<section class="a-section a-contact on-dark" id={t.anchors.contact} aria-labelledby="a-contact-title" data-dock-hide>
+  <div class="wrap a-contact__grid">
+    <div class="a-contact__intro">
+      <p class="overline">{a.overline}</p>
+      <h2 class="a-title" id="a-contact-title">{a.title}</h2>
+      <p class="a-contact__text">{a.text}</p>
+      <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-a" />
+      <p class="a-contact__small">{t.contact.noBooking}</p>
+      <p class="a-contact__small">{t.contact.languages}</p>
+    </div>
+
+    <RequestBuilder lang={lang} class="theme-light" id={requestId} />
+  </div>
+
+  <div class="wrap a-contact__portals">
+    <div>
+      <h3 class="a-subtitle">{t.contact.portalsTitle}</h3>
+      <p>{t.contact.portalsText}</p>
+      <p class="a-contact__small">{t.contact.reviewsNote}</p>
+    </div>
+    <PortalLinks lang={lang} />
+  </div>
+</section>

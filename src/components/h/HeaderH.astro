@@ -1,0 +1,50 @@
+---
+/**
+ * Demo H — riga del marchio: il logo vero su una tessera bianca, il nome,
+ * "Camere a Tivoli" e le lingue. Nessun menu: la pagina è una sola colonna.
+ *
+ * Il logo ha il fondo bianco e la scritta in basso: per la tessera si usa solo
+ * l'emblema (l'arco con sole, torre e ulivo), ritagliato dalla parte alta del
+ * file; il logo completo compare nel piè di pagina.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, type Route } from '../../lib/routes.ts';
+import LangSwitch from '../shared/LangSwitch.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+---
+
+<div class="h-brandbar">
+  <a class="h-brand" href={homePath('h', lang)}>
+    <span class="h-brand__tile">
+      <Image
+        src={logo}
+        alt=""
+        width={48}
+        height={48}
+        fit="cover"
+        position="top"
+        densities={[1, 2, 3]}
+        loading="eager"
+      />
+    </span>
+    <span class="h-brand__text">
+      <span class="h-brand__name">{site.name}</span>
+      <span class="h-brand__line">{c.brandLine}</span>
+    </span>
+    <span class="sr-only">– {t.a11y.home}</span>
+  </a>
+
+  <LangSwitch route={route} lang={lang} class="h-lang" />
+</div>

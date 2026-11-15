@@ -1,0 +1,370 @@
+---
+/**
+ * DEMO H — "Biglietto da visita": pagina iniziale.
+ * La proposta più immediata da telefono: una sola colonna pensata per il pollice.
+ *
+ * Fronte (subito, senza toccare nulla): logo, foto del panorama, messaggio e le
+ * due azioni. Poi, sempre in vista: le quattro camere a confronto e "In breve"
+ * (orari, posizione, parcheggio). Gli approfondimenti stanno nelle voci
+ * espandibili di "Per saperne di più" — TUTTE CHIUSE all'apertura, per scelta:
+ * l'essenziale è già sulla pagina, che così resta corta e leggera (le foto
+ * dentro le voci vengono scaricate solo quando una voce viene aperta).
+ * I contatti e il modulo di richiesta sono sempre visibili, in fondo.
+ *
+ * Su smartphone resta in basso la barra "Chiedi disponibilità" / "Chiama".
+ */
+import { availabilityConfig, showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { site } from '../../config/site.ts';
+import type { PhotoId } from '../../data/photos.ts';
+import { goodToKnow, servicesInRoom, servicesShared, type ServiceItem } from '../../data/services.ts';
+import { places } from '../../data/tivoli.ts';
+import { useT } from '../../i18n/index.ts';
+import type { IconName } from '../../lib/icons.ts';
+import type { Route } from '../../lib/routes.ts';
+import AddressBlock from '../shared/AddressBlock.astro';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+import ContactButtons from '../shared/ContactButtons.astro';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+import FoldH from './FoldH.astro';
+import LayoutH from './LayoutH.astro';
+import RoomCardH from './RoomCardH.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'home' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const c = copy[lang];
+const d = t.directions;
+const anchor = (key: keyof typeof t.anchors) => `#${t.anchors[key]}`;
+/** Modulo di richiesta: bersaglio di tutti i "Chiedi disponibilità". */
+const requestHref = '#richiesta-h';
+
+// ───── In breve: orari e distanze arrivano dai file dei dati, non da testi scritti a mano ─────
+const centre = places.find((place) => place.id === 'centro-storico');
+const villa = places.find((place) => place.id === 'villa-deste');
+const parking = goodToKnow.find((item) => item.icon === 'square-parking');
+if (!centre || !villa || centre.distance !== villa.distance || !parking?.note) {
+  // La riga "dal centro storico e da Villa d'Este" vale solo finché le due distanze coincidono.
+  throw new Error('Demo H: "In breve" non corrisponde più ai dati di src/data/tivoli.ts e services.ts.');
+}
+const keyFacts: { icon: IconName; label: string; value: string; detail?: string }[] = [
+  { icon: 'log-in', label: c.facts.checkIn, value: `${site.stay.checkInFrom}–${site.stay.checkInUntil}` },
+  { icon: 'log-out', label: c.facts.checkOut, value: c.facts.checkOutBy(site.stay.checkOutUntil) },
+  {
+    icon: 'map-pin',
+    label: c.facts.location,
+    value: `${t.tivoli.about} ${centre.distance}`,
+    detail: c.facts.locationDetail,
+  },
+  {
+    icon: 'square-parking',
+    label: c.facts.parking,
+    value: c.facts.parkingValue,
+    detail: `${c.facts.parkingDetail} ${parking.note[lang]}`,
+  },
+];
+
+// ───── Servizi ─────
+const serviceGroups: { title: string; items: ServiceItem[] }[] = [
+  { title: t.services.inRoom, items: servicesInRoom },
+  { title: t.services.shared, items: servicesShared },
+];
+
+// ───── Come arrivare ─────
+const ways: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'car', title: d.car, text: d.carText },
+  { icon: 'train-front', title: d.train, text: d.trainText },
+  { icon: 'bus', title: d.bus, text: d.busText },
+  { icon: 'plane', title: d.plane, text: d.planeText },
+];
+
+// ───── Fotografie: dodici, scelte. Le camere compaiono con la foto orizzontale
+// (la copertina e i dettagli sono già nei cartoncini delle camere). ─────
+const wide = rooms.map((room) => room.coverWide);
+const galleryIds: PhotoId[] = [
+  'esterni/vista-panorama-ora-blu',
+  'esterni/giardino-sentiero-verde',
+  ...wide.slice(0, 2),
+  'sala-comune/angolo-caffe-tavolo',
+  'esterni/vista-terrazzo-autunno',
+  ...wide.slice(2),
+  'sala-comune/tavolo-finestra',
+  'esterni/giardino-pergolato',
+  'esterni/vista-tramonto-pianura',
+  'esterni/giardino-sentiero-tramonto',
+];
+
+/** "La casa": una foto in pagina; toccandola si sfogliano giardino e sala comune. */
+const housePhoto: PhotoId = 'esterni/giardino-edificio-sole';
+const houseIds: PhotoId[] = [
+  housePhoto,
+  'esterni/giardino-sentiero-verde',
+  'esterni/giardino-pergolato',
+  'sala-comune/angolo-caffe',
+  'sala-comune/tavolo-orchidea',
+  'sala-comune/orchidea-angolo-caffe',
+];
+
+const groups: Record<string, PhotoId[]> = {
+  galleria: galleryIds,
+  casa: houseIds,
+  ...Object.fromEntries(rooms.map((room) => [`camera-${room.id}`, room.photos])),
+};
+
+const isDemoCalendar = availabilityConfig.source === 'demo';
+---
+
+<LayoutH
+  route={route}
+  lang={lang}
+  title={t.meta.title}
+  description={t.meta.description}
+  requestHref={requestHref}
+>
+  <Fragment slot="front">
+    <div class="h-hero" id={t.anchors.top}>
+      <Photo
+        id="esterni/vista-panorama-ora-blu"
+        lang={lang}
+        ratio="4x3"
+        class="h-hero__photo"
+        sizes="(min-width: 96rem) 56.5rem, (min-width: 64rem) calc(100vw - 39.5rem), (min-width: 36rem) 34rem, calc(100vw - 1.5rem)"
+        widths={[400, 640, 800, 900, 1000, 1200, 1600, 2000]}
+        eager
+      />
+      <div class="h-hero__card">
+        <h1 class="h-hero__title">{c.hero.title}</h1>
+        <p class="h-hero__lead">{c.hero.lead}</p>
+        <div class="h-hero__actions" data-dock-hide>
+          <a class="btn btn--primary" href={requestHref}>
+            <Icon name="calendar-days" />
+            <span>{t.rooms.request}</span>
+          </a>
+          <a class="btn btn--secondary" href={anchor('rooms')}>
+            <span>{c.hero.ctaRooms}</span>
+            <Icon name="arrow-down" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </Fragment>
+
+  <section class="h-section h-section--first" id={t.anchors.rooms} aria-labelledby="h-rooms-title">
+    <header class="h-section__head">
+      <h2 class="h-section__title" id="h-rooms-title">{c.rooms.title}</h2>
+      <p class="h-section__text">{c.rooms.intro}</p>
+    </header>
+
+    <p class="h-inall">
+      <Icon name="check" />
+      <span>
+        <strong>{t.rooms.inAll}</strong>{' '}
+        {t.rooms.inAllText}
+      </span>
+    </p>
+
+    <ul class="h-rooms">
+      {rooms.map((room) => <RoomCardH room={room} lang={lang} requestHref={requestHref} />)}
+    </ul>
+    <p class="h-note h-note--inset">{t.rooms.sourceNote}</p>
+  </section>
+
+  <section class="h-section" aria-labelledby="h-facts-title">
+    <header class="h-section__head">
+      <h2 class="h-section__title" id="h-facts-title">{c.facts.title}</h2>
+    </header>
+    <dl class="h-facts">
+      {
+        keyFacts.map((fact) => (
+          <div class="h-fact">
+            <dt>
+              <Icon name={fact.icon} />
+              <span>{fact.label}</span>
+            </dt>
+            <dd>
+              <span class="h-fact__value">{fact.value}</span>
+              {fact.detail && <span class="h-fact__detail">{fact.detail}</span>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="h-quick">
+      <a class="h-chip" href={anchor('directions')}>
+        <Icon name="navigation" />
+        <span>{t.nav.directions}</span>
+      </a>
+      <a class="h-chip" href={`#${c.anchors.goodToKnow}`}>
+        <Icon name="info" />
+        <span>{t.services.goodToKnow}</span>
+      </a>
+    </p>
+  </section>
+
+  <section class="h-section" aria-labelledby="h-more-title">
+    <header class="h-section__head">
+      <h2 class="h-section__title" id="h-more-title">{c.more.title}</h2>
+      <p class="h-section__text">{c.more.text}</p>
+    </header>
+
+    <div class="h-folds">
+      <FoldH id={t.anchors.services} icon="key-round" label={c.more.services.label} hint={c.more.services.hint}>
+        {
+          serviceGroups.map((group) => (
+            <div class="h-group">
+              <h3 class="h-group__title">{group.title}</h3>
+              <ul class="h-list">
+                {group.items.map((item) => (
+                  <li>
+                    <Icon name={item.icon} />
+                    <span>
+                      {item.label[lang]}
+                      {item.note && <small>{item.note[lang]}</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </FoldH>
+
+      <FoldH id={c.anchors.goodToKnow} icon="info" label={t.services.goodToKnow} hint={c.more.goodToKnow.hint}>
+        <ul class="h-list">
+          {
+            goodToKnow.map((item) => (
+              <li>
+                <Icon name={item.icon} />
+                <span>
+                  {item.label[lang]}
+                  {item.note && <small>{item.note[lang]}</small>}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </FoldH>
+
+      <FoldH id={t.anchors.directions} icon="navigation" label={t.nav.directions} hint={c.more.directions.hint}>
+        <ul class="h-ways">
+          {
+            ways.map((way) => (
+              <li class="h-way">
+                <span class="h-way__icon">
+                  <Icon name={way.icon} />
+                </span>
+                <div>
+                  <h3 class="h-way__title">{way.title}</h3>
+                  <p>{way.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+        <AddressBlock lang={lang} class="h-address" />
+      </FoldH>
+
+      <FoldH id={t.anchors.tivoli} icon="landmark" label={c.more.tivoli.label} hint={c.more.tivoli.hint}>
+        <ul class="h-places">
+          {
+            places.map((place) => (
+              <li class="h-place">
+                <h3 class="h-place__name">{place.name[lang]}</h3>
+                <p class="h-place__distance">{`${t.tivoli.about} ${place.distance}`}</p>
+                <p class="h-place__text">{place.text[lang]}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="h-note">{t.tivoli.distancesNote}</p>
+      </FoldH>
+
+      <FoldH
+        id={t.anchors.gallery}
+        icon="images"
+        label={c.more.gallery.label}
+        hint={c.more.gallery.hint(galleryIds.length)}
+      >
+        <p class="h-note">{t.gallery.hint}</p>
+        <ul class="h-gallery">
+          {
+            galleryIds.map((id) => (
+              <li>
+                <ZoomLink id={id} group="galleria" lang={lang}>
+                  <Photo
+                    id={id}
+                    lang={lang}
+                    ratio="1x1"
+                    sizes="(min-width: 36rem) 10.5rem, 30vw"
+                    widths={[160, 240, 360, 480]}
+                  />
+                </ZoomLink>
+              </li>
+            ))
+          }
+        </ul>
+      </FoldH>
+
+      <FoldH id={t.anchors.house} icon="trees" label={t.nav.house} hint={c.more.house.hint}>
+        <p>{c.house.garden}</p>
+        <p>{c.house.lounge}</p>
+        <figure class="h-figure">
+          <ZoomLink id={housePhoto} group="casa" lang={lang}>
+            <Photo
+              id={housePhoto}
+              lang={lang}
+              ratio="4x3"
+              sizes="(min-width: 36rem) 31rem, 86vw"
+              widths={[400, 640, 960, 1280]}
+            />
+          </ZoomLink>
+          <figcaption>{c.house.caption}</figcaption>
+        </figure>
+      </FoldH>
+
+      {
+        showAvailability && (
+          <FoldH
+            id={t.anchors.availability}
+            icon="calendar-days"
+            label={t.nav.availability}
+            hint={isDemoCalendar ? c.more.availability.hintDemo : c.more.availability.hintLive}
+          >
+            <p>{c.availability.text}</p>
+            <AvailabilityCalendar lang={lang} months={1} contactHref={requestHref} id="calendario-h" />
+          </FoldH>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="h-section h-contact" id={t.anchors.contact} aria-labelledby="h-contact-title" data-dock-hide>
+    <header class="h-section__head">
+      <h2 class="h-section__title" id="h-contact-title">{c.contact.title}</h2>
+      <p class="h-section__text">{c.contact.text}</p>
+    </header>
+
+    <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-h" />
+    <RequestBuilder lang={lang} id="richiesta-h" />
+    <p class="h-note h-note--inset">{t.contact.noBooking}</p>
+
+    <div class="h-portals">
+      <h3 class="h-portals__title">{t.contact.portalsTitle}</h3>
+      <p>{t.contact.portalsText}</p>
+      <PortalLinks lang={lang} />
+      <p class="h-note">{t.contact.reviewsNote}</p>
+    </div>
+  </section>
+
+  <Lightbox slot="after" lang={lang} groups={groups} />
+</LayoutH>

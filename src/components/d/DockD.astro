@@ -1,0 +1,110 @@
+---
+/**
+ * Demo D — l'unica barra in basso su smartphone e tablet.
+ * Riunisce quello che altrove sarebbero due barre sovrapposte:
+ *   a sinistra  → scorciatoie alle sezioni (Camere, Posizione; con più spazio anche le altre)
+ *   a destra    → "Chiama" (secondaria) e "Chiedi disponibilità" (principale)
+ *
+ * Porta gli stessi attributi della barra condivisa (data-dock, data-dock-request,
+ * data-dock-call) e usa lo stesso script: si ritira quando le azioni
+ * dell'apertura o la sezione contatti sono già sullo schermo e mentre si scrive.
+ * "Chiama" segue le stesse regole di MobileDock.astro: senza un numero
+ * confermato resta in stato dimostrativo e non punta a nessun telefono.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { getContactLinks } from '../../lib/contact.ts';
+import type { IconName } from '../../lib/icons.ts';
+import { sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import Icon from '../shared/Icon.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  /** Ancora o indirizzo del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { route, lang, requestHref } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const links = getContactLinks();
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('d', lang, anchor));
+
+interface Tab {
+  anchor: AnchorKey;
+  icon: IconName;
+  label: string;
+  /** Voce mostrata solo dove la barra è abbastanza larga. */
+  extra?: boolean;
+}
+
+const tabs = (
+  [
+    { anchor: 'rooms', icon: 'bed-double', label: t.nav.rooms },
+    { anchor: 'services', icon: 'info', label: t.nav.services, extra: true },
+    { anchor: 'gallery', icon: 'images', label: t.nav.gallery, extra: true },
+    { anchor: 'directions', icon: 'map-pin', label: t.nav.location },
+    { anchor: 'availability', icon: 'calendar-days', label: t.nav.availability, extra: true },
+  ] as Tab[]
+).filter((tab) => tab.anchor !== 'availability' || showAvailability);
+---
+
+<div class="d-dock" data-dock>
+  <nav class="d-dock__tabs" aria-label={c.dock.sections} data-d-spy>
+    <ul>
+      {
+        tabs.map((tab) => (
+          <li class:list={[tab.extra && 'd-dock__extra']}>
+            <a class="d-tab" href={href(tab.anchor)}>
+              <span class="d-tab__icon">
+                <Icon name={tab.icon} />
+              </span>
+              <span class="d-tab__label">{tab.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="d-dock__actions" role="group" aria-label={t.dock.label}>
+    {
+      links.phone ? (
+        <a class="btn btn--secondary d-dock__call" href={links.phone.href} data-dock-call>
+          <Icon name="phone" />
+          <span>{t.contact.call}</span>
+        </a>
+      ) : links.whatsapp ? (
+        <a
+          class="btn btn--secondary d-dock__call"
+          href={links.whatsapp.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-dock-call
+        >
+          <Icon name="message-circle" />
+          <span>{t.contact.whatsappShort}</span>
+          <span class="sr-only">({t.a11y.newTab})</span>
+        </a>
+      ) : (
+        <a class="btn btn--secondary is-demo d-dock__call" href={requestHref} data-dock-call>
+          <Icon name="phone" />
+          <span>{t.contact.call}</span>
+          <span class="demo-tag">{t.demo.badge}</span>
+          <span class="sr-only">– {t.contact.demoState}</span>
+        </a>
+      )
+    }
+    <a class="btn btn--primary d-dock__request" href={requestHref} data-dock-request>
+      <Icon name="calendar-days" />
+      <span>{t.dock.request}</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  import '../../scripts/dock.ts';
+</script>

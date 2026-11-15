@@ -1,0 +1,67 @@
+---
+/**
+ * Demo E — indice a tasselli: sta sotto l'apertura e poi resta in alto mentre
+ * si scorre. Prima "Confronto" e le quattro camere (tassello di colore + nome
+ * per esteso: il colore non è mai l'unico segnale), poi le sezioni.
+ *
+ * - La voce della sezione che si sta leggendo riceve aria-current="location"
+ *   (src/scripts/section-spy.ts) ed è marcata da grassetto e barra nera, non
+ *   solo dal colore; con data-spy="follow" la striscia la tiene in vista.
+ * - Su smartphone la striscia scorre in orizzontale: le voci sono link
+ *   raggiungibili da tastiera, due pulsanti la fanno scorrere
+ *   (src/scripts/e-index.ts) e tutte le voci sono ripetute nel piè di pagina.
+ * - Senza JavaScript restano semplici link alle sezioni.
+ * - Sugli schermi larghi, dove non c'è la barra dei contatti in basso, l'ultima
+ *   voce ("Contatti") è un tassello pieno, sempre a portata sulla destra.
+ */
+import { useT, type Lang } from '../../i18n/index.ts';
+import Icon from '../shared/Icon.astro';
+import { copy } from './copy.ts';
+import { roomEntries, sectionEntries, type IndexEntry } from './sections.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+
+const entries: IndexEntry[] = [
+  { id: c.anchors.compare, label: c.index.compare },
+  ...roomEntries(lang),
+  ...sectionEntries(lang),
+];
+/** La prima voce dopo le camere porta un filetto che separa i due gruppi. */
+const firstSection = sectionEntries(lang)[0]?.id;
+---
+
+<nav class="e-index" aria-label={t.a11y.mainNav} data-spy="follow" data-index>
+  <button type="button" class="e-index__btn e-index__btn--prev" data-index-step="-1" hidden>
+    <Icon name="chevron-left" />
+    <span class="sr-only">{c.index.prev}</span>
+  </button>
+  <ul class="e-index__list" data-spy-scroller data-index-list>
+    {
+      entries.map((entry) => (
+        <li class:list={[entry.id === firstSection && 'e-index__split']}>
+          <a class="e-chip" href={`#${entry.id}`} data-tone={entry.room}>
+            {entry.room && <span class="e-swatch" aria-hidden="true" />}
+            <span class="e-chip__text" data-label={entry.label}>
+              {entry.label}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <button type="button" class="e-index__btn e-index__btn--next" data-index-step="1" hidden>
+    <Icon name="chevron-right" />
+    <span class="sr-only">{c.index.next}</span>
+  </button>
+</nav>
+
+<script>
+  import '../../scripts/section-spy.ts';
+  import '../../scripts/e-index.ts';
+</script>

@@ -1,0 +1,369 @@
+---
+/**
+ * DEMO D — «I colori del logo»: pagina iniziale.
+ * La pagina nasce dal logo della struttura: finestra ad arco, sole, verde-acqua.
+ * Ordine: apertura (logo, foto del giardino nell'arco, titolo, due azioni) →
+ * quattro fatti in breve → camere (schede sempre visibili, dettagli in una
+ * scheda che sale dal basso) → servizi a fisarmonica → fotografie → come
+ * arrivare e dintorni → disponibilità → contatti → piè di pagina.
+ * Su smartphone un'unica barra in basso riunisce scorciatoie e contatti.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { site } from '../../config/site.ts';
+import type { PhotoId } from '../../data/photos.ts';
+import { goodToKnow, servicesInRoom, servicesShared, type ServiceItem } from '../../data/services.ts';
+import { places } from '../../data/tivoli.ts';
+import { useT } from '../../i18n/index.ts';
+import type { IconName } from '../../lib/icons.ts';
+import type { Route } from '../../lib/routes.ts';
+import AddressBlock from '../shared/AddressBlock.astro';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+import ContactButtons from '../shared/ContactButtons.astro';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+import LayoutD from './LayoutD.astro';
+import RoomCardD from './RoomCardD.astro';
+import RoomSheetD from './RoomSheetD.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'home' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const c = copy[lang];
+const d = t.directions;
+const anchor = (key: keyof typeof t.anchors) => `#${t.anchors[key]}`;
+/** Modulo di richiesta: bersaglio di tutti i "Chiedi disponibilità". */
+const requestId = 'richiesta-d';
+const requestHref = `#${requestId}`;
+/** Indirizzo della scheda dei dettagli di una camera (es. #scheda-tripla-deluxe). */
+const sheetId = (slug: string) => `${lang === 'it' ? 'scheda' : 'details'}-${slug}`;
+
+// ───── In breve: quattro fatti, tutti letti dai file dei dati ─────
+const guestCounts = rooms.map((room) => room.guests);
+const oldTown = places.find((place) => place.id === 'centro-storico');
+const villa = places.find((place) => place.id === 'villa-deste');
+
+interface Fact {
+  tone: 'deep' | 'plain' | 'sun' | 'aqua';
+  icon: IconName;
+  label: string;
+  value: string;
+  note?: string;
+}
+
+const facts: Fact[] = [
+  {
+    tone: 'deep',
+    icon: 'bed-double',
+    label: c.facts.rooms,
+    value: String(rooms.length),
+    note: c.facts.roomsGuests(Math.min(...guestCounts), Math.max(...guestCounts)),
+  },
+  { tone: 'plain', icon: 'shower-head', label: c.facts.inEvery, value: c.facts.bathroom, note: c.facts.outdoor },
+  {
+    tone: 'sun',
+    icon: 'clock',
+    label: c.facts.checkIn,
+    value: `${site.stay.checkInFrom}–${site.stay.checkInUntil}`,
+    note: c.facts.checkOut(site.stay.checkOutUntil),
+  },
+];
+if (oldTown) {
+  facts.push({
+    tone: 'aqua',
+    icon: 'map-pin',
+    label: c.facts.oldTown,
+    value: c.facts.about(oldTown.distance),
+    // Villa d'Este è citata solo se la distanza dichiarata è la stessa.
+    note: villa && villa.distance === oldTown.distance ? c.facts.sameAs(villa.name[lang]) : undefined,
+  });
+}
+
+// ───── Servizi: tre gruppi, il primo aperto ─────
+const serviceGroups: { icon: IconName; title: string; items: ServiceItem[] }[] = [
+  { icon: 'bed-double', title: t.services.inRoom, items: servicesInRoom },
+  { icon: 'sofa', title: t.services.shared, items: servicesShared },
+  { icon: 'info', title: t.services.goodToKnow, items: goodToKnow },
+];
+
+// ───── Fotografie: nove scatti scelti, in un mosaico senza buchi a 2 e a 4 colonne ─────
+const gallery: { id: PhotoId; size: 'big' | 'tall' | 'small' }[] = [
+  { id: 'esterni/vista-panorama-ora-blu', size: 'big' },
+  { id: 'esterni/vista-terrazzo-autunno', size: 'tall' },
+  { id: 'sala-comune/angolo-caffe', size: 'small' },
+  { id: 'bianca/letto-finestra', size: 'small' },
+  { id: 'gialla/camera-luce', size: 'tall' },
+  { id: 'quadrupla-deluxe/letto-seconda-stanza', size: 'tall' },
+  { id: 'esterni/giardino-sentiero-verde', size: 'tall' },
+  { id: 'tripla-deluxe/bagno-doccia', size: 'small' },
+  { id: 'esterni/vista-tramonto-pianura', size: 'small' },
+];
+const gallerySizes = {
+  big: '(min-width: 64rem) 38rem, 92vw',
+  tall: '(min-width: 64rem) 19rem, 46vw',
+  small: '(min-width: 64rem) 19rem, 46vw',
+};
+
+// ───── Come arrivare ─────
+const ways: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'car', title: d.car, text: d.carText },
+  { icon: 'train-front', title: d.train, text: d.trainText },
+  { icon: 'bus', title: d.bus, text: d.busText },
+  { icon: 'plane', title: d.plane, text: d.planeText },
+];
+
+const groups: Record<string, PhotoId[]> = {
+  galleria: gallery.map((item) => item.id),
+  ...Object.fromEntries(rooms.map((room) => [`camera-${room.id}`, room.photos])),
+};
+---
+
+<LayoutD route={route} lang={lang} title={t.meta.title} description={t.meta.description} requestHref={requestHref}>
+  <section class="d-hero" id={t.anchors.top}>
+    <div class="d-wrap d-hero__grid">
+      <div class="d-hero__text">
+        <p class="d-overline">{c.hero.overline}</p>
+        <h1 class="d-hero__title">{c.hero.title}</h1>
+        <p class="d-hero__lead">{c.hero.lead}</p>
+        <div class="d-hero__actions" data-dock-hide>
+          <a class="btn btn--primary" href={requestHref}>{t.rooms.request}</a>
+          <a class="btn btn--secondary" href={anchor('rooms')}>{c.hero.ctaRooms}</a>
+        </div>
+      </div>
+
+      {/* La finestra del logo, con dentro il giardino vero; accanto il sole e il logo su fondo bianco. */}
+      <div class="d-hero__visual">
+        <span class="d-sun" aria-hidden="true"></span>
+        <Photo
+          id="esterni/giardino-edificio-sole"
+          lang={lang}
+          ratio="1x1"
+          class="d-hero__photo"
+          sizes="(min-width: 56rem) 27rem, 80vw"
+          widths={[400, 640, 800, 1100]}
+          eager
+        />
+        <div class="d-hero__logo">
+          <Image src={logo} alt={c.brand.logoAlt} width={150} densities={[1, 2]} loading="eager" />
+        </div>
+      </div>
+    </div>
+
+    <dl class="d-wrap d-facts">
+      {
+        facts.map((fact) => (
+          <div class:list={['d-fact', `d-fact--${fact.tone}`]}>
+            <dt>
+              <Icon name={fact.icon} />
+              {fact.label}
+            </dt>
+            <dd>
+              <span class="d-fact__value">{fact.value}</span>
+              {fact.note && <span class="d-fact__note">{fact.note}</span>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="d-section d-rooms" id={t.anchors.rooms} aria-labelledby="d-rooms-title">
+    <div class="d-wrap">
+      <header class="d-head">
+        <p class="d-overline">{c.rooms.overline}</p>
+        <h2 class="d-title" id="d-rooms-title">{c.rooms.title}</h2>
+        <p class="d-head__text">{c.rooms.intro}</p>
+      </header>
+
+      <ul class="d-rooms__list">
+        {
+          rooms.map((room) => (
+            <RoomCardD room={room} lang={lang} requestHref={requestHref} sheetId={sheetId(room.slug[lang])} />
+          ))
+        }
+      </ul>
+      <p class="d-note d-rooms__note">{t.rooms.sourceNote}</p>
+
+      {
+        rooms.map((room) => (
+          <RoomSheetD room={room} lang={lang} requestHref={requestHref} sheetId={sheetId(room.slug[lang])} />
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="d-section d-services" id={t.anchors.services} aria-labelledby="d-services-title">
+    <div class="d-wrap">
+      <header class="d-head">
+        <p class="d-overline">{c.services.overline}</p>
+        <h2 class="d-title" id="d-services-title">{c.services.title}</h2>
+        <p class="d-head__text">{c.services.intro}</p>
+      </header>
+
+      <div class="d-acc">
+        {
+          serviceGroups.map((group, index) => (
+            <details class="d-acc__group" data-d-acc open={index === 0}>
+              <summary class="d-acc__summary">
+                <span class="d-acc__disc">
+                  <Icon name={group.icon} />
+                </span>
+                <h3 class="d-acc__title">{group.title}</h3>
+                <span class="d-acc__count" aria-hidden="true">
+                  {group.items.length}
+                </span>
+                <Icon name="chevron-down" class="d-acc__chevron" />
+              </summary>
+              <ul class="d-acc__list">
+                {group.items.map((item) => (
+                  <li>
+                    <Icon name={item.icon} />
+                    <span>
+                      {item.label[lang]}
+                      {item.note && <small>{item.note[lang]}</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="d-section d-gallery" id={t.anchors.gallery} aria-labelledby="d-gallery-title">
+    <div class="d-wrap">
+      <header class="d-head">
+        <p class="d-overline">{c.gallery.overline}</p>
+        <h2 class="d-title" id="d-gallery-title">{c.gallery.title}</h2>
+        <p class="d-head__text">{c.gallery.text}</p>
+      </header>
+
+      <ul class="d-mosaic">
+        {
+          gallery.map((item) => (
+            <li class:list={['d-mosaic__item', `d-mosaic__item--${item.size}`]}>
+              <ZoomLink id={item.id} group="galleria" lang={lang}>
+                <Photo id={item.id} lang={lang} ratio="4x3" sizes={gallerySizes[item.size]} widths={[320, 480, 760, 1000]} />
+              </ZoomLink>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="d-note d-gallery__hint">{t.gallery.hint}</p>
+    </div>
+  </section>
+
+  <section class="d-section d-location" id={t.anchors.directions} aria-labelledby="d-location-title">
+    <div class="d-wrap">
+      <header class="d-head">
+        <p class="d-overline">{c.location.overline}</p>
+        <h2 class="d-title" id="d-location-title">{c.location.title}</h2>
+        <p class="d-head__text">{c.location.text}</p>
+      </header>
+
+      <div class="d-location__grid">
+        <ul class="d-ways">
+          {
+            ways.map((way) => (
+              <li class="d-way">
+                <span class="d-way__disc">
+                  <Icon name={way.icon} />
+                </span>
+                <h3 class="d-way__title">{way.title}</h3>
+                <p>{way.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <AddressBlock lang={lang} class="d-location__address" />
+      </div>
+
+      <div class="d-nearby" id={t.anchors.tivoli}>
+        <h3 class="d-nearby__title">{c.location.nearby}</h3>
+        <ul class="d-places">
+          {
+            places.map((place) => (
+              <li class="d-place">
+                <h4 class="d-place__name">{place.name[lang]}</h4>
+                <p class="d-place__distance">
+                  <span class="sr-only">{t.tivoli.about} </span>
+                  <span aria-hidden="true">~</span>
+                  {place.distance}
+                </p>
+                <p class="d-place__text">{place.text[lang]}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="d-note">{t.tivoli.distancesNote}</p>
+      </div>
+    </div>
+  </section>
+
+  {
+    showAvailability && (
+      <section class="d-section d-availability" id={t.anchors.availability} aria-labelledby="d-availability-title">
+        <div class="d-wrap">
+          <header class="d-head">
+            <p class="d-overline">{c.availability.overline}</p>
+            <h2 class="d-title" id="d-availability-title">{c.availability.title}</h2>
+            <p class="d-head__text">{c.availability.text}</p>
+          </header>
+          <AvailabilityCalendar lang={lang} months={2} contactHref={requestHref} id="calendario-d" />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="d-contact on-dark" id={t.anchors.contact} aria-labelledby="d-contact-title" data-dock-hide>
+    {/* Le due colline del logo: solo forme, nessun contenuto. */}
+    <svg class="d-hills" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="d-hills__back" d="M0 140V54C170 14 420 2 640 44c170 32 270 70 360 96Z"></path>
+      <path class="d-hills__front" d="M0 140v-28c220 26 440 20 690-26C930 42 1180 8 1440 22v118Z"></path>
+    </svg>
+
+    <div class="d-contact__inner">
+      <div class="d-wrap d-contact__grid">
+        <div class="d-contact__intro">
+          <p class="d-overline">{c.contact.overline}</p>
+          <h2 class="d-title" id="d-contact-title">{c.contact.title}</h2>
+          <p class="d-contact__text">{c.contact.text}</p>
+          <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-d" />
+          <p class="d-note">{t.contact.noBooking}</p>
+          <p class="d-note">{t.contact.languages}</p>
+        </div>
+
+        <RequestBuilder lang={lang} class="theme-light" id={requestId} />
+      </div>
+
+      <div class="d-wrap d-contact__portals">
+        <div>
+          <h3>{t.contact.portalsTitle}</h3>
+          <p>{t.contact.portalsText}</p>
+          <p class="d-note">{t.contact.reviewsNote}</p>
+        </div>
+        <PortalLinks lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <Lightbox slot="after" lang={lang} groups={groups} />
+</LayoutD>
+
+<script>
+  import '../../scripts/d-sheets.ts';
+  import '../../scripts/d-accordion.ts';
+</script>

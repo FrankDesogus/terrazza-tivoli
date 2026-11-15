@@ -1,0 +1,134 @@
+---
+/**
+ * Pagina di confronto tra le proposte (solo modalità demo).
+ * Non fa parte del sito pubblicato: in modalità 'live' non viene generata.
+ * Ogni scheda anticipa colori, carattere e una foto della proposta.
+ */
+import { Font } from 'astro:assets';
+import { variants, type Variant } from '../config/release.ts';
+import type { PhotoId } from '../data/photos.ts';
+import { useT } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { homePath, type Route } from '../lib/routes.ts';
+import chooserCss from '../styles/chooser.css?url';
+import Icon from './shared/Icon.astro';
+import Photo from './shared/Photo.astro';
+
+interface Props {
+  route: Route;
+}
+
+const { route } = Astro.props;
+const lang = 'it' as const;
+const t = useT(lang);
+const c = t.chooser;
+
+/** Foto e proporzioni dell'anteprima di ogni proposta. */
+const previews: Record<Variant, { photo: PhotoId; ratio: '4x5' | '4x3' | '1x1' }> = {
+  a: { photo: 'esterni/vista-terrazzo-autunno', ratio: '4x5' },
+  b: { photo: 'esterni/vista-panorama-ora-blu', ratio: '4x3' },
+  c: { photo: 'esterni/vista-tramonto-pianura', ratio: '4x3' },
+  d: { photo: 'esterni/giardino-edificio-sole', ratio: '1x1' },
+  e: { photo: 'gialla/letto-fronte', ratio: '1x1' },
+  f: { photo: 'esterni/giardino-pergolato', ratio: '4x3' },
+  g: { photo: 'esterni/giardino-sentiero-tramonto', ratio: '4x5' },
+  h: { photo: 'sala-comune/tavolo-orchidea', ratio: '1x1' },
+};
+
+const SWATCHES = [1, 2, 3, 4, 5];
+---
+
+<Base lang={lang} title={c.title} description={c.intro} route={route} themeColor="#f5f4f0" bodyClass="chooser">
+  <Fragment slot="head">
+    <link rel="stylesheet" href={chooserCss} />
+    <Font cssVariable="--font-figtree" preload />
+    <Font cssVariable="--font-cormorant" />
+    <Font cssVariable="--font-instrument" />
+    <Font cssVariable="--font-fraunces" />
+    <Font cssVariable="--font-marcellus" />
+    <Font cssVariable="--font-bricolage" />
+    <Font cssVariable="--font-dm-serif" />
+    <Font cssVariable="--font-newsreader" />
+    <Font cssVariable="--font-outfit" />
+  </Fragment>
+
+  <a class="skip-link" href="#contenuto">{t.a11y.skip}</a>
+
+  <main id="contenuto" tabindex="-1" class="chooser__main chooser__main--wide">
+    <header class="chooser__head">
+      <p class="chooser__overline">{c.overline}</p>
+      <h1>{c.heading}</h1>
+      <p class="chooser__intro">{c.intro}</p>
+    </header>
+
+    <ul class="chooser__grid">
+      {
+        variants.map((key, index) => {
+          const item = c.items[key];
+          const preview = previews[key];
+          return (
+            <li class:list={['proposal', `proposal--${key}`]}>
+              <div class="proposal__preview">
+                <Photo
+                  id={preview.photo}
+                  lang={lang}
+                  alt=""
+                  ratio={preview.ratio}
+                  sizes="(min-width: 76rem) 12rem, (min-width: 40rem) 30vw, 60vw"
+                  widths={[320, 480, 720]}
+                  eager={index < 2}
+                />
+                <p class="proposal__wordmark" aria-hidden="true">
+                  La Terrazza
+                </p>
+              </div>
+
+              <div class="proposal__body">
+                <p class="proposal__name">{item.name}</p>
+                <h2>{item.title}</h2>
+                <p>{item.text}</p>
+                <ul class="proposal__points">
+                  {item.points.map((point) => (
+                    <li>
+                      <Icon name="check" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                <ul class="proposal__swatches" aria-hidden="true">
+                  {SWATCHES.map((n) => <li class={`swatch swatch--${key}${n}`} />)}
+                </ul>
+                <div class="proposal__actions">
+                  <a class="chooser__btn" href={homePath(key, 'it')}>
+                    <span>
+                      {c.open}
+                      <span class="sr-only"> {key.toUpperCase()}: {item.title}</span>
+                    </span>
+                    <Icon name="arrow-right" />
+                  </a>
+                  <a class="chooser__link" href={homePath(key, 'en')} hreflang="en">
+                    {c.openEnglish}
+                    <span class="sr-only"> – {item.name}</span>
+                  </a>
+                </div>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <section class="chooser__notes" aria-labelledby="prova-titolo">
+      <h2 id="prova-titolo">{c.tryTitle}</h2>
+      <p>{c.tryText}</p>
+    </section>
+
+    <section class="chooser__notes" aria-labelledby="note-titolo">
+      <h2 id="note-titolo">{c.notesTitle}</h2>
+      <ul>
+        {c.notes.map((note) => <li>{note}</li>)}
+      </ul>
+      <p class="chooser__docs">{c.docs}</p>
+    </section>
+  </main>
+</Base>

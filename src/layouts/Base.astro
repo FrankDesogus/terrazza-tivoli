@@ -1,0 +1,94 @@
+---
+/**
+ * Struttura HTML comune a tutte le pagine: metadati, lingua, indicizzazione.
+ *
+ * - In modalità demo ogni pagina ha <meta name="robots" content="noindex">.
+ * - canonical, hreflang e immagine di anteprima compaiono solo quando il
+ *   dominio definitivo è configurato: nessun indirizzo viene inventato.
+ * - Nessun dato strutturato (schema.org) finché indirizzo e dati della
+ *   struttura non sono confermati.
+ * - I fogli di stile sono collegati con `?url` (non importati): così ogni
+ *   proposta carica solo i propri stili e non quelli delle altre.
+ */
+import baseCss from '../styles/base.css?url';
+import { getImage } from 'astro:assets';
+import { isDemo } from '../config/release.ts';
+import { site } from '../config/site.ts';
+import { getPhoto, type PhotoId } from '../data/photos.ts';
+import { defaultLang, htmlLang, languages, ogLocale, type Lang } from '../i18n/index.ts';
+import { absoluteUrl, alternates, type Route } from '../lib/routes.ts';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  route: Route;
+  themeColor: string;
+  bodyClass?: string;
+  /** Foto usata come anteprima quando il link viene condiviso. */
+  sharePhoto?: PhotoId;
+  /** Pagina di servizio (es. "non trovata"): mai indicizzata e senza indirizzo canonico. */
+  utility?: boolean;
+}
+
+const { lang, title, description, route, themeColor, bodyClass, sharePhoto, utility = false } = Astro.props;
+
+const canonical = utility ? null : absoluteUrl(route.path);
+const alternatePaths = utility ? null : alternates(route);
+
+let shareImage: string | null = null;
+if (canonical && sharePhoto) {
+  const image = await getImage({
+    src: getPhoto(sharePhoto).src,
+    width: 1200,
+    height: 630,
+    fit: 'cover',
+    format: 'jpeg',
+  });
+  shareImage = absoluteUrl(image.src);
+}
+---
+
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {(isDemo || utility) && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content={themeColor} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    {canonical && <link rel="canonical" href={canonical} />}
+    {
+      canonical &&
+        alternatePaths &&
+        languages.map((code) => (
+          <link rel="alternate" hreflang={code} href={absoluteUrl(alternatePaths[code])} />
+        ))
+    }
+    {
+      canonical && alternatePaths && (
+        <link rel="alternate" hreflang="x-default" href={absoluteUrl(alternatePaths[defaultLang])} />
+      )
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${site.name} · ${site.city}`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    {shareImage && <meta name="twitter:card" content="summary_large_image" />}
+
+    <!-- Fogli di stile come file separati: ogni pagina carica solo quelli che le servono -->
+    <link rel="stylesheet" href={baseCss} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

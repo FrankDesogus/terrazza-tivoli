@@ -1,0 +1,50 @@
+---
+/**
+ * Galleria a tutto schermo (una per pagina).
+ * Usa l'elemento <dialog>: il browser gestisce da solo il tasto Esc, il
+ * blocco della pagina sottostante e il ritorno del focus alla foto di partenza.
+ * Le foto si aprono dai link creati con ZoomLink.astro.
+ */
+import type { PhotoId } from '../../data/photos.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { buildLightboxData } from '../../lib/lightbox.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  groups: Record<string, readonly PhotoId[]>;
+}
+
+const { lang, groups } = Astro.props;
+const t = useT(lang);
+const data = await buildLightboxData(groups, lang);
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<dialog class="lightbox" data-lightbox aria-label={t.gallery.lightbox.label} data-counter={t.gallery.lightbox.counter}>
+  <div class="lightbox__bar">
+    <p class="lightbox__counter" data-lightbox-counter aria-live="polite"></p>
+    <button type="button" class="lightbox__btn lightbox__close" data-lightbox-close autofocus>
+      <Icon name="x" />
+      <span class="sr-only">{t.gallery.lightbox.close}</span>
+    </button>
+  </div>
+  <figure class="lightbox__figure">
+    <div class="lightbox__stage" data-lightbox-stage></div>
+    <figcaption class="lightbox__caption" data-lightbox-caption></figcaption>
+  </figure>
+  <button type="button" class="lightbox__btn lightbox__prev" data-lightbox-prev>
+    <Icon name="chevron-left" />
+    <span class="sr-only">{t.gallery.lightbox.prev}</span>
+  </button>
+  <button type="button" class="lightbox__btn lightbox__next" data-lightbox-next>
+    <Icon name="chevron-right" />
+    <span class="sr-only">{t.gallery.lightbox.next}</span>
+  </button>
+</dialog>
+
+<script type="application/json" id="lightbox-data" set:html={json} />
+
+<script>
+  import '../../scripts/lightbox.ts';
+</script>

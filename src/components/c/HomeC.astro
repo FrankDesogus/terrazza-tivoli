@@ -1,0 +1,326 @@
+---
+/**
+ * DEMO C — "Belvedere al tramonto": pagina unica, scura e fotografica.
+ * Ordine: apertura (il panorama all'ora blu, messaggio, due azioni) → barra
+ * delle sezioni → camere → fotografie ("la pellicola", l'unico scorrimento
+ * orizzontale) → la casa → servizi → come arrivare e dintorni →
+ * disponibilità → contatti (pannello chiaro, con il modulo di richiesta).
+ *
+ * Su smartphone il primo schermo contiene fotografia, titolo e le due azioni;
+ * le camere vengono prima di ogni racconto. Dopo l'apertura compare in basso
+ * la barra dei contatti (MobileDock), che si ritira vicino al modulo.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { getPhoto, photoIds, type PhotoId } from '../../data/photos.ts';
+import { goodToKnow, servicesInRoom, servicesShared, type ServiceItem } from '../../data/services.ts';
+import { places, transport } from '../../data/tivoli.ts';
+import { useT, type L } from '../../i18n/index.ts';
+import type { IconName } from '../../lib/icons.ts';
+import type { Route } from '../../lib/routes.ts';
+import AddressBlock from '../shared/AddressBlock.astro';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+import ContactButtons from '../shared/ContactButtons.astro';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+import LayoutC from './LayoutC.astro';
+import RoomsC from './RoomsC.astro';
+import SectionBarC from './SectionBarC.astro';
+import StripC from './StripC.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'home' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const c = copy[lang];
+const d = t.directions;
+/** Modulo di richiesta: bersaglio di tutti i "Chiedi disponibilità". */
+const requestHref = '#richiesta-c';
+
+// ───── Fotografie ─────
+/** Apertura: il panorama all'ora blu, con la balaustra in primo piano. */
+const heroPhoto: PhotoId = 'esterni/vista-panorama-ora-blu';
+/**
+ * La pellicola: atmosfera → di ogni camera ciò che la distingue e il suo bagno
+ * (dai dati delle camere) → giardino, sala comune, un dettaglio.
+ */
+const stripIds: PhotoId[] = [
+  'esterni/vista-tramonto-pianura',
+  'esterni/vista-terrazzo-autunno',
+  ...rooms.flatMap((room) => room.highlights),
+  'esterni/giardino-edificio-sole',
+  'sala-comune/tavolo-finestra',
+  'dettagli/dipinto-paesaggio',
+];
+const gardenPhoto: PhotoId = 'esterni/giardino-sentiero-tramonto';
+const loungePhoto: PhotoId = 'sala-comune/angolo-caffe-tavolo';
+/** Tutte le foto di giardino e sala comune: si sfogliano aprendo una delle due qui sopra. */
+const houseIds = photoIds.filter((id) => id.startsWith('esterni/giardino') || getPhoto(id).category === 'shared');
+
+const groups: Record<string, PhotoId[]> = {
+  pellicola: stripIds,
+  casa: houseIds,
+  ...Object.fromEntries(rooms.map((room) => [`camera-${room.id}`, room.photos])),
+};
+
+// ───── Servizi ─────
+const serviceGroups: { title: string; items: ServiceItem[] }[] = [
+  { title: t.services.inRoom, items: servicesInRoom },
+  { title: t.services.shared, items: servicesShared },
+  { title: t.services.goodToKnow, items: goodToKnow },
+];
+
+// ───── Come arrivare ─────
+const ways: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'car', title: d.car, text: d.carText },
+  { icon: 'train-front', title: d.train, text: d.trainText },
+  { icon: 'bus', title: d.bus, text: d.busText },
+  { icon: 'plane', title: d.plane, text: d.planeText },
+];
+const distances: { name: L; distance: string; text?: L }[] = [...places, ...transport];
+---
+
+<LayoutC route={route} lang={lang} title={t.meta.title} description={t.meta.description} dock={requestHref}>
+  <section class="c-hero" id={t.anchors.top}>
+    <div class="c-hero__media">
+      <!--
+        La stessa fotografia in due ritagli, uno per smartphone (verticale, file più
+        leggero) e uno per gli schermi larghi: il CSS ne mostra uno solo. Di quello
+        nascosto il browser scarica soltanto la versione più piccola (sizes = 1px).
+      -->
+      <Photo
+        id={heroPhoto}
+        lang={lang}
+        ratio="3x4"
+        crop={{ ratio: 3 / 4 }}
+        class="c-hero__photo c-hero__photo--tall"
+        sizes="(min-width: 40rem) 1px, 100vw"
+        widths={[320, 480, 720, 960, 1125]}
+        eager
+      />
+      <Photo
+        id={heroPhoto}
+        lang={lang}
+        ratio="4x3"
+        class="c-hero__photo c-hero__photo--wide"
+        sizes="(min-width: 40rem) 100vw, 1px"
+        widths={[320, 960, 1280, 1600, 2000]}
+        eager
+      />
+    </div>
+
+    <div class="c-wrap c-hero__content">
+      <h1 class="c-hero__h1">
+        <span class="c-hero__place">{c.hero.place}</span>
+        <span class="c-hero__title">{c.hero.title}</span>
+      </h1>
+      <p class="c-hero__lead">{c.hero.lead}</p>
+      <div class="c-hero__actions" data-dock-hide>
+        <a class="btn btn--primary" href={`#${t.anchors.rooms}`}>{c.hero.ctaRooms}</a>
+        <a class="btn btn--secondary" href={requestHref}>{t.rooms.request}</a>
+      </div>
+    </div>
+  </section>
+
+  <SectionBarC lang={lang} requestHref={requestHref} />
+
+  <RoomsC lang={lang} requestHref={requestHref} />
+
+  <StripC lang={lang} ids={stripIds} group="pellicola" />
+
+  <section class="c-section c-house" id={t.anchors.house} aria-labelledby="c-house-title">
+    <div class="c-wrap c-house__grid">
+      <div>
+        <header class="c-head">
+          <h2 class="c-title" id="c-house-title">{c.house.title}</h2>
+          <p class="c-head__text">{c.house.text}</p>
+        </header>
+        <ul class="c-house__items">
+          {
+            c.house.items.map((item) => (
+              <li>
+                <span class="c-house__icon">
+                  <Icon name={item.icon} />
+                </span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="c-house__photos">
+        <figure>
+          <ZoomLink id={gardenPhoto} group="casa" lang={lang}>
+            <Photo
+              id={gardenPhoto}
+              lang={lang}
+              ratio="4x5"
+              sizes="(min-width: 64rem) 17.5rem, (min-width: 40rem) 44vw, 46vw"
+              widths={[240, 360, 480, 640, 800]}
+            />
+          </ZoomLink>
+          <figcaption>{c.house.captionGarden}</figcaption>
+        </figure>
+        <figure>
+          <ZoomLink id={loungePhoto} group="casa" lang={lang}>
+            <Photo
+              id={loungePhoto}
+              lang={lang}
+              ratio="4x5"
+              sizes="(min-width: 64rem) 17.5rem, (min-width: 40rem) 44vw, 46vw"
+              widths={[240, 360, 480, 640, 800]}
+            />
+          </ZoomLink>
+          <figcaption>{c.house.captionLounge}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="c-section c-services" id={t.anchors.services} aria-labelledby="c-services-title">
+    <div class="c-wrap">
+      <header class="c-head">
+        <h2 class="c-title" id="c-services-title">{c.services.title}</h2>
+      </header>
+      <div class="c-services__grid">
+        {
+          serviceGroups.map((group) => (
+            <div class="c-services__group">
+              <h3>{group.title}</h3>
+              <ul class="c-list">
+                {group.items.map((item) => (
+                  <li>
+                    <Icon name={item.icon} />
+                    <span>
+                      {item.label[lang]}
+                      {item.note && <small>{item.note[lang]}</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Una pausa fotografica prima delle informazioni di viaggio -->
+  <figure class="c-band">
+    <Photo
+      id="esterni/vista-alberi-autunno"
+      lang={lang}
+      ratio="21x9"
+      sizes="100vw"
+      widths={[640, 960, 1280, 1600, 2000]}
+    />
+  </figure>
+
+  <section class="c-section c-location" id={t.anchors.directions} aria-labelledby="c-location-title">
+    <div class="c-wrap">
+      <header class="c-head">
+        <h2 class="c-title" id="c-location-title">{c.location.title}</h2>
+        <p class="c-head__text">{c.location.text}</p>
+      </header>
+
+      <div class="c-location__grid">
+        <div>
+          <ul class="c-ways">
+            {
+              ways.map((way) => (
+                <li>
+                  <Icon name={way.icon} />
+                  <div>
+                    <h3>{way.title}</h3>
+                    <p>{way.text}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <AddressBlock lang={lang} class="c-address" />
+        </div>
+
+        <div class="c-nearby" id={t.anchors.tivoli}>
+          <h3>{c.location.nearby}</h3>
+          <ul class="c-distances">
+            {
+              distances.map((item) => (
+                <li>
+                  <span class="c-distances__name">{item.name[lang]}</span>
+                  <span class="c-distances__value">
+                    <span class="sr-only">{t.tivoli.about} </span>
+                    <span aria-hidden="true">~</span>
+                    {item.distance}
+                  </span>
+                  {item.text && <span class="c-distances__text">{item.text[lang]}</span>}
+                </li>
+              ))
+            }
+          </ul>
+          <p class="c-note">{t.tivoli.distancesNote}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    showAvailability && (
+      <section class="c-section c-availability" id={t.anchors.availability} aria-labelledby="c-availability-title">
+        <div class="c-wrap">
+          <header class="c-head">
+            <h2 class="c-title" id="c-availability-title">
+              {c.availability.title}
+            </h2>
+            <p class="c-head__text">{c.availability.text}</p>
+          </header>
+          <AvailabilityCalendar lang={lang} months={2} contactHref={requestHref} id="calendario-c" />
+        </div>
+      </section>
+    )
+  }
+
+  <section
+    class="c-section c-contact theme-light"
+    id={t.anchors.contact}
+    aria-labelledby="c-contact-title"
+    data-dock-hide
+  >
+    <div class="c-wrap c-contact__grid">
+      <div class="c-contact__intro">
+        <header class="c-head">
+          <h2 class="c-title" id="c-contact-title">{c.contact.title}</h2>
+          <p class="c-head__text">{c.contact.text}</p>
+        </header>
+        <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-c" />
+        <p class="c-contact__small">{t.contact.noBooking}</p>
+        <p class="c-contact__small">{t.contact.languages}</p>
+      </div>
+
+      <RequestBuilder lang={lang} id="richiesta-c" />
+    </div>
+
+    <div class="c-wrap c-contact__portals">
+      <div>
+        <h3>{t.contact.portalsTitle}</h3>
+        <p>{t.contact.portalsText}</p>
+        <p class="c-contact__small">{t.contact.reviewsNote}</p>
+      </div>
+      <PortalLinks lang={lang} />
+    </div>
+  </section>
+
+  <Lightbox slot="after" lang={lang} groups={groups} />
+</LayoutC>

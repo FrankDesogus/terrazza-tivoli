@@ -1,0 +1,64 @@
+---
+/**
+ * Demo G — la "barra del tempo": l'indice della giornata.
+ * Ogni voce unisce il momento ("Arrivo") a un'etichetta pratica ("Camere"),
+ * così chi ha fretta trova subito ciò che cerca senza seguire la cronologia.
+ *   smartphone e tablet → striscia orizzontale che resta in alto (si scorre
+ *                          col dito; le voci sono link, raggiungibili da tastiera)
+ *   schermi larghi      → colonnina verticale a lato, con "Chiedi disponibilità"
+ * La voce del capitolo che si sta leggendo riceve aria-current="location"
+ * (src/scripts/section-spy.ts): è segnata dal "sole" sul filo, dal grassetto e
+ * dalla sottolineatura, non solo dal colore. Senza JavaScript restano
+ * semplici link alle sezioni.
+ * La barra prende la luce del capitolo su cui si trova (src/scripts/g-light.ts,
+ * caricato da LayoutG).
+ */
+interface Entry {
+  href: string;
+  /** Momento della giornata, es. "Arrivo". */
+  moment: string;
+  /** Etichetta pratica, es. "Camere". */
+  label: string;
+  /** Orario reale (solo check-in e check-out), mostrato nella colonnina. */
+  time?: string;
+}
+
+interface Props {
+  entries: Entry[];
+  /** Nome accessibile della navigazione. */
+  label: string;
+  /** Titolo visibile nella colonnina a lato. */
+  title: string;
+  requestHref: string;
+  requestLabel: string;
+}
+
+const { entries, label, title, requestHref, requestLabel } = Astro.props;
+---
+
+<div class="g-rail" data-rail>
+  <p class="g-rail__title" aria-hidden="true">{title}</p>
+  <nav class="g-rail__nav" aria-label={label} data-spy="follow">
+    <ol class="g-rail__list" data-spy-scroller>
+      {
+        entries.map((entry) => (
+          <li class="g-rail__item">
+            <a class="g-rail__link" href={entry.href}>
+              <span class="g-rail__moment">
+                {entry.moment}
+                {entry.time && <span class="g-rail__time"> · {entry.time}</span>}
+              </span>
+              <span class="sr-only">: </span>
+              <span class="g-rail__label">{entry.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <a class="btn btn--primary g-rail__cta" href={requestHref}>{requestLabel}</a>
+</div>
+
+<script>
+  import '../../scripts/section-spy.ts';
+</script>

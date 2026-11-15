@@ -1,0 +1,43 @@
+---
+/** Demo A — galleria a mosaico: le foto mantengono le proprie proporzioni. */
+import type { PhotoId } from '../../data/photos.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+
+interface Props {
+  lang: Lang;
+  ids: PhotoId[];
+}
+
+const { lang, ids } = Astro.props;
+const t = useT(lang);
+const a = t.a.gallery;
+---
+
+<section class="a-section a-gallery" id={t.anchors.gallery} aria-labelledby="a-gallery-title">
+  <div class="wrap">
+    <div class="a-section__head">
+      <p class="overline">{a.overline}</p>
+      <h2 class="a-title" id="a-gallery-title">{a.title}</h2>
+      <p class="a-section__intro">{t.gallery.hint}</p>
+    </div>
+
+    <ul class="a-gallery__grid">
+      {
+        ids.map((id) => (
+          <li>
+            <ZoomLink id={id} group="galleria" lang={lang}>
+              <Photo
+                id={id}
+                lang={lang}
+                sizes="(min-width: 64rem) 23rem, (min-width: 40rem) 31vw, 46vw"
+                widths={[320, 480, 760, 1000]}
+              />
+            </ZoomLink>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

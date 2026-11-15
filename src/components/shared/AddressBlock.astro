@@ -1,0 +1,53 @@
+---
+/**
+ * Indirizzo e collegamento alle mappe.
+ * Finché l'indirizzo non è confermato (src/config/site.ts → address.confirmed)
+ * vengono mostrati solo città e provincia e NON viene creato alcun link.
+ */
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { getAddress } from '../../lib/contact.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  class?: string;
+  /** Nasconde la spiegazione estesa dello stato dimostrativo. */
+  compact?: boolean;
+}
+
+const { lang, class: className, compact = false } = Astro.props;
+const t = useT(lang);
+const address = getAddress();
+---
+
+<div class:list={['address', className]}>
+  <p class="address__label">{t.directions.addressLabel}</p>
+  <address class="address__lines">
+    <span class="address__name">{site.name}</span>
+    {address.lines.map((line) => <span>{line}</span>)}
+  </address>
+  {
+    address.confirmed && address.mapsUrl ? (
+      <p class="address__action">
+        <a class="btn btn--ghost" href={address.mapsUrl} target="_blank" rel="noopener noreferrer">
+          <Icon name="map-pin" />
+          <span>{t.directions.openMaps}</span>
+          <span class="sr-only">({t.a11y.newTab})</span>
+        </a>
+      </p>
+    ) : (
+      <p class="address__pending">
+        <span class="demo-tag">{t.demo.badge}</span>
+        <span>{t.directions.addressPending}</span>
+      </p>
+    )
+  }
+  {
+    !compact && (
+      <p class="address__note">
+        {address.confirmed ? t.directions.mapsNote : t.directions.addressPendingNote}
+      </p>
+    )
+  }
+</div>

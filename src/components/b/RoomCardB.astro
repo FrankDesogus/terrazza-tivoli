@@ -1,0 +1,77 @@
+---
+/**
+ * Demo B — scheda compatta di una camera, pensata per il confronto:
+ * foto, nome, ospiti, letti, vista e superficie sempre nello stesso ordine.
+ * Due azioni: "Chiedi disponibilità" (porta al modulo con la camera già
+ * selezionata) e "Scheda camera" (pagina dedicata).
+ */
+import { rooms, type Room } from '../../config/rooms.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { roomKeyFacts, roomViewLabel } from '../../lib/room-facts.ts';
+import { roomPath } from '../../lib/routes.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+
+interface Props {
+  room: Room;
+  lang: Lang;
+  /** Ancora del modulo di richiesta nella pagina che contiene la scheda. */
+  requestHref: string;
+}
+
+const { room, lang, requestHref } = Astro.props;
+const t = useT(lang);
+const href = roomPath('b', lang, room.id);
+const name = room.name[lang];
+const index = rooms.findIndex((item) => item.id === room.id) + 1;
+const facts = roomKeyFacts(room, lang).map((fact) =>
+  fact.key === 'view' ? { ...fact, value: roomViewLabel(room, lang) } : fact,
+);
+---
+
+<li class="b-card" data-room-card={room.id}>
+  <a class="b-card__media" href={href} tabindex="-1" aria-hidden="true">
+    <Photo
+      id={room.cover}
+      lang={lang}
+      alt=""
+      ratio="4x5"
+      sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 44vw, 36vw"
+      widths={[240, 400, 640, 900]}
+    />
+  </a>
+  <div class="b-card__body">
+    <p class="b-card__index" aria-hidden="true">{String(index).padStart(2, '0')}</p>
+    <h3 class="b-card__name">
+      <a href={href}>{name}</a>
+    </h3>
+    <ul class="b-card__specs">
+      {
+        facts.map((fact) => (
+          <li>
+            <Icon name={fact.icon} />
+            <span>
+              <span class="sr-only">{fact.label}: </span>
+              {fact.value}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="b-card__actions">
+      <a
+        class="btn btn--primary"
+        href={requestHref}
+        data-select-room={room.id}
+        data-room-request
+        aria-label={t.rooms.requestOf(name)}
+      >
+        {t.rooms.request}
+      </a>
+      <a class="b-link" href={href} aria-label={t.rooms.detailsOf(name)}>
+        <span>{t.rooms.details}</span>
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+  </div>
+</li>

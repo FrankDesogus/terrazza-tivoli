@@ -1,0 +1,43 @@
+---
+/**
+ * Demo F — annullo tondo: due cerchi, "TIVOLI" e "LAZIO" lungo il bordo, un
+ * piccolo sole al centro. È un ornamento astratto: nessuna data, nessuna
+ * scritta postale, nessun marchio reale. Sempre nascosto alle tecnologie
+ * assistive (aria-hidden).
+ *
+ * `uid` deve essere diverso per ogni annullo della pagina: serve a collegare
+ * le scritte ai due archi su cui scorrono.
+ */
+interface Props {
+  uid: string;
+  class?: string;
+}
+
+const { uid, class: className } = Astro.props;
+---
+
+<svg class:list={['f-postmark', className]} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <defs>
+    <path id={`${uid}-su`} d="M 21 60 A 39 39 0 0 1 99 60"></path>
+    <path id={`${uid}-giu`} d="M 11.5 60 A 48.5 48.5 0 0 0 108.5 60"></path>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-linecap="round">
+    <circle cx="60" cy="60" r="56.5" stroke-width="2.4"></circle>
+    <circle cx="60" cy="60" r="33" stroke-width="1.4"></circle>
+    <circle cx="60" cy="60" r="7.5" stroke-width="1.7"></circle>
+    <path
+      stroke-width="1.7"
+      d="M60 42.5v5M60 72.5v5M42.5 60h5M72.5 60h5M47.6 47.6l3.6 3.6M68.8 68.8l3.6 3.6M47.6 72.4l3.6-3.6M68.8 51.2l3.6-3.6"
+    ></path>
+  </g>
+  <g fill="currentColor">
+    <circle cx="16" cy="64" r="2.2"></circle>
+    <circle cx="104" cy="64" r="2.2"></circle>
+    <text class="f-postmark__text" font-size="13.5" letter-spacing="3" text-anchor="middle">
+      <textPath href={`#${uid}-su`} startOffset="50%">TIVOLI</textPath>
+    </text>
+    <text class="f-postmark__text" font-size="13.5" letter-spacing="3" text-anchor="middle">
+      <textPath href={`#${uid}-giu`} startOffset="50%">LAZIO</textPath>
+    </text>
+  </g>
+</svg>

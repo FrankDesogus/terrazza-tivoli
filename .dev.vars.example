@@ -1,0 +1,16 @@
+# Esempio di configurazione locale per provare la funzione iCal con Wrangler.
+#
+# 1. Copiare questo file in ".dev.vars" (già escluso dal repository in .gitignore).
+# 2. Sostituire gli indirizzi di esempio con i feed .ics AUTENTICI forniti dal
+#    proprietario: si copiano dall'area riservata di ciascun portale, di solito
+#    alla voce "sincronizza / esporta calendario" dell'annuncio o della camera.
+# 3. Non incollare mai questi indirizzi in file che finiscono nel repository,
+#    in chat o in screenshot: chi li conosce può leggere il calendario.
+#
+# Formato: JSON su una sola riga. Camere ammesse: bianca, gialla, tripla-deluxe,
+# quadrupla-deluxe. Più indirizzi per la stessa camera = più fonti da fondere.
+# Gli indirizzi qui sotto sono finti (dominio .invalid) e non funzionano.
+ICAL_FEEDS={"bianca":["https://example.invalid/airbnb-bianca.ics","https://example.invalid/booking-bianca.ics"],"gialla":["https://example.invalid/airbnb-gialla.ics"]}
+
+# Facoltativo: quanti giorni in avanti i feed coprono davvero (predefinito 365).
+# AVAILABILITY_HORIZON_DAYS=365

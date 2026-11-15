@@ -1,0 +1,63 @@
+---
+/**
+ * Dati legali del piè di pagina: titolare, codice fiscale / partita IVA,
+ * codice identificativo (CIN) ed eventuale codice regionale.
+ *
+ * I campi mancanti compaiono come segnaposto dimostrativi; in modalità
+ * 'live' la build si ferma se i dati obbligatori non sono completi
+ * (src/lib/validate-release.ts), quindi i segnaposto non vanno mai online.
+ */
+import { isDemo } from '../../config/release.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+
+interface Props {
+  lang: Lang;
+  class?: string;
+}
+
+const { lang, class: className } = Astro.props;
+const t = useT(lang);
+const { legal } = site;
+
+const showRegional = Boolean(legal.regionalCode) && (isDemo || legal.regionalCodeConfirmed);
+---
+
+<dl class:list={['legal', className]}>
+  <div class="legal__row">
+    <dt>{t.footer.owner}</dt>
+    <dd>
+      {legal.ownerName ?? <span class="demo-tag">{t.demo.toComplete}</span>}
+    </dd>
+  </div>
+  {
+    (legal.taxId || isDemo) && (
+      <div class="legal__row">
+        <dt>{t.footer.taxId}</dt>
+        <dd>{legal.taxId ?? <span class="demo-tag">{t.demo.toComplete}</span>}</dd>
+      </div>
+    )
+  }
+  <div class="legal__row">
+    <dt>
+      <abbr title={lang === 'it' ? 'Codice Identificativo Nazionale' : 'National Identification Code'}>
+        {t.footer.cin}
+      </abbr>
+    </dt>
+    <dd>
+      {legal.cin ?? <span class="demo-tag">{t.demo.toComplete}</span>}
+      {legal.cin && !legal.cinConfirmed && <span class="demo-tag">{t.demo.toConfirm}</span>}
+    </dd>
+  </div>
+  {
+    showRegional && (
+      <div class="legal__row">
+        <dt>{t.footer.regionalCode}</dt>
+        <dd>
+          {legal.regionalCode}
+          {!legal.regionalCodeConfirmed && <span class="demo-tag">{t.demo.toConfirm}</span>}
+        </dd>
+      </div>
+    )
+  }
+</dl>

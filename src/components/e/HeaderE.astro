@@ -1,0 +1,33 @@
+---
+/**
+ * Demo E — testata: marchio a sinistra, lingue a destra e, sugli schermi
+ * larghi, il pulsante "Chiedi disponibilità" (su smartphone c'è la barra in basso).
+ * Non resta fissa: a seguire il visitatore è l'indice a tasselli (IndexE.astro).
+ */
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, type Route } from '../../lib/routes.ts';
+import LangSwitch from '../shared/LangSwitch.astro';
+import { REQUEST_ID } from './sections.ts';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const requestHref = route.kind === 'home' ? `#${REQUEST_ID}` : `${homePath('e', lang)}#${REQUEST_ID}`;
+---
+
+<header class="e-top">
+  <div class="e-wrap e-top__bar">
+    <a class="e-brand" href={homePath('e', lang)}>
+      <span class="e-brand__name">{site.name}</span>
+      <span class="e-brand__place">{site.city}</span>
+      <span class="sr-only">– {t.a11y.home}</span>
+    </a>
+    <LangSwitch route={route} lang={lang} class="e-lang" />
+    <a class="btn btn--primary e-top__cta" href={requestHref}>{t.rooms.request}</a>
+  </div>
+</header>

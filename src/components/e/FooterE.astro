@@ -1,0 +1,82 @@
+---
+/**
+ * Demo E — piè di pagina: marchio, indice completo (camere con il loro
+ * tassello di colore e il nome, poi le sezioni), dati legali e privacy.
+ * Porta `data-dock-hide`: qui la barra dei contatti si ritira e non copre i link.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, privacyPath, type Route } from '../../lib/routes.ts';
+import LegalLines from '../shared/LegalLines.astro';
+import { copy } from './copy.ts';
+import { entryHref, roomEntries, sectionEntries } from './sections.ts';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const onHome = route.kind === 'home';
+const year = new Date().getFullYear();
+---
+
+<footer class="e-footer" data-dock-hide>
+  <div class="e-wrap e-footer__grid">
+    <div class="e-footer__brand">
+      <a href={homePath('e', lang)} class="e-footer__logo" aria-label={`${site.name} – ${t.a11y.home}`}>
+        <Image src={logo} alt="" width={176} densities={[1, 2]} loading="lazy" />
+      </a>
+      <p>
+        <strong>{site.name}</strong><br />
+        {site.city} ({site.province})
+      </p>
+    </div>
+
+    <nav class="e-footer__nav" aria-label={t.a11y.footerNav}>
+      <div>
+        <p class="e-label">{t.nav.rooms}</p>
+        <ul>
+          {
+            roomEntries(lang).map((entry) => (
+              <li>
+                <a href={entryHref(entry, lang, onHome)} data-tone={entry.room}>
+                  <span class="e-swatch" aria-hidden="true" />
+                  <span>{entry.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <p class="e-label">{c.footer.page}</p>
+        <ul>
+          {
+            sectionEntries(lang).map((entry) => (
+              <li>
+                <a href={entryHref(entry, lang, onHome)}>{entry.label}</a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={privacyPath('e', lang)}>{t.footer.privacy}</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="e-footer__legal">
+      <LegalLines lang={lang} />
+    </div>
+  </div>
+
+  <div class="e-wrap e-footer__base">
+    <p>© {year} {site.name}. {t.footer.rights}</p>
+    <p>{t.footer.noTracking}</p>
+  </div>
+</footer>

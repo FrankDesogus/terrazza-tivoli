@@ -1,0 +1,127 @@
+---
+/**
+ * Demo D — scheda dei dettagli di una camera, che sale dal basso.
+ * È un <dialog> aperto in modo modale da src/scripts/d-sheets.ts:
+ *  - si apre dall'indirizzo (#scheda-<camera>): il tasto Indietro la chiude
+ *    e il link si può condividere;
+ *  - si chiude con Esc, con "Chiudi" e toccando lo sfondo; il focus torna a "Dettagli";
+ *  - intestazione e "Chiedi disponibilità" restano fermi, il contenuto scorre.
+ * Senza JavaScript la stessa scheda compare nella pagina, sotto le camere,
+ * quando "Dettagli" la indica (regola :target in d.css): "Chiudi" è per questo un link.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import type { Room } from '../../config/rooms.ts';
+import type { PhotoId } from '../../data/photos.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { roomFacts, roomViewLabel } from '../../lib/room-facts.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  room: Room;
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+  /** Identificativo della scheda (lo stesso usato da "Dettagli"). */
+  sheetId: string;
+}
+
+const { room, lang, requestHref, sheetId } = Astro.props;
+const t = useT(lang);
+const c = copy[lang].rooms;
+const name = room.name[lang];
+const group = `camera-${room.id}`;
+const titleId = `${sheetId}-titolo`;
+
+// Tre foto oltre a quella della scheda: ciò che distingue la camera, un'altra vista, il bagno.
+const [feature, bathroom] = room.highlights;
+const another = room.photos.find((id) => id !== room.cover && !room.highlights.includes(id));
+const shots: PhotoId[] = another ? [feature, another, bathroom] : [feature, bathroom];
+
+const facts = roomFacts(room, lang).map((fact) =>
+  fact.key === 'view' ? { ...fact, value: roomViewLabel(room, lang) } : fact,
+);
+---
+
+<dialog class="d-sheet" id={sheetId} data-sheet aria-labelledby={titleId}>
+  <div class="d-sheet__head">
+    <div class="d-sheet__heading">
+      <h3 class="d-sheet__title" id={titleId}>{name}</h3>
+      <p class="d-sheet__kind">{room.kind[lang]}</p>
+    </div>
+    <a class="d-sheet__close" href={`#${t.anchors.rooms}`} data-sheet-close aria-label={c.closeOf(name)}>
+      <Icon name="x" />
+      <span>{c.close}</span>
+    </a>
+  </div>
+
+  <div class="d-sheet__body" data-sheet-body>
+    <p class="d-sheet__text">{room.description[lang]}</p>
+
+    <div class="d-sheet__media">
+      <p class="d-sheet__label">{c.photos}</p>
+      <ul class="d-sheet__shots">
+        {
+          shots.map((id) => (
+            <li>
+              <ZoomLink id={id} group={group} lang={lang}>
+                <Photo
+                  id={id}
+                  lang={lang}
+                  ratio="1x1"
+                  sizes="(min-width: 56rem) 26rem, 30vw"
+                  widths={[240, 400, 640, 900]}
+                />
+              </ZoomLink>
+            </li>
+          ))
+        }
+      </ul>
+      <p>
+        <ZoomLink id={room.photos[0] ?? room.cover} group={group} lang={lang} class="d-link" textLink>
+          <Icon name="images" />
+          <span>{c.allPhotos(room.photos.length)}</span>
+          <span class="sr-only">– {name}</span>
+        </ZoomLink>
+      </p>
+    </div>
+
+    <div class="d-sheet__facts-block">
+      <p class="d-sheet__label">{c.facts}</p>
+      <dl class="d-sheet__facts">
+        {
+          facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        showAvailability && (
+          <p>
+            <a
+              class="d-link"
+              href={`#${t.anchors.availability}`}
+              data-select-room={room.id}
+              aria-label={t.rooms.seeAvailabilityOf(name)}
+            >
+              <Icon name="calendar-days" />
+              <span>{t.rooms.seeAvailability}</span>
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="d-sheet__foot">
+    <a class="btn btn--primary" href={requestHref} data-select-room={room.id} aria-label={t.rooms.requestOf(name)}>
+      <Icon name="calendar-days" />
+      <span>{t.rooms.request}</span>
+    </a>
+  </div>
+</dialog>

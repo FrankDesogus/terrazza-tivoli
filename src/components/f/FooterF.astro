@@ -1,0 +1,101 @@
+---
+/**
+ * Demo F — piè di pagina su fondo blu posta aerea: un saluto scritto a mano,
+ * il logo appoggiato come una piccola stampa, l'indice della pagina, le
+ * camere, i dati legali e la privacy.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { homePath, privacyPath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import LegalLines from '../shared/LegalLines.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const onHome = route.kind === 'home';
+const home = homePath('f', lang);
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('f', lang, anchor));
+/** Ogni cartolina-camera della pagina iniziale ha come ancora il nome della camera. */
+const roomHref = (slug: string) => (onHome ? `#${slug}` : `${home}#${slug}`);
+
+const links = (
+  [
+    ['house', t.nav.house],
+    ['services', t.nav.services],
+    ['tivoli', t.nav.tivoli],
+    ['directions', t.nav.directions],
+    ['gallery', t.nav.gallery],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+
+const year = new Date().getFullYear();
+---
+
+<footer class="f-footer on-dark">
+  <div class="f-wrap">
+    <p class="f-hand f-footer__hand">{c.footer.hand}</p>
+
+    <div class="f-footer__grid">
+      <div class="f-footer__brand">
+        <a href={home} class="f-footer__logo" aria-label={`${site.name} – ${t.a11y.home}`}>
+          <Image src={logo} alt="" width={144} densities={[1, 2]} loading="lazy" />
+        </a>
+        <p>
+          {site.name}<br />
+          {site.city} ({site.province})
+        </p>
+      </div>
+
+      <nav class="f-footer__nav" aria-label={t.a11y.footerNav}>
+        <div>
+          <p class="f-footer__label">{t.nav.rooms}</p>
+          <ul class="f-footer__list">
+            {
+              rooms.map((room) => (
+                <li>
+                  <a href={roomHref(room.slug[lang])}>{room.name[lang]}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <p class="f-footer__label">{c.footer.sections}</p>
+          <ul class="f-footer__list">
+            {
+              links.map(([anchor, label]) => (
+                <li>
+                  <a href={href(anchor)}>{label}</a>
+                </li>
+              ))
+            }
+            <li>
+              <a href={privacyPath('f', lang)}>{t.footer.privacy}</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="f-footer__legal">
+        <LegalLines lang={lang} />
+      </div>
+    </div>
+
+    <div class="f-footer__base">
+      <p>© {year} {site.name}. {t.footer.rights}</p>
+      <p>{t.footer.noTracking}</p>
+    </div>
+  </div>
+</footer>

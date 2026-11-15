@@ -1,0 +1,41 @@
+---
+/**
+ * Selettore lingua: semplici link alla stessa pagina nell'altra lingua.
+ * Funziona senza JavaScript e senza cookie.
+ */
+import { languageNames, languages, useT, type Lang } from '../../i18n/index.ts';
+import { alternates, type Route } from '../../lib/routes.ts';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  class?: string;
+}
+
+const { route, lang, class: className } = Astro.props;
+const t = useT(lang);
+const paths = alternates(route);
+---
+
+{
+  paths && (
+    <nav class:list={['lang-switch', className]} aria-label={t.a11y.language}>
+      <ul class="lang-switch__list">
+        {languages.map((code) => (
+          <li>
+            <a
+              class="lang-switch__link"
+              href={paths[code]}
+              hreflang={code}
+              lang={code}
+              aria-current={code === lang ? 'true' : undefined}
+            >
+              {code.toUpperCase()}
+              <span class="sr-only"> – {languageNames[code]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

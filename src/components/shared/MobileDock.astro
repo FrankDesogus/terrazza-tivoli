@@ -1,0 +1,65 @@
+---
+/**
+ * Accesso fisso ai contatti su smartphone e tablet.
+ *   azione principale  → "Chiedi disponibilità" (porta al modulo di richiesta)
+ *   azione secondaria  → "Chiama" (oppure WhatsApp, se c'è solo quello)
+ *
+ * La barra si nasconde da sola quando la sezione contatti è già sullo schermo
+ * o mentre si sta scrivendo in un campo, così non copre né il modulo né la
+ * tastiera (vedi src/scripts/dock.ts). Le sezioni che devono farla sparire
+ * portano l'attributo `data-dock-hide`. Rispetta la "safe area" dei telefoni.
+ * Ogni proposta ne ridisegna l'aspetto nel proprio foglio di stile (.dock).
+ */
+import { useT, type Lang } from '../../i18n/index.ts';
+import { getContactLinks } from '../../lib/contact.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  /** Ancora o indirizzo del modulo di richiesta. */
+  requestHref: string;
+  class?: string;
+}
+
+const { lang, requestHref, class: className } = Astro.props;
+const t = useT(lang);
+const links = getContactLinks();
+---
+
+<div class:list={['dock', className]} data-dock role="region" aria-label={t.dock.label}>
+  <a class="btn btn--primary dock__request" href={requestHref} data-dock-request>
+    <Icon name="calendar-days" />
+    <span>{t.dock.request}</span>
+  </a>
+  {
+    links.phone ? (
+      <a class="btn btn--secondary dock__call" href={links.phone.href} data-dock-call>
+        <Icon name="phone" />
+        <span>{t.contact.call}</span>
+      </a>
+    ) : links.whatsapp ? (
+      <a
+        class="btn btn--secondary dock__call"
+        href={links.whatsapp.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-dock-call
+      >
+        <Icon name="message-circle" />
+        <span>{t.contact.whatsappShort}</span>
+        <span class="sr-only">({t.a11y.newTab})</span>
+      </a>
+    ) : (
+      <a class="btn btn--secondary is-demo dock__call" href={requestHref} data-dock-call>
+        <Icon name="phone" />
+        <span>{t.contact.call}</span>
+        <span class="demo-tag">{t.demo.badge}</span>
+        <span class="sr-only">– {t.contact.demoState}</span>
+      </a>
+    )
+  }
+</div>
+
+<script>
+  import '../../scripts/dock.ts';
+</script>

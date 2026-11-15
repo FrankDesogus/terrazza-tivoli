@@ -1,0 +1,27 @@
+---
+/** Demo A — disponibilità: testo a sinistra, calendario (un mese) a destra. */
+import { useT, type Lang } from '../../i18n/index.ts';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+
+interface Props {
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { lang, requestHref } = Astro.props;
+const t = useT(lang);
+const a = t.a.availability;
+---
+
+<section class="a-section a-availability" id={t.anchors.availability} aria-labelledby="a-availability-title">
+  <div class="wrap a-availability__grid">
+    <div class="a-availability__intro">
+      <p class="overline">{a.overline}</p>
+      <h2 class="a-title" id="a-availability-title">{a.title}</h2>
+      <p>{a.text}</p>
+      <p class="a-availability__small">{t.contact.noBooking}</p>
+    </div>
+    <AvailabilityCalendar lang={lang} months={1} contactHref={requestHref} id="calendario-a" />
+  </div>
+</section>

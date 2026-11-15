@@ -1,0 +1,117 @@
+---
+/**
+ * Demo E — "Tivoli, in metri" e "Come arrivare".
+ * Le distanze sono i numeri grandi della pagina, ma restano indicative:
+ * ognuna porta il segno "~" (letto "circa" dagli screen reader) e sotto c'è la
+ * nota comune. I valori arrivano da src/data/tivoli.ts, mai riscritti a mano.
+ * I quattro testi su auto, treno, autobus e aereo sono quelli comuni a tutte
+ * le proposte, riportati per intero.
+ */
+import { places, transport } from '../../data/tivoli.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import AddressBlock from '../shared/AddressBlock.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const d = t.directions;
+
+/** "300 m" → numero e unità separati, per comporre la cifra grande. */
+function split(distance: string): { value: string; unit: string } {
+  const [value = distance, unit = ''] = distance.split(' ');
+  return { value, unit };
+}
+
+const point = (id: string) => transport.find((item) => item.id === id);
+
+/** Ogni mezzo ha una "cifra" accanto al testo: la distanza del suo punto di arrivo, o l'autostrada. */
+const ways = [
+  { title: d.car, text: d.carText, token: c.directions.carToken, caption: c.directions.carCaption, point: undefined },
+  { title: d.train, text: d.trainText, token: undefined, caption: undefined, point: point('station') },
+  { title: d.bus, text: d.busText, token: undefined, caption: undefined, point: point('bus') },
+  { title: d.plane, text: d.planeText, token: undefined, caption: undefined, point: point('airport') },
+];
+---
+
+<section class="e-section e-tivoli" id={t.anchors.tivoli} aria-labelledby="e-tivoli-title">
+  <div class="e-wrap">
+    <header class="e-head">
+      <h2 class="e-h2" id="e-tivoli-title">{c.tivoli.title}</h2>
+      <p class="e-head__text">{c.tivoli.text}</p>
+    </header>
+
+    <ul class="e-places">
+      {
+        places.map((place) => {
+          const { value, unit } = split(place.distance);
+          return (
+            <li class="e-place">
+              <p class="e-dist" data-distance>
+                <span class="sr-only">{t.tivoli.about} </span>
+                <span class="e-dist__about" aria-hidden="true">~</span>
+                <span class="e-num">{value}</span>
+                <span class="e-unit">{unit}</span>
+              </p>
+              <div class="e-place__text">
+                <h3 class="e-place__name">{place.name[lang]}</h3>
+                <p>{place.text[lang]}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+    <p class="e-note">{t.tivoli.distancesNote}</p>
+  </div>
+</section>
+
+<section class="e-section e-directions" id={t.anchors.directions} aria-labelledby="e-directions-title">
+  <div class="e-wrap">
+    <header class="e-head">
+      <h2 class="e-h2" id="e-directions-title">{c.directions.title}</h2>
+    </header>
+
+    <div class="e-directions__grid">
+      <ul class="e-ways">
+        {
+          ways.map((way) => {
+            const dist = way.point ? split(way.point.distance) : null;
+            return (
+              <li class="e-way">
+                <h3 class="e-label e-way__title">{way.title}</h3>
+                {dist && way.point ? (
+                  <p class="e-way__figure">
+                    <span class="e-dist" data-distance>
+                      <span class="sr-only">{t.tivoli.about} </span>
+                      <span class="e-dist__about" aria-hidden="true">~</span>
+                      <span class="e-num">{dist.value}</span>
+                      <span class="e-unit">{dist.unit}</span>
+                    </span>
+                    <span class="e-way__caption">{way.point.name[lang]}</span>
+                  </p>
+                ) : (
+                  <p class="e-way__figure">
+                    <span class="e-dist">
+                      <span class="e-num">{way.token}</span>
+                    </span>
+                    <span class="e-way__caption">{way.caption}</span>
+                  </p>
+                )}
+                <p class="e-way__text">{way.text}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <div class="e-directions__side">
+        <AddressBlock lang={lang} class="e-address" />
+        <p class="e-note">{t.tivoli.distancesNote}</p>
+      </div>
+    </div>
+  </div>
+</section>

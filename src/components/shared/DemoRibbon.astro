@@ -1,0 +1,25 @@
+---
+/** Nastro in cima alle pagine: compare solo in modalità demo. */
+import { isDemo } from '../../config/release.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { chooserPath } from '../../lib/routes.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+{
+  isDemo && (
+    <aside class="demo-ribbon" aria-label={t.demo.ribbon}>
+      <p>
+        <strong>{t.demo.ribbon}</strong>
+        <span class="demo-ribbon__detail"> · {t.demo.ribbonDetail}</span>
+      </p>
+      <a href={chooserPath}>{t.demo.compare}</a>
+    </aside>
+  )
+}

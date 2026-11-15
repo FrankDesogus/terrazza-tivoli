@@ -1,0 +1,109 @@
+---
+/**
+ * Demo E — "Camere a confronto": il cuore della proposta.
+ * È una vera tabella: una riga per camera (fascia nel colore della sua parete,
+ * con il nome per esteso), una colonna per ogni dato che cambia — ospiti,
+ * letti, vista, superficie — e in fondo le due azioni. L'ultima riga dice una
+ * volta sola ciò che vale per tutte (bagno e spazio esterno privati).
+ *
+ * Sugli schermi larghi i numeri si leggono in colonna. Su smartphone ogni riga
+ * diventa una fascia a sé (niente scorrimento laterale nemmeno a 320 px): per
+ * questo ogni cella ripete la propria etichetta e i ruoli ARIA sono scritti
+ * per esteso, così la tabella resta tale per gli screen reader anche quando il
+ * CSS cambia `display`.
+ * Le righe sono un riepilogo (data-room-summary): le schede complete delle
+ * camere sono le fasce che seguono (RoomE.astro).
+ */
+import { rooms } from '../../config/rooms.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { roomKeyFacts } from '../../lib/room-facts.ts';
+import Icon from '../shared/Icon.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { lang, requestHref } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+---
+
+<div class="e-compare" id={c.anchors.compare}>
+  <table class="e-cmp" role="table">
+    <caption class="sr-only">{t.rooms.compare}</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">{t.request.room}</th>
+        <th scope="col" role="columnheader">{t.rooms.guests}</th>
+        <th scope="col" role="columnheader">{t.rooms.beds}</th>
+        <th scope="col" role="columnheader">{t.rooms.view}</th>
+        <th scope="col" role="columnheader">{t.rooms.size}</th>
+        <th scope="col" role="columnheader">
+          <span class="sr-only">{c.compare.actions}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rooms.map((room) => {
+          const name = room.name[lang];
+          const facts = Object.fromEntries(roomKeyFacts(room, lang).map((fact) => [fact.key, fact]));
+          return (
+            <tr role="row" class="e-cmp__row e-tone" data-tone={room.id} data-room-summary={room.id}>
+              <th scope="row" role="rowheader" class="e-cmp__name">
+                {name}
+              </th>
+              <td role="cell" class="e-cmp__guests">
+                <span class="e-cmp__label">{t.rooms.guests}</span>
+                <span class="sr-only">{facts.guests?.value}</span>
+                <span class="e-num" aria-hidden="true">
+                  {room.guests}
+                </span>
+              </td>
+              <td role="cell" class="e-cmp__beds">
+                <span class="e-cmp__label">{t.rooms.beds}</span>
+                <span class="e-cmp__value">{room.beds[lang]}</span>
+              </td>
+              <td role="cell" class="e-cmp__view">
+                <span class="e-cmp__label">{t.rooms.view}</span>
+                <span class="e-cmp__value">{facts.view?.value}</span>
+              </td>
+              <td role="cell" class="e-cmp__size">
+                <span class="e-cmp__label">{t.rooms.size}</span>
+                <span class="e-cmp__figure">
+                  <span class="e-num">{room.sizeSqm}</span>
+                  <span class="e-unit">m²</span>
+                </span>
+              </td>
+              <td role="cell" class="e-cmp__actions">
+                <a
+                  class="btn btn--primary"
+                  href={requestHref}
+                  data-select-room={room.id}
+                  aria-label={t.rooms.requestOf(name)}
+                >
+                  {t.rooms.request}
+                </a>
+                <a class="e-link" href={`#${room.slug[lang]}`}>
+                  <span>{c.compare.details}</span>
+                  <span class="sr-only">: {name}</span>
+                  <Icon name="arrow-down" />
+                </a>
+              </td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+    <tfoot role="rowgroup">
+      <tr role="row" class="e-cmp__all">
+        <th scope="row" role="rowheader">{t.rooms.inAll}</th>
+        <td role="cell" colspan="5">{t.rooms.inAllText}</td>
+      </tr>
+    </tfoot>
+  </table>
+  <p class="e-note e-compare__note">{t.rooms.sourceNote}</p>
+</div>

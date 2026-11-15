@@ -1,0 +1,56 @@
+---
+/**
+ * DEMO E — "Quattro colori": cornice comune delle pagine.
+ * Un solo carattere (Bricolage Grotesque). Su smartphone, in basso, la barra
+ * "Chiedi disponibilità" / "Chiama" compare solo se la pagina indica il modulo.
+ * Ordine dei fogli di stile: base → componenti condivisi → identità della demo E.
+ */
+import Base from '../../layouts/Base.astro';
+import themeCss from '../../styles/e.css?url';
+import componentsCss from '../../styles/components.css?url';
+import { Font } from 'astro:assets';
+import { useT, type Lang } from '../../i18n/index.ts';
+import type { Route } from '../../lib/routes.ts';
+import DemoRibbon from '../shared/DemoRibbon.astro';
+import MobileDock from '../shared/MobileDock.astro';
+import FooterE from './FooterE.astro';
+import HeaderE from './HeaderE.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Ancora del modulo di richiesta: se indicata, su smartphone compare la barra dei contatti. */
+  dock?: string;
+}
+
+const { route, lang, title, description, dock } = Astro.props;
+const t = useT(lang);
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  route={route}
+  themeColor="#f7f5ef"
+  bodyClass={dock ? 'theme-e has-dock' : 'theme-e'}
+  sharePhoto="esterni/giardino-edificio-sole"
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={componentsCss} />
+    <link rel="stylesheet" href={themeCss} />
+    <Font cssVariable="--font-bricolage" preload />
+  </Fragment>
+
+  <a class="skip-link" href="#contenuto">{t.a11y.skip}</a>
+  <DemoRibbon lang={lang} />
+  <HeaderE route={route} lang={lang} />
+  <main id="contenuto" tabindex="-1">
+    <slot />
+  </main>
+  <FooterE route={route} lang={lang} />
+  {dock && <MobileDock lang={lang} requestHref={dock} />}
+  <slot name="after" />
+</Base>

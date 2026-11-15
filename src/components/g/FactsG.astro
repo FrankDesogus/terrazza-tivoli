@@ -1,0 +1,38 @@
+---
+/**
+ * Demo G — elenco di servizi o informazioni pratiche (dati di
+ * src/data/services.ts), con icona al tratto. Sempre in Manrope: sono fatti,
+ * non racconto.
+ */
+import type { ServiceItem } from '../../data/services.ts';
+import type { Lang } from '../../i18n/index.ts';
+import Icon from '../shared/Icon.astro';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  items: ServiceItem[];
+  /** Con `card` l'elenco sta su un riquadro chiaro pieno. */
+  card?: boolean;
+  class?: string;
+}
+
+const { lang, title, items, card = false, class: className } = Astro.props;
+---
+
+<div class:list={['g-facts', card && 'g-facts--card', className]}>
+  <h3 class="g-facts__title">{title}</h3>
+  <ul class="g-facts__list">
+    {
+      items.map((item) => (
+        <li>
+          <Icon name={item.icon} strokeWidth={1.5} />
+          <span>
+            {item.label[lang]}
+            {item.note && <small>{item.note[lang]}</small>}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</div>

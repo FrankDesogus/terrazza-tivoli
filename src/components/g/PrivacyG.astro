@@ -1,0 +1,35 @@
+---
+/** Demo G — pagina dell'informativa privacy (bozza). */
+import { useT } from '../../i18n/index.ts';
+import { homePath, type Route } from '../../lib/routes.ts';
+import Icon from '../shared/Icon.astro';
+import PrivacyContent from '../shared/PrivacyContent.astro';
+import LayoutG from './LayoutG.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'privacy' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+---
+
+<LayoutG
+  route={route}
+  lang={lang}
+  title={t.meta.privacyTitle}
+  description={t.privacy.draftNotice}
+  requestHref={`${homePath('g', lang)}#richiesta-g`}
+>
+  <article class="g-wrap g-page">
+    <header class="g-page__head">
+      <a class="g-link g-link--back" href={homePath('g', lang)}>
+        <Icon name="arrow-left" />
+        <span>{t.privacy.back}</span>
+      </a>
+      <h1 class="g-title">{t.privacy.title}</h1>
+    </header>
+    <PrivacyContent lang={lang} />
+  </article>
+</LayoutG>

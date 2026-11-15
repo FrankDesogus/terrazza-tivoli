@@ -1,0 +1,50 @@
+---
+/** Demo A — servizi in tre colonne di testo, con piccole icone al tratto. */
+import { goodToKnow, servicesInRoom, servicesShared, type ServiceItem } from '../../data/services.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import Icon from '../shared/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+const a = t.a.services;
+
+const groups: { title: string; items: ServiceItem[] }[] = [
+  { title: t.services.inRoom, items: servicesInRoom },
+  { title: t.services.shared, items: servicesShared },
+  { title: t.services.goodToKnow, items: goodToKnow },
+];
+---
+
+<section class="a-section a-services" id={t.anchors.services} aria-labelledby="a-services-title">
+  <div class="wrap">
+    <div class="a-section__head">
+      <p class="overline">{a.overline}</p>
+      <h2 class="a-title" id="a-services-title">{a.title}</h2>
+    </div>
+
+    <div class="a-services__grid">
+      {
+        groups.map((group) => (
+          <div class="a-services__group">
+            <h3 class="a-services__title">{group.title}</h3>
+            <ul class="a-services__list">
+              {group.items.map((item) => (
+                <li>
+                  <Icon name={item.icon} strokeWidth={1.4} />
+                  <span>
+                    {item.label[lang]}
+                    {item.note && <small>{item.note[lang]}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

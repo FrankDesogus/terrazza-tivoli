@@ -1,0 +1,79 @@
+---
+/**
+ * DEMO H — "Biglietto da visita": cornice comune delle pagine.
+ *
+ * La pagina è fatta come un biglietto: il "fronte" (logo, lingua e, nella
+ * pagina iniziale, foto, messaggio e azioni) sta nell'intestazione; il "retro"
+ * contiene i contenuti e il piè di pagina. Su smartphone sono uno sotto
+ * l'altro; sugli schermi larghi il fronte resta fermo a sinistra e il retro
+ * scorre a destra (vedi "Schermi larghi" in h.css).
+ *
+ * Ordine dei fogli di stile: base → componenti condivisi → identità della demo H.
+ * Un solo carattere (Outfit), quindi un solo file di font da scaricare.
+ */
+import Base from '../../layouts/Base.astro';
+import themeCss from '../../styles/h.css?url';
+import componentsCss from '../../styles/components.css?url';
+import { Font } from 'astro:assets';
+import { useT, type Lang } from '../../i18n/index.ts';
+import type { Route } from '../../lib/routes.ts';
+import DemoRibbon from '../shared/DemoRibbon.astro';
+import MobileDock from '../shared/MobileDock.astro';
+import FooterH from './FooterH.astro';
+import HeaderH from './HeaderH.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Indirizzo del modulo di richiesta: bersaglio di "Chiedi disponibilità" nella barra in basso. */
+  requestHref: string;
+}
+
+const { route, lang, title, description, requestHref } = Astro.props;
+const t = useT(lang);
+/** Con la copertina (pagina iniziale) la pagina si divide in fronte e retro. */
+const hasFront = Astro.slots.has('front');
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  route={route}
+  themeColor="#f6f3ee"
+  bodyClass="theme-h has-dock"
+  sharePhoto="esterni/vista-panorama-ora-blu"
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={componentsCss} />
+    <link rel="stylesheet" href={themeCss} />
+    <Font cssVariable="--font-outfit" preload />
+  </Fragment>
+
+  <a class="skip-link" href="#contenuto">{t.a11y.skip}</a>
+  <DemoRibbon lang={lang} />
+
+  <div class:list={['h-shell', hasFront ? 'h-shell--split' : 'h-shell--page']}>
+    <header class="h-front">
+      <HeaderH route={route} lang={lang} />
+      <slot name="front" />
+    </header>
+
+    <div class="h-back">
+      <main id="contenuto" tabindex="-1">
+        <slot />
+      </main>
+      <FooterH route={route} lang={lang} />
+    </div>
+  </div>
+
+  <MobileDock lang={lang} requestHref={requestHref} />
+
+  <slot name="after" />
+</Base>
+
+<script>
+  import '../../scripts/h-details.ts';
+</script>

@@ -1,0 +1,92 @@
+---
+/**
+ * Demo G — scheda di una camera, pensata per il confronto: tre fotografie
+ * (il letto, ciò che distingue la camera, il bagno), nome, una riga di
+ * carattere e sempre gli stessi dati nello stesso ordine (ospiti, letti,
+ * vista, superficie). Due azioni: "Chiedi disponibilità" (porta al modulo con
+ * la camera già scelta) e "Guarda le foto" (tutte le foto della camera).
+ * Bagno e spazio esterno privati sono detti una volta sola, sopra le schede.
+ */
+import type { Room } from '../../config/rooms.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { roomKeyFacts, roomViewLabel } from '../../lib/room-facts.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+
+interface Props {
+  room: Room;
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { room, lang, requestHref } = Astro.props;
+const t = useT(lang);
+const name = room.name[lang];
+const group = `camera-${room.id}`;
+const facts = roomKeyFacts(room, lang).map((fact) =>
+  fact.key === 'view' ? { ...fact, value: roomViewLabel(room, lang) } : fact,
+);
+---
+
+<li class="g-room" id={room.slug[lang]} data-room-card={room.id}>
+  <div class="g-room__media">
+    <ZoomLink id={room.cover} group={group} lang={lang} class="g-room__cover">
+      <Photo
+        id={room.cover}
+        lang={lang}
+        ratio="1x1"
+        sizes="(min-width: 75rem) 16rem, (min-width: 40rem) 30vw, 62vw"
+        widths={[320, 480, 640, 900]}
+      />
+    </ZoomLink>
+    {
+      room.highlights.map((id) => (
+        <ZoomLink id={id} group={group} lang={lang} class="g-room__extra">
+          <Photo
+            id={id}
+            lang={lang}
+            ratio="1x1"
+            sizes="(min-width: 75rem) 8rem, (min-width: 40rem) 15vw, 31vw"
+            widths={[160, 240, 400]}
+          />
+        </ZoomLink>
+      ))
+    }
+  </div>
+
+  <div class="g-room__body">
+    <h3 class="g-room__name">{name}</h3>
+    <p class="g-room__short">{room.short[lang]}</p>
+    <ul class="g-room__facts">
+      {
+        facts.map((fact) => (
+          <li data-fact={fact.key}>
+            <Icon name={fact.icon} strokeWidth={1.5} />
+            <span>
+              <span class="sr-only">{fact.label}: </span>
+              {fact.value}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="g-room__actions">
+      <a
+        class="btn btn--primary"
+        href={requestHref}
+        data-select-room={room.id}
+        data-room-request
+        aria-label={t.rooms.requestOf(name)}
+      >
+        {t.rooms.request}
+      </a>
+      <ZoomLink id={room.cover} group={group} lang={lang} class="g-link" textLink>
+        <span>{t.rooms.seePhotos}</span>
+        <span class="g-room__count" aria-hidden="true">{room.photos.length}</span>
+        <span class="sr-only">– {name} ({t.rooms.photoCount(room.photos.length)})</span>
+      </ZoomLink>
+    </div>
+  </div>
+</li>

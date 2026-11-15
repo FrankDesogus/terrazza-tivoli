@@ -1,0 +1,1830 @@
+/*
+ * DEMO D — «I COLORI DEL LOGO»
+ * La pagina è il seguito naturale del logo della struttura: cielo chiaro,
+ * verde-acqua, giallo sole e inchiostro. Titoli in Marcellus (capitali da
+ * iscrizione romana, come la scritta del logo), testi in Plus Jakarta Sans.
+ * Motivi ricorrenti, usati con misura: la finestra ad arco (cornici delle
+ * foto), il disco del sole (piccoli accenti) e i riquadri morbidi.
+ * Su smartphone la navigazione sta in un'unica barra in basso, come in un'app.
+ */
+
+/* ───────── Colori e caratteri ───────── */
+.theme-d,
+.theme-d .theme-light {
+  --sky: #eef7f6;
+  --mist: #dcefec;
+  /* Il verde-acqua del logo è troppo chiaro per i testi: solo forme e decorazioni. */
+  --aqua: #12a8a0;
+  --aqua-soft: #d3efec;
+  --teal: #0b6f6b;
+  --teal-deep: #084f4c;
+  --sun: #f6c94a;
+  --sun-soft: #fdf0c4;
+  --ink: #14302f;
+
+  --bg: var(--sky);
+  --bg-alt: var(--mist);
+  --surface: #ffffff;
+  --text: var(--ink);
+  --text-soft: #47605e;
+  --line: #cfe5e2;
+  --line-strong: #5f8480;
+  --accent: var(--teal);
+  --accent-strong: var(--teal-deep);
+  --on-accent: #ffffff;
+  --focus: var(--ink);
+  --danger: #a8201a;
+  --placeholder: #d6ebe8;
+
+  --font-body: var(--font-jakarta), system-ui, 'Segoe UI', sans-serif;
+  --font-display: var(--font-marcellus), Georgia, 'Times New Roman', serif;
+
+  --radius: 12px;
+  --radius-card: 24px;
+  --btn-radius: 999px;
+
+  --cal-free-bg: #c9ece8;
+  --cal-free-text: #063f3c;
+  --cal-busy-bg: #e9efee;
+  --cal-busy-stripe: #b4c6c3;
+  --cal-busy-text: #2a3b3a;
+  --cal-unknown-line: #5f8480;
+  --cal-past-text: #5a7370;
+  /* Marcellus ha un solo peso: niente grassetto simulato nelle intestazioni dei mesi. */
+  --cal-caption-weight: 400;
+
+  --ribbon-bg: #14302f;
+  --ribbon-text: #ffffff;
+  --lightbox-bg: #0b1f1e;
+}
+
+/* Sezioni su fondo verde scuro: stessi componenti, colori invertiti; l'accento diventa il sole. */
+.theme-d .on-dark {
+  --btn-hover-text: var(--teal-deep);
+  --bg: transparent;
+  --bg-alt: rgba(255, 255, 255, 0.1);
+  --text: #ffffff;
+  --text-soft: #cfe8e5;
+  --line: rgba(255, 255, 255, 0.22);
+  --line-strong: rgba(255, 255, 255, 0.62);
+  --accent: var(--sun);
+  --accent-strong: #ffdb73;
+  --on-accent: var(--ink);
+  --focus: #ffffff;
+  color: var(--text);
+}
+
+.theme-d .theme-light {
+  color: var(--text);
+}
+
+/* Spazio sopra le ancore: va dichiarato su <html>, dove il browser lo legge (vedi base.css) */
+html:has(.theme-d) {
+  --scroll-offset: 1rem;
+}
+
+.theme-d {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* La scheda aperta blocca la pagina: lo spazio della barra di scorrimento resta riservato,
+   così sugli schermi grandi il contenuto dietro non si sposta. */
+html:has(.theme-d) {
+  scrollbar-gutter: stable;
+}
+
+.theme-d h1,
+.theme-d h2,
+.theme-d h3,
+.theme-d h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.theme-d ::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.theme-d main:focus {
+  outline: none;
+}
+
+.d-wrap {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+}
+
+/* Secondo pulsante: bianco con bordo verde, per staccare dal fondo cielo. */
+.theme-d .btn--secondary:not(.is-demo) {
+  background: var(--surface);
+  border-color: var(--teal);
+  color: var(--teal-deep);
+}
+
+.theme-d .btn--secondary:not(.is-demo):hover {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: #ffffff;
+}
+
+/* Soprattitolo con il disco del sole: l'accento che torna in tutta la pagina. */
+.d-overline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal-deep);
+}
+
+.d-overline::before {
+  content: '';
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.on-dark .d-overline {
+  color: var(--text-soft);
+}
+
+.d-title {
+  font-size: clamp(1.75rem, 6.4vw, 2.75rem);
+}
+
+.d-note {
+  max-width: 40rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.d-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--teal-deep);
+  text-decoration: underline;
+  text-decoration-color: var(--aqua);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+/* Anche quando è un link alla galleria (ZoomLink) resta una riga con icona e testo */
+.theme-d .d-link.zoom-link {
+  display: inline-flex;
+}
+
+.d-link .icon {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* La finestra ad arco del logo: sommità a tutto sesto, base appena arrotondata.
+   Il raggio verticale dipende dalle proporzioni del riquadro (metà della larghezza). */
+.theme-d .d-arch {
+  border-radius: 50% 50% 16px 16px / 50% 50% 16px 16px;
+}
+
+.theme-d .d-arch--45 {
+  border-radius: 50% 50% 14px 14px / 40% 40% 14px 14px;
+}
+
+/* ───────── Sezioni ───────── */
+.d-section {
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+}
+
+.d-head {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 44rem;
+  margin-bottom: 1.5rem;
+}
+
+.d-head__text {
+  color: var(--text-soft);
+}
+
+/* ───────── Intestazione ─────────
+ * Su smartphone: marchio e lingue, non fissa (la navigazione è nella barra in basso).
+ * Su schermi larghi: barra fissa con le voci di navigazione.
+ */
+.d-header__bar {
+  display: flex;
+  /* Con il testo ingrandito le lingue vanno a capo: la pagina non si allarga mai. */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-height: 3.5rem;
+  padding-block: 0.375rem;
+}
+
+.d-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+/* Il logo è un JPEG su fondo bianco: sta sempre dentro un riquadro bianco. */
+.d-brand__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: #ffffff;
+  border-radius: 14px;
+}
+
+.d-brand__mark img {
+  width: 2.05rem;
+  height: auto;
+}
+
+.d-brand__text {
+  display: grid;
+  line-height: 1.15;
+}
+
+.d-brand__name {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.d-brand__place {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.d-header__nav,
+.theme-d .d-header__cta {
+  display: none;
+}
+
+.d-lang {
+  margin-left: auto;
+}
+
+.d-lang .lang-switch__list {
+  gap: 0;
+  padding: 2px;
+  background: #ffffff;
+  border-radius: 999px;
+}
+
+.d-lang .lang-switch__link {
+  min-width: 2.75rem;
+  min-height: 2.5rem;
+  border-radius: 999px;
+  color: var(--text-soft);
+}
+
+/* Lingua attiva: pastiglia piena (forma e colore insieme) */
+.d-lang .lang-switch__link[aria-current] {
+  background: var(--teal-deep);
+  color: #ffffff;
+}
+
+@media (min-width: 56rem) {
+  html:has(.theme-d) {
+    --scroll-offset: 5.75rem;
+  }
+
+  .d-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--sky);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .d-header__bar {
+    flex-wrap: nowrap;
+    min-height: 4.5rem;
+    gap: 1.25rem;
+  }
+
+  .d-header__nav {
+    display: block;
+    margin-left: auto;
+  }
+
+  .d-lang {
+    margin-left: 0;
+  }
+
+  .d-header__nav ul {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .d-header__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .d-header__nav a:hover {
+    background: #ffffff;
+  }
+
+  /* Sezione che si sta leggendo: pastiglia gialla e sottolineatura (non solo colore) */
+  .d-header__nav a[aria-current] {
+    background: var(--sun);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+}
+
+@media (min-width: 72rem) {
+  .theme-d .d-header__cta {
+    display: inline-flex;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ───────── Apertura ─────────
+ * Primo schermo su smartphone: la finestra ad arco con il giardino vero, il
+ * logo su un cartoncino bianco, il sole, il titolo e le due azioni.
+ * La foto si regola sull'altezza dello schermo, così le azioni restano in vista.
+ */
+.d-hero {
+  padding-block: 0.5rem clamp(2rem, 6vw, 4rem);
+}
+
+.d-hero__grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.d-hero__visual {
+  position: relative;
+  order: -1;
+  padding: 0 0 1rem 2.5rem;
+}
+
+.theme-d .d-hero__photo {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 35vh);
+  width: min(100%, 35svh);
+  margin-left: auto;
+  border: 4px solid var(--ink);
+  border-radius: 50% 50% 18px 18px / 50% 50% 18px 18px;
+}
+
+.d-sun {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.35rem;
+  width: clamp(3.6rem, 18vw, 5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.d-hero__logo {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: clamp(6rem, 29vw, 7.5rem);
+  padding: 0.6rem 0.7rem 0.5rem;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 26px -16px rgba(8, 79, 76, 0.55);
+}
+
+.d-hero__logo img {
+  width: 100%;
+  height: auto;
+}
+
+.d-hero__text {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+}
+
+.d-hero__title {
+  font-size: clamp(1.75rem, 7.4vw, 2.25rem);
+}
+
+.d-hero__lead {
+  max-width: 34rem;
+  color: var(--text-soft);
+}
+
+.d-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.d-hero__actions .btn {
+  flex: 1 1 auto;
+  padding-inline: 1rem;
+}
+
+/* Schermi bassi (es. 320 × 640): foto più piccola, le due azioni restano nel primo schermo */
+@media (max-height: 42rem) {
+  .theme-d .d-hero__photo {
+    width: min(100%, 31vh);
+    width: min(100%, 31svh);
+  }
+}
+
+@media (min-width: 40rem) {
+  .d-hero__actions .btn {
+    flex: 0 1 auto;
+    padding-inline: 1.35rem;
+  }
+}
+
+@media (min-width: 56rem) {
+  .d-hero {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .d-hero__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .d-hero__visual {
+    order: 0;
+    padding: 0 0 2rem 5.5rem;
+  }
+
+  .theme-d .d-hero__photo {
+    width: min(100%, 27rem, 62vh);
+    aspect-ratio: 4 / 5;
+    border-width: 5px;
+    border-radius: 50% 50% 24px 24px / 40% 40% 24px 24px;
+  }
+
+  .d-sun {
+    top: 0.5rem;
+    left: 1rem;
+    width: 8rem;
+  }
+
+  .d-hero__logo {
+    width: 11.5rem;
+    padding: 1rem 1.15rem 0.85rem;
+    border-radius: 26px;
+  }
+
+  .d-hero__text {
+    gap: 1rem;
+  }
+
+  .d-hero__title {
+    font-size: clamp(2.75rem, 4.6vw, 4rem);
+    line-height: 1.06;
+  }
+
+  .d-hero__lead {
+    font-size: 1.1875rem;
+  }
+
+  .d-hero__actions {
+    margin-top: 0.75rem;
+  }
+}
+
+/* ───────── In breve: quattro riquadri ───────── */
+.d-facts {
+  display: grid;
+  /* Due colonne finché ogni riquadro ha almeno 8,5rem; con il testo molto ingrandito diventano una. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+
+.d-fact {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  padding: 0.9rem 0.9rem 1rem;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.d-fact dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.d-fact dt .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.d-fact dd {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.d-fact__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5.4vw, 1.6rem);
+  line-height: 1.15;
+}
+
+.d-fact__note {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.d-fact--deep {
+  background: var(--teal-deep);
+  color: #ffffff;
+}
+
+.d-fact--deep .d-fact__value {
+  font-size: clamp(2.25rem, 10vw, 3rem);
+  line-height: 1;
+}
+
+.d-fact--sun {
+  background: var(--sun);
+}
+
+.d-fact--aqua {
+  background: var(--aqua-soft);
+}
+
+/* Orari e distanze sono dati pratici: carattere lineare, cifre allineate */
+.d-fact--sun .d-fact__value,
+.d-fact--aqua .d-fact__value {
+  font-family: var(--font-body);
+  font-size: clamp(1.1rem, 4.9vw, 1.45rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 56rem) {
+  .d-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .d-fact {
+    padding: 1.25rem 1.35rem 1.4rem;
+    border-radius: var(--radius-card);
+  }
+}
+
+/* ───────── Camere ─────────
+ * Quattro schede sempre visibili, con gli stessi dati nello stesso ordine.
+ * Smartphone: foto ad arco a sinistra, dati a destra, azioni sotto.
+ * Schermi larghi: quattro "finestre" affiancate.
+ */
+.d-rooms__list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.d-card {
+  /* Foto accanto ai dati finché i dati hanno almeno 9rem; con il testo molto
+     ingrandito vanno sotto la foto invece di uscire dallo schermo. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.85rem 1rem;
+  padding: 0.85rem;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.d-card__media {
+  position: relative;
+  flex: 0 0 7.25rem;
+}
+
+.d-card__media .zoom-link {
+  border-radius: 50% 50% 14px 14px / 40% 40% 14px 14px;
+}
+
+/* Etichetta sopra la foto: non intercetta il tocco, che resta alla foto */
+.d-card__count {
+  pointer-events: none;
+  position: absolute;
+  right: 0.3rem;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 1.6rem;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.d-card__count .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.d-card__body {
+  flex: 1 1 9rem;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+
+.d-card__name {
+  font-size: 1.4rem;
+}
+
+/* La capienza è il dato che si cerca per primo: ha la sua pastiglia gialla. */
+.d-card__guests {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.55rem;
+  background: var(--sun);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.d-card__guests .icon,
+.d-card__facts .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.d-card__facts {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.d-card__facts li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.d-card__facts .icon {
+  margin-top: 0.1em;
+  color: var(--teal);
+}
+
+.d-card__actions {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.d-card__actions .btn {
+  padding-inline: 1rem;
+}
+
+.d-card__actions .btn--primary {
+  flex: 1 1 auto;
+}
+
+.d-card__actions .btn--ghost {
+  flex: 0 1 auto;
+}
+
+.d-rooms__note {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 22.5rem) {
+  .d-card {
+    gap: 0.75rem 0.8rem;
+  }
+
+  .d-card__media {
+    flex-basis: 6rem;
+  }
+
+  .d-card__actions .btn--ghost {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 40rem) {
+  .d-rooms__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .d-card {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1rem 1rem 1.15rem;
+  }
+
+  .d-card__media {
+    flex: none;
+  }
+
+  .d-card__body {
+    flex: 1 1 auto;
+  }
+
+  .d-card__actions {
+    flex: none;
+  }
+
+  .d-card__count {
+    right: auto;
+    bottom: 0.6rem;
+    left: 0.6rem;
+    padding: 0 0.6rem;
+    min-height: 1.9rem;
+    border-radius: 999px;
+  }
+
+  .d-card__name {
+    font-size: 1.6rem;
+  }
+
+  .d-card__actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 68rem) {
+  .d-rooms__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .d-card__actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ───────── Scheda della camera (dal basso) ─────────
+ * <dialog> modale: sta sopra tutto (barra compresa), la pagina sotto non scorre.
+ * Intestazione e azione restano ferme, il contenuto in mezzo scorre.
+ */
+html.has-sheet {
+  overflow: hidden;
+}
+
+.d-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(92vh, 100vh - 2.5rem);
+  max-height: min(92dvh, 100dvh - 2.5rem);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -18px 48px -20px rgba(8, 40, 38, 0.5);
+  color: var(--text);
+}
+
+.d-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.d-sheet::backdrop {
+  background: rgba(8, 40, 38, 0.6);
+}
+
+.d-sheet__head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.8rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.d-sheet__heading {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.d-sheet__kind {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.d-sheet__title {
+  font-size: 1.6rem;
+}
+
+.d-sheet__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  padding: 0 0.95rem 0 0.7rem;
+  background: var(--bg);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.d-sheet__close:hover {
+  background: var(--bg-alt);
+}
+
+.d-sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-areas:
+    'text'
+    'media'
+    'facts';
+  gap: 1.15rem;
+  align-content: start;
+  padding: 1rem 1.25rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
+}
+
+.d-sheet__text {
+  grid-area: text;
+}
+
+.d-sheet__media {
+  grid-area: media;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.d-sheet__label {
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.d-sheet__shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.d-sheet__shots .frame,
+.d-sheet__shots .zoom-link {
+  border-radius: 14px;
+}
+
+.d-sheet__facts-block {
+  grid-area: facts;
+}
+
+.d-sheet__facts {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.d-sheet__facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.d-sheet__facts dt {
+  color: var(--text-soft);
+}
+
+.d-sheet__facts dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+.d-sheet__foot {
+  flex: none;
+  padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.d-sheet__foot .btn {
+  width: 100%;
+}
+
+/* Schermi molto bassi (telefono in orizzontale): scorre tutta la scheda, niente parti ferme */
+@media (max-height: 26rem) {
+  .d-sheet[open] {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .d-sheet__body {
+    overflow: visible;
+  }
+}
+
+/* Entrata morbida, solo per chi non ha chiesto di ridurre il movimento */
+@media (prefers-reduced-motion: no-preference) {
+  .d-sheet[open] {
+    animation: d-sheet-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .d-sheet[open]::backdrop {
+    animation: d-fade 0.2s ease-out;
+  }
+}
+
+@keyframes d-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+@keyframes d-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Senza JavaScript "Dettagli" è un'ancora: la scheda indicata dall'indirizzo
+   compare nella pagina, sotto le camere, come un normale riquadro. */
+html:not(.d-js) .d-sheet:target {
+  position: static;
+  display: block;
+  max-height: none;
+  margin-top: 1rem;
+  overflow: visible;
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+html:not(.d-js) .d-sheet:target .d-sheet__body {
+  overflow: visible;
+}
+
+@media (min-width: 56rem) {
+  .d-sheet {
+    inset: 0;
+    width: min(60rem, 100% - 4rem);
+    height: fit-content;
+    max-height: min(90vh, 46rem);
+    max-height: min(90dvh, 46rem);
+    margin: auto;
+    border-radius: 28px;
+    box-shadow: 0 30px 80px -30px rgba(8, 40, 38, 0.6);
+  }
+
+  .d-sheet__head {
+    padding: 1.4rem 1.5rem 1.1rem 2rem;
+  }
+
+  .d-sheet__title {
+    font-size: 2.1rem;
+  }
+
+  .d-sheet__body {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-areas:
+      'media text'
+      'media facts';
+    gap: 1.25rem 2.25rem;
+    padding: 1.5rem 2rem 1.75rem;
+  }
+
+  .d-sheet__shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .d-sheet__shots li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Tre foto orizzontali: la scheda sta nello schermo senza scorrere */
+  .d-sheet__shots .frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .d-sheet__foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 1rem 2rem;
+  }
+
+  .d-sheet__foot .btn {
+    width: auto;
+  }
+}
+
+/* ───────── Servizi a fisarmonica ───────── */
+.d-acc {
+  display: grid;
+  gap: 0.7rem;
+  align-items: start;
+}
+
+.d-acc__group {
+  min-width: 0;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.d-acc__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  list-style: none;
+}
+
+.d-acc__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Il riquadro è arrotondato: l'anello del focus resta all'interno */
+.d-acc__summary:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--radius-card);
+}
+
+.d-acc__disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  background: var(--sun);
+  border-radius: 50%;
+}
+
+.d-acc__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+
+.d-acc__count {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.d-acc__chevron {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--teal);
+  transition: transform 0.18s ease;
+}
+
+.d-acc__group[open] .d-acc__chevron {
+  transform: rotate(180deg);
+}
+
+.d-acc__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.35rem 1.1rem 1.25rem 1.2rem;
+  line-height: 1.4;
+}
+
+.d-acc__list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+/* Le parole lunghe ("asciugacapelli") si spezzano solo se, con il testo ingrandito, non ci stanno */
+.d-acc__list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.d-acc__list .icon {
+  margin-top: 0.1em;
+  color: var(--teal);
+}
+
+.d-acc__list small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 56rem) {
+  .d-acc {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+/* ───────── Fotografie: mosaico ─────────
+ * Righe di altezza fissa (tre quarti della colonna): le foto piccole occupano
+ * una cella, quelle verticali due righe, quella grande due colonne per due righe.
+ */
+.d-mosaic {
+  --cols: 2;
+  --gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc((min(100vw - 2rem, 76rem) - (var(--cols) - 1) * var(--gap)) / var(--cols) * 0.75);
+  grid-auto-flow: dense;
+  gap: var(--gap);
+  margin: 0;
+}
+
+.d-mosaic__item--tall {
+  grid-row: span 2;
+}
+
+.d-mosaic__item--big {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.d-mosaic .zoom-link,
+.d-mosaic .frame {
+  height: 100%;
+  border-radius: 18px;
+}
+
+.d-mosaic .frame {
+  aspect-ratio: auto;
+}
+
+.d-gallery__hint {
+  margin-top: 0.9rem;
+}
+
+@media (min-width: 64rem) {
+  .d-mosaic {
+    --cols: 4;
+    --gap: 0.9rem;
+  }
+
+  .d-mosaic .zoom-link,
+  .d-mosaic .frame {
+    border-radius: var(--radius-card);
+  }
+}
+
+/* ───────── Posizione: come arrivare e dintorni ───────── */
+.d-ways {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.d-way {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.2rem 0.85rem;
+  align-items: center;
+  align-content: start;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.d-way__disc {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  background: var(--aqua-soft);
+  border-radius: 50%;
+  color: var(--teal-deep);
+}
+
+.d-way__title {
+  font-size: 1.3rem;
+}
+
+.d-way p {
+  grid-column: 1 / -1;
+  margin-top: 0.4rem;
+}
+
+.d-location__address {
+  margin-top: 0.7rem;
+  padding: 1.1rem 1.1rem 1.2rem;
+  background: var(--aqua-soft);
+  border-radius: var(--radius-card);
+}
+
+.d-nearby {
+  margin-top: clamp(2rem, 6vw, 3.5rem);
+}
+
+.d-nearby__title {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.d-places {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.d-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.d-place__name {
+  font-size: 1.3rem;
+}
+
+.d-place__distance {
+  padding: 0.2rem 0.7rem;
+  background: var(--sun);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.d-place__text {
+  grid-column: 1 / -1;
+  color: var(--text-soft);
+}
+
+.d-nearby .d-note {
+  margin-top: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .d-ways,
+  .d-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .d-location__address {
+    margin-top: 1rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .d-location__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .d-ways {
+    gap: 1.25rem;
+  }
+
+  .d-location__address {
+    margin-top: 0;
+    padding: 1.5rem;
+  }
+
+  .d-places {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .d-place {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: start;
+  }
+}
+
+/* ───────── Disponibilità ───────── */
+/* Schermi stretti: il calendario guadagna qualche pixel, così le sette colonne
+   restano nello schermo anche con il testo ingrandito. */
+@media (max-width: 22.5rem) {
+  .d-availability .cal__panel {
+    padding: 0.6rem 0.4rem;
+  }
+
+  .d-availability .cal__table {
+    border-spacing: 2px;
+  }
+
+  .d-availability .cal__table th {
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+}
+
+.d-availability .cal__room input:checked + span {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: #ffffff;
+}
+
+.d-availability .cal__room span {
+  background: var(--surface);
+}
+
+/* Mesi e anni sono dati pratici: carattere lineare (in Marcellus lo zero sembra una "O") */
+.d-availability .cal__caption {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+/* ───────── Contatti ─────────
+ * Le due colline del logo fanno da soglia: dal cielo della pagina al verde scuro.
+ */
+.d-hills {
+  display: block;
+  width: 100%;
+  height: clamp(3.25rem, 9vw, 7rem);
+  margin-bottom: -1px;
+  background: var(--sky);
+}
+
+.d-hills__back {
+  fill: var(--aqua);
+}
+
+.d-hills__front {
+  fill: var(--teal-deep);
+}
+
+.d-contact__inner {
+  padding-block: clamp(1.5rem, 5vw, 3rem) clamp(3rem, 8vw, 5rem);
+  background: var(--teal-deep);
+}
+
+/* Colonne che possono restringersi sotto la larghezza "minima" del contenuto:
+   con il testo ingrandito il testo va a capo invece di allargare la pagina. */
+.d-contact__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.d-contact__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+}
+
+/* Pulsanti con l'etichetta "Demo": se non c'è posto l'etichetta va a capo dentro il pulsante */
+.theme-d .contact-actions .btn,
+.theme-d .request__actions .btn {
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+}
+
+.d-contact__text {
+  max-width: 30rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.d-contact .d-note {
+  max-width: 32rem;
+}
+
+.d-contact .request {
+  border: 0;
+}
+
+.d-contact .request__title {
+  font-size: 1.6rem;
+}
+
+.d-contact__portals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: clamp(2.5rem, 7vw, 4rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.d-contact__portals > div {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.d-contact__portals h3 {
+  font-size: 1.5rem;
+}
+
+.d-contact .portal-links__link {
+  min-height: 3rem;
+  align-items: center;
+}
+
+@media (min-width: 64rem) {
+  .d-contact__grid,
+  .d-contact__portals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+/* ───────── Piè di pagina ───────── */
+.d-footer {
+  padding-block: 2.5rem 1.75rem;
+  background: #ffffff;
+  font-size: 0.9375rem;
+}
+
+.d-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.d-footer__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.d-footer__logo {
+  flex: none;
+}
+
+.d-footer__logo img {
+  width: 5.5rem;
+  height: auto;
+}
+
+.d-footer__name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.d-footer__nav ul {
+  /* Due colonne finché ognuna ha almeno 8rem, altrimenti una */
+  columns: 8rem 2;
+  column-gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.d-footer__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* Su smartphone il fondo bianco arriva fino al bordo, anche nello spazio riservato alla barra in basso. */
+@media (max-width: 55.99rem) {
+  .has-dock .d-footer {
+    margin-bottom: calc(-1 * var(--dock-height, calc(4rem + env(safe-area-inset-bottom, 0px))));
+    padding-bottom: calc(1.75rem + var(--dock-height, calc(4rem + env(safe-area-inset-bottom, 0px))));
+  }
+}
+
+.d-footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 56rem) {
+  .d-footer__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+    gap: 3.5rem;
+  }
+
+  .d-footer__brand {
+    align-items: flex-start;
+  }
+
+  .d-footer__logo img {
+    width: 7.5rem;
+  }
+}
+
+/* ───────── Barra in basso (smartphone e tablet) ─────────
+ * Una sola barra: a sinistra le scorciatoie alle sezioni, a destra "Chiama" e
+ * "Chiedi disponibilità". Se il testo è ingrandito le azioni vanno a capo su
+ * una seconda riga invece di essere tagliate (scripts/dock.ts misura
+ * l'altezza reale e riserva lo spazio in fondo alla pagina).
+ */
+.d-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  /* Spazi in pixel: con il testo ingrandito crescono le etichette, non i margini. */
+  gap: 6px;
+  padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px))
+    max(8px, env(safe-area-inset-left, 0px));
+  background: #ffffff;
+  border-radius: 22px 22px 0 0;
+  box-shadow:
+    0 -1px 0 var(--line),
+    0 -12px 30px -14px rgba(8, 79, 76, 0.35);
+  transition:
+    transform 0.22s ease,
+    visibility 0s linear 0s;
+}
+
+.d-dock.is-away {
+  transform: translateY(110%);
+  visibility: hidden;
+  transition:
+    transform 0.22s ease,
+    visibility 0s linear 0.22s;
+}
+
+html:has(.d-dock) {
+  scroll-padding-bottom: calc(var(--dock-height, 4rem) + 1rem);
+}
+
+.d-dock__tabs {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.d-dock__tabs ul {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.d-dock__extra {
+  display: none;
+}
+
+.d-tab {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.1rem;
+  min-width: 3.25rem;
+  min-height: 3rem;
+  padding: 0.15rem 0.3rem;
+  border-radius: 14px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.d-tab__icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 1.625rem;
+  border-radius: 999px;
+}
+
+.d-tab__icon .icon {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* Sezione che si sta leggendo: pastiglia gialla dietro l'icona ed etichetta più marcata */
+.d-tab[aria-current] .d-tab__icon {
+  background: var(--sun);
+}
+
+.d-tab[aria-current] .d-tab__label {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.d-dock__actions {
+  flex: 1 1 11rem;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.theme-d .d-dock__call {
+  position: relative;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 3.5rem;
+  min-height: 3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 16px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.d-dock__call:not(.is-demo) {
+  background: var(--surface);
+  border-color: var(--teal);
+  color: var(--teal-deep);
+}
+
+.d-dock__call .icon {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* L'etichetta "Demo" sta a cavallo del bordo, come un bollino: non ruba spazio in larghezza */
+.d-dock__call .demo-tag {
+  position: absolute;
+  top: -0.5rem;
+  right: 0.3rem;
+  padding: 0 0.4em;
+  background: #ffffff;
+  font-size: 0.5625rem;
+  line-height: 1.45;
+}
+
+.theme-d .d-dock__request {
+  flex: 1 1 auto;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+
+.d-dock__request span {
+  text-wrap: balance;
+}
+
+/* Sui telefoni più comuni l'azione principale resta su una riga: l'icona compare solo dove c'è posto */
+@media (max-width: 25.99rem) {
+  .theme-d .d-dock__request {
+    padding-inline: 0.6rem;
+  }
+
+  .d-dock__request .icon {
+    display: none;
+  }
+}
+
+@media (max-width: 23.99rem) {
+  .theme-d .d-dock__request {
+    font-size: 0.875rem;
+  }
+}
+
+/* Dove c'è spazio (telefoni larghi in orizzontale, tablet) compaiono altre scorciatoie */
+@media (min-width: 30rem) {
+  .d-dock__extra {
+    display: block;
+  }
+
+  .d-dock {
+    gap: 12px;
+    padding-inline: max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Schermi larghi: la navigazione è nell'intestazione, la barra non serve */
+@media (min-width: 56rem) {
+  .d-dock {
+    display: none;
+  }
+
+  html:has(.d-dock) {
+    scroll-padding-bottom: 0;
+  }
+}
+
+@media print {
+  .d-dock {
+    display: none;
+  }
+}
+
+/* ───────── Pagina informativa ───────── */
+.d-page {
+  padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(3.5rem, 9vw, 6rem);
+}
+
+.d-page__head {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+
+/* Avviso "Bozza": con il testo ingrandito il testo va sotto l'etichetta */
+.d-page .privacy__draft {
+  flex-wrap: wrap;
+}
+
+.d-page .privacy__draft > span:last-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.d-page .privacy,
+.d-page .privacy__section {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.d-page .privacy {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}

@@ -1,0 +1,57 @@
+---
+/**
+ * DEMO B — "Boutique contemporanea": cornice comune delle pagine.
+ * Barra superiore fissa; su smartphone, in basso, "Chiedi disponibilità" e "Chiama".
+ * Ordine dei fogli di stile: base → componenti condivisi → identità della demo B.
+ */
+import Base from '../../layouts/Base.astro';
+import themeCss from '../../styles/b.css?url';
+import componentsCss from '../../styles/components.css?url';
+import { Font } from 'astro:assets';
+import { useT, type Lang } from '../../i18n/index.ts';
+import type { Route } from '../../lib/routes.ts';
+import DemoRibbon from '../shared/DemoRibbon.astro';
+import MobileDock from '../shared/MobileDock.astro';
+import FooterB from './FooterB.astro';
+import HeaderB from './HeaderB.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Indirizzo del modulo di richiesta: bersaglio di "Chiedi disponibilità" nella barra fissa. */
+  requestHref: string;
+}
+
+const { route, lang, title, description, requestHref } = Astro.props;
+const t = useT(lang);
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  route={route}
+  themeColor="#ffffff"
+  bodyClass="theme-b has-dock"
+  sharePhoto="esterni/vista-panorama-ora-blu"
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={componentsCss} />
+    <link rel="stylesheet" href={themeCss} />
+    <Font cssVariable="--font-instrument" preload />
+  </Fragment>
+
+  <a class="skip-link" href="#contenuto">{t.a11y.skip}</a>
+  <DemoRibbon lang={lang} />
+  <HeaderB route={route} lang={lang} />
+  <main id="contenuto" tabindex="-1">
+    <slot />
+  </main>
+  <FooterB route={route} lang={lang} />
+
+  <MobileDock lang={lang} requestHref={requestHref} />
+
+  <slot name="after" />
+</Base>

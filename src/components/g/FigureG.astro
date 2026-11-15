@@ -1,0 +1,32 @@
+---
+/**
+ * Demo G — fotografia del racconto: si ingrandisce al tocco (galleria a tutto
+ * schermo) e ha sotto una didascalia breve, che dice solo ciò che la foto
+ * mostra davvero. La didascalia sta sotto, mai sopra l'immagine.
+ */
+import type { PhotoId } from '../../data/photos.ts';
+import type { Lang } from '../../i18n/index.ts';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+
+interface Props {
+  id: PhotoId;
+  lang: Lang;
+  /** Gruppo della galleria a tutto schermo. */
+  group: string;
+  caption: string;
+  ratio: '1x1' | '4x5' | '3x4' | '3x2' | '4x3' | '16x9' | '21x9';
+  sizes: string;
+  widths?: number[];
+  class?: string;
+}
+
+const { id, lang, group, caption, ratio, sizes, widths, class: className } = Astro.props;
+---
+
+<figure class:list={['g-figure', className]}>
+  <ZoomLink id={id} group={group} lang={lang}>
+    <Photo id={id} lang={lang} ratio={ratio} sizes={sizes} widths={widths} />
+  </ZoomLink>
+  <figcaption>{caption}</figcaption>
+</figure>

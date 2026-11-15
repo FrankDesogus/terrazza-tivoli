@@ -1,0 +1,109 @@
+---
+/**
+ * Demo C — "la pellicola": una sola striscia di fotografie da scorrere di lato.
+ * È l'unico punto della pagina a scorrimento orizzontale, e deve essere
+ * evidente: il fotogramma successivo spunta sempre dal bordo, i fotogrammi
+ * sono numerati, ci sono i pulsanti avanti/indietro con il contatore
+ * (src/scripts/c-strip.ts) e la barra di scorrimento resta visibile.
+ * Alternative accessibili: ogni foto è un link (Tab le raggiunge tutte e la
+ * striscia le porta in vista), le frecce della tastiera scorrono la striscia,
+ * e ogni foto si apre nella galleria a tutto schermo.
+ * Senza JavaScript restano lo scorrimento e i link alle immagini grandi.
+ */
+import { getRoom } from '../../config/rooms.ts';
+import { getPhoto, type PhotoId } from '../../data/photos.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  lang: Lang;
+  /** Fotografie nell'ordine in cui scorrono. */
+  ids: PhotoId[];
+  /** Nome del gruppo nella galleria a tutto schermo. */
+  group: string;
+}
+
+const { lang, ids, group } = Astro.props;
+const t = useT(lang);
+const c = copy[lang];
+const stripId = 'pellicola-c';
+const two = (n: number) => String(n).padStart(2, '0');
+
+const frames = ids.map((id) => {
+  const photo = getPhoto(id);
+  // Didascalia: la camera a cui la foto appartiene, altrimenti l'ambiente.
+  const label = photo.room
+    ? getRoom(photo.room).name[lang]
+    : photo.category === 'shared'
+      ? t.gallery.filterShared
+      : photo.category === 'details'
+        ? t.gallery.filterDetails
+        : t.gallery.filterOutdoors;
+  return { id, label, wide: photo.src.width > photo.src.height };
+});
+---
+
+<section class="c-section c-gallery" id={t.anchors.gallery} aria-labelledby="c-gallery-title">
+  <div class="c-wrap c-gallery__head">
+    <header class="c-head">
+      <h2 class="c-title" id="c-gallery-title">{c.gallery.title}</h2>
+      <p class="c-head__text">{c.gallery.hint}</p>
+    </header>
+    <div class="c-strip__nav" data-strip-nav={stripId} hidden>
+      <p class="c-strip__count" data-strip-count aria-hidden="true">{two(1)} / {two(frames.length)}</p>
+      <button type="button" class="c-strip__btn" data-strip-prev aria-controls={stripId} aria-disabled="true">
+        <Icon name="chevron-left" />
+        <span class="sr-only">{c.gallery.prev}</span>
+      </button>
+      <button type="button" class="c-strip__btn" data-strip-next aria-controls={stripId}>
+        <Icon name="chevron-right" />
+        <span class="sr-only">{c.gallery.next}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="c-strip" id={stripId} data-strip>
+    <ul class="c-strip__list">
+      {
+        frames.map((frame, index) => (
+          <li class:list={['c-frame', frame.wide && 'c-frame--wide']} data-strip-frame>
+            <figure>
+              <ZoomLink id={frame.id} group={group} lang={lang}>
+                {frame.wide ? (
+                  <Photo
+                    id={frame.id}
+                    lang={lang}
+                    ratio="4x3"
+                    sizes="(min-width: 64rem) 36rem, (min-width: 40rem) 29.5rem, 83vw"
+                    widths={[400, 640, 960, 1280]}
+                  />
+                ) : (
+                  <Photo
+                    id={frame.id}
+                    lang={lang}
+                    ratio="3x4"
+                    sizes="(min-width: 64rem) 20.25rem, (min-width: 40rem) 16.5rem, 47vw"
+                    widths={[240, 360, 480, 720, 960]}
+                  />
+                )}
+              </ZoomLink>
+              <figcaption>
+                <span class="c-frame__num" aria-hidden="true">
+                  {two(index + 1)}
+                </span>
+                <span>{frame.label}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/c-strip.ts';
+</script>

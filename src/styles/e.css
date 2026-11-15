@@ -1,0 +1,1614 @@
+/*
+ * DEMO E — "QUATTRO COLORI"
+ * Carta e inchiostro, più i colori delle pareti delle quattro camere: bianco,
+ * giallo sole, tortora e verde. Un solo carattere (Bricolage Grotesque), usato
+ * grande come in un manifesto. Angoli vivi, filetti neri da 2 px, numeri in
+ * evidenza. Nessuna animazione: solo stati al passaggio e al focus.
+ *
+ * Regola della proposta: un colore non compare mai senza il nome della camera
+ * scritto accanto, e la camera bianca ha sempre un filetto che la delimita.
+ */
+
+/* ───────── Colori e caratteri ───────── */
+.theme-e,
+.theme-e .theme-light {
+  --paper: #f7f5ef;
+  --paper-2: #ece9df;
+  --ink: #111111;
+
+  --bg: var(--paper);
+  --bg-alt: var(--paper-2);
+  --surface: #ffffff;
+  --text: var(--ink);
+  --text-soft: #55524a;
+  --line: #d6d2c5;
+  --line-strong: #111111;
+  --accent: var(--ink);
+  --accent-strong: #3b3934;
+  --on-accent: #ffffff;
+  --focus: var(--ink);
+  --danger: #a11616;
+  --placeholder: #e2ded2;
+
+  --font-body: var(--font-bricolage), system-ui, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+
+  --radius: 0px;
+  --radius-card: 0px;
+  --btn-radius: 0px;
+
+  /* Il calendario resta neutro: i quattro colori sono riservati alle camere */
+  --cal-free-bg: #dce8dd;
+  --cal-free-text: #143524;
+  --cal-busy-bg: #ece9df;
+  --cal-busy-stripe: #b9b5a8;
+  --cal-busy-text: #2b2924;
+  --cal-unknown-line: #77736a;
+  --cal-past-text: #6b6860;
+  --cal-caption-weight: 800;
+
+  --ribbon-bg: #111111;
+  --ribbon-text: #f7f5ef;
+  --lightbox-bg: #0c0c0b;
+}
+
+/* Sezioni a fondo inchiostro (provino, contatti): stessi componenti, colori invertiti */
+.theme-e .on-dark {
+  --bg: var(--ink);
+  --bg-alt: #1f1f1d;
+  --surface: #1a1a18;
+  --text: var(--paper);
+  --text-soft: #c9c5b9;
+  --line: #45433e;
+  --line-strong: var(--paper);
+  --accent: #ffffff;
+  --accent-strong: #e7e3d8;
+  --on-accent: var(--ink);
+  --focus: #ffffff;
+  --placeholder: #2a2926;
+  color: var(--text);
+}
+
+.theme-e .theme-light {
+  color: var(--text);
+}
+
+/*
+ * I quattro colori. Sono campionati dalle pareti nelle fotografie e scuriti
+ * quanto basta perché il testo raggiunga il contrasto AA: nero su bianco e
+ * giallo, bianco su tortora e verde (testo secondario compreso).
+ */
+.theme-e [data-tone='bianca'] {
+  --tone: #ffffff;
+  --on-tone: #111111;
+  --on-tone-soft: #55524a;
+  --tone-rule: rgba(17, 17, 17, 0.24);
+  --tone-btn: #111111;
+  --tone-btn-hover: #3b3934;
+  --on-tone-btn: #ffffff;
+}
+
+.theme-e [data-tone='gialla'] {
+  --tone: #e9c613;
+  --on-tone: #111111;
+  --on-tone-soft: #3a3306;
+  --tone-rule: rgba(17, 17, 17, 0.34);
+  --tone-btn: #111111;
+  --tone-btn-hover: #3b3934;
+  --on-tone-btn: #ffffff;
+}
+
+.theme-e [data-tone='tripla-deluxe'] {
+  --tone: #6a6258;
+  --on-tone: #ffffff;
+  --on-tone-soft: #f3eee7;
+  --tone-rule: rgba(255, 255, 255, 0.42);
+  --tone-btn: #ffffff;
+  --tone-btn-hover: #ece9df;
+  --on-tone-btn: #111111;
+}
+
+.theme-e [data-tone='quadrupla-deluxe'] {
+  --tone: #2f5d4a;
+  --on-tone: #ffffff;
+  --on-tone-soft: #dbe7e0;
+  --tone-rule: rgba(255, 255, 255, 0.38);
+  --tone-btn: #ffffff;
+  --tone-btn-hover: #ece9df;
+  --on-tone-btn: #111111;
+}
+
+/* Un blocco "nel colore della camera": i componenti dentro si adattano da soli */
+.theme-e .e-tone {
+  --bg: var(--tone);
+  --bg-alt: var(--tone);
+  --surface: var(--tone);
+  --text: var(--on-tone);
+  --text-soft: var(--on-tone-soft);
+  --line: var(--tone-rule);
+  --line-strong: var(--on-tone);
+  --accent: var(--tone-btn);
+  --accent-strong: var(--tone-btn-hover);
+  --on-accent: var(--on-tone-btn);
+  --focus: var(--on-tone);
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+/* Tassello di colore accanto al nome di una camera (indice, piè di pagina) */
+.e-swatch {
+  flex: none;
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--tone);
+  border: 1.5px solid var(--ink);
+}
+
+/*
+ * Altezza dell'indice fisso in alto, più un po' d'aria: le ancore non ci
+ * finiscono sotto. base.css legge --scroll-offset su <html> (scroll-padding-top):
+ * per questo va dichiarata anche lì, non solo sul body.
+ */
+html:has(.theme-e) {
+  --scroll-offset: 4.25rem;
+}
+
+.theme-e {
+  --scroll-offset: 4.25rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.theme-e h1,
+.theme-e h2,
+.theme-e h3,
+.theme-e h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.theme-e ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.theme-e .on-dark ::selection {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.theme-e main:focus {
+  outline: none;
+}
+
+.e-wrap {
+  width: min(100% - 2rem, 82rem);
+  margin-inline: auto;
+}
+
+/* Etichette: maiuscoletto piccolo, sempre accanto a un numero o a un dato */
+.theme-e .e-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+/* Numeri grandi: il motivo ricorrente della proposta */
+.e-num {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-unit {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.e-note {
+  max-width: 40rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.e-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+
+.e-link:hover {
+  text-decoration-thickness: 4px;
+}
+
+.e-link .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* ───────── Componenti condivisi: ritocchi ───────── */
+.theme-e .btn {
+  border-width: 2px;
+  font-weight: 700;
+}
+
+/*
+ * Testo ingrandito su schermi stretti: icona, testo ed etichetta "Demo" di un
+ * pulsante possono andare a capo invece di allargare la pagina; e le griglie
+ * dei componenti condivisi non crescono oltre la colonna che le contiene.
+ * (La barra dei contatti in basso resta com'è: lì il testo non va mai a capo.)
+ */
+.theme-e main .btn {
+  flex-wrap: wrap;
+}
+
+.theme-e .cal,
+.theme-e .request,
+.theme-e .contact-actions,
+.theme-e .privacy,
+.theme-e .privacy__section {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.theme-e .demo-tag,
+.theme-e .skip-link,
+.theme-e .lightbox__btn {
+  border-radius: 0;
+}
+
+.theme-e .field input,
+.theme-e .field select {
+  border-width: 2px;
+}
+
+.theme-e .request {
+  padding: 1.25rem 1.1rem;
+  border: 0;
+}
+
+.theme-e .request__title {
+  font-size: 1.85rem;
+}
+
+.theme-e .cal__notice,
+.theme-e .cal__panel {
+  border-width: 2px;
+  border-color: var(--ink);
+}
+
+.theme-e .cal__notice {
+  border-left-width: 8px;
+}
+
+.theme-e .cal__room span,
+.theme-e .cal__nav-btn {
+  border-width: 2px;
+}
+
+.theme-e .portal-links,
+.theme-e .portal-links__link {
+  border-color: var(--line-strong);
+}
+
+/* Link di testo che aprono la galleria: restano in linea con icona e testo */
+.theme-e .zoom-link.e-link {
+  display: inline-flex;
+}
+
+/* Foto cliccabili: al focus un doppio anello, leggibile sopra qualsiasi immagine */
+.theme-e a:focus-visible > .frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #ffffff;
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+}
+
+/* Barra dei contatti su smartphone: fascia nera, pulsante principale bianco */
+.theme-e .dock {
+  --dock-bg: var(--ink);
+  --dock-line: var(--paper);
+  --dock-shadow: none;
+  --dock-text: var(--paper);
+  --bg: var(--ink);
+  --text: var(--paper);
+  --text-soft: #c9c5b9;
+  --accent: #ffffff;
+  --accent-strong: #e7e3d8;
+  --on-accent: var(--ink);
+  --focus: #ffffff;
+  border-top-width: 2px;
+}
+
+/* Con il testo ingrandito l'etichetta va a capo: non viene mai troncata con i puntini */
+.theme-e .dock .btn {
+  padding-block: 0.4rem;
+  white-space: normal;
+}
+
+.theme-e .dock .btn span:not(.sr-only):not(.demo-tag) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/* ───────── Testata ───────── */
+.e-top {
+  background: var(--bg);
+  border-bottom: 2px solid var(--ink);
+}
+
+.e-top__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  min-height: 3.25rem;
+}
+
+.e-brand {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  padding-block: 0.7rem;
+  line-height: 1.15;
+  text-decoration: none;
+}
+
+.e-brand__name {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.e-brand__place {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.e-lang {
+  margin-left: auto;
+}
+
+.e-lang .lang-switch__link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+/* La lingua attiva non è distinta solo dal colore: grassetto e sottolineatura */
+.e-lang .lang-switch__link[aria-current] {
+  font-weight: 800;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.e-lang .lang-switch__link:hover {
+  color: var(--text);
+}
+
+/* Su smartphone la richiesta è nella barra in basso: qui il pulsante compare solo sugli schermi larghi */
+.e-top .e-top__cta {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .e-top__bar {
+    min-height: 4rem;
+  }
+
+  .e-brand__name {
+    font-size: 1.375rem;
+  }
+
+  .e-top .e-top__cta {
+    display: inline-flex;
+    min-height: 2.75rem;
+    padding-block: 0.4rem;
+  }
+}
+
+/* ───────── Apertura ─────────
+ * Smartphone: titolo, una frase, le due azioni, poi le quattro camere a
+ * mosaico. L'altezza delle foto segue quella dello schermo, così nel primo
+ * schermo c'è sempre una fotografia ben visibile insieme alle azioni.
+ */
+.e-hero {
+  padding-top: 1.1rem;
+}
+
+.e-hero__text {
+  display: grid;
+  gap: 0.75rem;
+  padding-bottom: 1.1rem;
+}
+
+.theme-e .e-hero__title {
+  font-size: clamp(2.3rem, 11.6vw, 4.2rem);
+  line-height: 0.93;
+  letter-spacing: -0.045em;
+}
+
+.e-hero__side {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.e-hero__lead {
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.e-hero__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* Affiancati anche a 390 px: testo appena più piccolo e meno margine laterale */
+.e-hero__actions .btn {
+  padding-inline: 0.4rem;
+  font-size: 0.9375rem;
+}
+
+.e-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  background: var(--ink);
+  border-top: 2px solid var(--ink);
+}
+
+.e-cards > li {
+  display: grid;
+}
+
+.e-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.e-card .frame {
+  height: clamp(7.5rem, 21vh, 13rem);
+  height: clamp(7.5rem, 21svh, 13rem);
+  aspect-ratio: auto;
+}
+
+.e-card__label {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 0.1rem;
+  padding: 0.45rem 0.75rem 0.5rem;
+}
+
+.e-card__name {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.e-card__wall {
+  display: none;
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+.e-card:hover .e-card__name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.e-card:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (min-width: 40rem) {
+  .e-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) {
+  .e-hero {
+    padding-block: clamp(2rem, 4vw, 3.25rem) 2.5rem;
+  }
+
+  .e-hero__text {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem;
+    align-items: end;
+    padding-bottom: 2.25rem;
+  }
+
+  .theme-e .e-hero__title {
+    font-size: clamp(4rem, 6.9vw, 6.5rem);
+    line-height: 0.9;
+  }
+
+  .e-hero__side {
+    gap: 1.25rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .e-hero__lead {
+    font-size: 1.25rem;
+  }
+
+  .e-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .e-hero__actions .btn {
+    padding-inline: 1.35rem;
+  }
+
+  .e-cards {
+    width: min(100% - 4rem, 82rem);
+    margin-inline: auto;
+    border: 2px solid var(--ink);
+  }
+
+  .e-card .frame {
+    height: auto;
+    aspect-ratio: 5 / 4;
+  }
+
+  .e-card__label {
+    padding: 0.85rem 1.1rem 1rem;
+  }
+
+  .e-card__name {
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+
+  .e-card__wall {
+    display: block;
+  }
+}
+
+/* ───────── Indice a tasselli ─────────
+ * Sta sotto l'apertura e poi resta in alto. La voce attiva è marcata da
+ * grassetto e barra nera (oltre ad aria-current), mai dal solo colore.
+ */
+.e-index {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-block: 2px solid var(--ink);
+}
+
+.e-index__list {
+  position: relative;
+  display: flex;
+  margin: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 3rem;
+  scrollbar-width: none;
+}
+
+.e-index__list::-webkit-scrollbar {
+  display: none;
+}
+
+.e-index__list > li {
+  flex: none;
+}
+
+.e-index__split {
+  border-left: 2px solid var(--ink);
+}
+
+.e-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* Il testo riserva già lo spazio del grassetto: la striscia non "salta" quando cambia la voce attiva */
+.e-chip__text {
+  display: inline-block;
+}
+
+.e-chip__text::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  font-weight: 800;
+  visibility: hidden;
+}
+
+.e-chip:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.e-chip[aria-current] {
+  font-weight: 800;
+  box-shadow: inset 0 -0.3rem 0 var(--ink);
+}
+
+.e-chip:focus-visible {
+  outline-offset: -4px;
+}
+
+.e-index__btn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.e-index__btn--prev {
+  left: 0;
+}
+
+.e-index__btn--next {
+  right: 0;
+}
+
+.e-index__btn:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: -5px;
+}
+
+@media (min-width: 56rem) {
+  .e-index__list {
+    width: min(100% - 4rem, 82rem);
+    margin-inline: auto;
+  }
+
+  .e-chip {
+    min-height: 3.25rem;
+    padding-inline: 0.55rem;
+    font-size: 0.8125rem;
+  }
+
+  .e-index__list > li:first-child .e-chip {
+    padding-left: 0;
+  }
+
+  /* Senza barra dei contatti in basso, "Contatti" diventa il tassello pieno a destra */
+  .e-index__list > li:last-child {
+    margin-left: auto;
+    padding-left: 0.75rem;
+  }
+
+  .e-index__list > li:last-child .e-chip {
+    min-height: 2.5rem;
+    margin-block: 0.375rem;
+    padding-inline: 1.1rem;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .e-index__list > li:last-child .e-chip[aria-current] {
+    box-shadow: inset 0 -0.3rem 0 var(--paper);
+  }
+
+  .e-index__list > li:last-child .e-chip:focus-visible {
+    outline-color: var(--paper);
+  }
+}
+
+@media (min-width: 86rem) {
+  .e-chip {
+    padding-inline: 0.7rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* ───────── Sezioni e titoli ───────── */
+.e-section {
+  padding-block: clamp(3rem, 9vw, 6rem);
+}
+
+.e-head {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.5rem, 4vw, 2.75rem);
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--text);
+}
+
+.theme-e .e-h2 {
+  font-size: clamp(2rem, 9.6vw, 4.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.e-head__text {
+  max-width: 38rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 56rem) {
+  .e-wrap {
+    width: min(100% - 4rem, 82rem);
+  }
+
+  .e-head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem;
+    align-items: end;
+  }
+
+  .e-head__text {
+    padding-bottom: 0.45rem;
+    font-size: 1.125rem;
+  }
+}
+
+/* ───────── Camere a confronto ─────────
+ * Una tabella vera. Su smartphone ogni riga è una fascia: nome a sinistra,
+ * ospiti e metri quadrati in grande a destra (stesse posizioni in tutte le
+ * fasce: i numeri si confrontano scendendo), poi letti, vista e le azioni.
+ */
+.e-rooms__head {
+  margin-top: clamp(2.5rem, 8vw, 5rem);
+}
+
+.e-cmp {
+  width: 100%;
+  border-bottom: 2px solid var(--ink);
+}
+
+.e-cmp,
+.e-cmp tbody,
+.e-cmp tfoot,
+.e-cmp tr,
+.e-cmp th,
+.e-cmp td {
+  display: block;
+}
+
+.e-cmp thead {
+  display: none;
+}
+
+.e-cmp th,
+.e-cmp td {
+  padding: 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.e-cmp .e-cmp__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 1.1rem;
+  padding: 1rem 1rem 1.1rem;
+  border-top: 2px solid var(--ink);
+}
+
+.e-cmp .e-cmp__name {
+  flex: 1 1 6.5rem;
+  order: 1;
+  align-self: center;
+  font-size: clamp(1.25rem, 6.2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.e-cmp__label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.e-cmp .e-cmp__guests,
+.e-cmp .e-cmp__size {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.e-cmp .e-cmp__guests {
+  order: 2;
+}
+
+.e-cmp .e-cmp__size {
+  order: 3;
+}
+
+.e-cmp__figure {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.e-cmp .e-cmp__beds,
+.e-cmp .e-cmp__view {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+}
+
+.e-cmp .e-cmp__beds {
+  order: 4;
+}
+
+.e-cmp .e-cmp__view {
+  order: 5;
+  margin-top: -0.3rem;
+}
+
+.e-cmp .e-cmp__beds .e-cmp__label,
+.e-cmp .e-cmp__view .e-cmp__label {
+  flex: 0 0 3.25rem;
+}
+
+.e-cmp__value {
+  flex: 1 1 9rem;
+  font-weight: 500;
+}
+
+.e-cmp .e-cmp__actions {
+  flex: 1 1 100%;
+  order: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 1.1rem;
+  margin-top: 0.3rem;
+}
+
+/* Ciò che vale per tutte le camere, detto una volta sola */
+.e-cmp .e-cmp__all {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1rem 1.1rem;
+  background: var(--ink);
+  border-top: 2px solid var(--ink);
+  color: var(--paper);
+}
+
+.e-cmp .e-cmp__all th {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c9c5b9;
+}
+
+.e-cmp .e-cmp__all td {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.e-compare__note {
+  margin: 0.9rem 1rem 0;
+}
+
+.e-compare {
+  padding-bottom: clamp(2.25rem, 6vw, 4rem);
+}
+
+@media (min-width: 64rem) {
+  .e-compare {
+    width: min(100% - 4rem, 82rem);
+    margin-inline: auto;
+  }
+
+  .e-cmp {
+    display: table;
+    border: 2px solid var(--ink);
+  }
+
+  .e-cmp thead {
+    display: table-header-group;
+  }
+
+  .e-cmp tbody {
+    display: table-row-group;
+  }
+
+  .e-cmp tfoot {
+    display: table-footer-group;
+  }
+
+  .e-cmp tr,
+  .e-cmp .e-cmp__row,
+  .e-cmp .e-cmp__all {
+    display: table-row;
+  }
+
+  .e-cmp th,
+  .e-cmp td,
+  .e-cmp .e-cmp__guests,
+  .e-cmp .e-cmp__size,
+  .e-cmp .e-cmp__beds,
+  .e-cmp .e-cmp__view,
+  .e-cmp .e-cmp__actions {
+    display: table-cell;
+    padding: 1.15rem 1.25rem;
+    vertical-align: middle;
+  }
+
+  .e-cmp thead th {
+    padding-block: 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .e-cmp__label {
+    display: none;
+  }
+
+  .e-cmp .e-cmp__name {
+    width: 24%;
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+  }
+
+  .e-cmp .e-num {
+    font-size: 4rem;
+  }
+
+  .e-cmp__value {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .e-cmp .e-cmp__view {
+    margin-top: 0;
+  }
+
+  .e-cmp .e-cmp__actions {
+    width: 1%;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+
+  .e-cmp .e-cmp__actions .btn {
+    display: flex;
+  }
+
+  .e-cmp .e-cmp__all th,
+  .e-cmp .e-cmp__all td {
+    padding-block: 1rem;
+    background: var(--ink);
+  }
+
+  .e-compare__note {
+    margin-inline: 0;
+  }
+}
+
+/* ───────── Una fascia per camera ─────────
+ * Il colore della parete riempie la fascia; sopra il nome è scritto a parole.
+ * Dati sempre nello stesso ordine: ospiti, letti, vista, superficie.
+ */
+.e-room {
+  border-top: 2px solid var(--ink);
+}
+
+.e-room__cover {
+  border-bottom: 2px solid var(--ink);
+}
+
+.e-room__body {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.25rem 1rem 1.9rem;
+}
+
+.theme-e .e-room__name {
+  font-size: clamp(2.25rem, 11.5vw, 4.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+
+.e-room__kind {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.e-room__short {
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.e-room__facts {
+  margin-top: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.e-room__facts div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.e-room__facts dt {
+  flex: 0 0 6.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.e-room__facts dd {
+  flex: 1 1 9rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.e-room__shots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.7rem 0 0;
+}
+
+.e-room__shots .frame {
+  border: 2px solid var(--ink);
+}
+
+.e-room__actions {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+
+.e-room__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.e-count {
+  padding: 0 0.35rem;
+  border: 2px solid currentColor;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 56rem) {
+  .e-room__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    width: min(100% - 4rem, 82rem);
+    margin-inline: auto;
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+
+  .e-room__cover {
+    border-bottom: 0;
+  }
+
+  .e-room__cover .frame {
+    aspect-ratio: 4 / 5;
+    border: 2px solid var(--ink);
+  }
+
+  .e-room__body {
+    padding: 0;
+  }
+
+  .e-room__shots {
+    gap: 0.6rem;
+  }
+
+  .e-room__actions {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.1rem;
+  }
+}
+
+/* ───────── La casa ───────── */
+.e-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0 0 1.75rem;
+}
+
+.e-figure {
+  flex: 1 1 5.25rem;
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.8rem 0 1rem;
+  border-top: 2px solid var(--ink);
+}
+
+.e-figure .e-num {
+  font-size: clamp(3rem, 14vw, 5.5rem);
+}
+
+.e-figure__label {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.e-house__photos {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.e-house__photos .frame {
+  border: 2px solid var(--ink);
+}
+
+.e-house__photos figcaption {
+  display: grid;
+  gap: 0.1rem;
+  margin-top: 0.6rem;
+  line-height: 1.4;
+}
+
+.e-house__photos figcaption strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 56rem) {
+  .e-figures {
+    gap: 0 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .e-figure__label {
+    max-width: 16rem;
+    font-size: 1.0625rem;
+  }
+
+  .e-house__photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+/* ───────── Servizi: elenchi tipografici, niente icone ───────── */
+.e-services {
+  background: var(--bg-alt);
+}
+
+.e-services__grid {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.e-services__group {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+.e-list,
+.e-hours {
+  margin: 0;
+}
+
+.e-list li,
+.e-hours li {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--text);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.e-list small,
+.e-hours small {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-soft);
+}
+
+.e-hours li {
+  display: grid;
+  gap: 0.3rem;
+  padding-block: 0.8rem 0.9rem;
+}
+
+.e-hours .e-num {
+  font-size: clamp(2.1rem, 10vw, 3rem);
+}
+
+@media (min-width: 56rem) {
+  .e-services__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem;
+  }
+}
+
+/* ───────── Tivoli, in metri ───────── */
+.e-places {
+  display: grid;
+  margin: 0 0 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.e-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1.25rem;
+  padding: 0.9rem 0 1.1rem;
+  border-top: 2px solid var(--ink);
+}
+
+/* Una distanza: "~" (circa) + numero + unità, sempre insieme */
+.e-dist {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  min-width: 9.25rem;
+}
+
+.e-dist .e-num {
+  font-size: clamp(2.75rem, 13vw, 4.5rem);
+}
+
+.e-dist .e-unit {
+  font-size: 1.25rem;
+}
+
+.e-dist__about {
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.e-place__text {
+  flex: 1 1 11rem;
+  line-height: 1.4;
+}
+
+.theme-e .e-place__name {
+  margin-bottom: 0.15rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 56rem) {
+  .e-places {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 2rem;
+    border-bottom: 0;
+  }
+
+  .e-place {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .e-dist .e-num {
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+  }
+}
+
+/* ───────── Come arrivare ───────── */
+.e-directions {
+  padding-top: 0;
+}
+
+.e-directions__grid {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.e-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0 2rem;
+  margin: 0;
+}
+
+.e-way {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.9rem 0 1.3rem;
+  border-top: 2px solid var(--ink);
+}
+
+.e-way__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.75rem;
+}
+
+.e-way .e-dist {
+  min-width: 0;
+}
+
+.e-way .e-dist .e-num {
+  font-size: clamp(2.25rem, 10vw, 3rem);
+}
+
+.e-way__caption {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.e-way__text {
+  max-width: 34rem;
+}
+
+.e-directions__side {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.e-address {
+  padding: 1.1rem 1.2rem 1.2rem;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+}
+
+@media (min-width: 64rem) {
+  .e-directions__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+}
+
+/* ───────── Provino fotografico ───────── */
+.e-gallery {
+  background: var(--ink);
+}
+
+.e-sheet {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+}
+
+.e-sheet a:hover img {
+  opacity: 0.82;
+}
+
+.e-gallery__more {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 56rem) {
+  .e-sheet {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    width: min(100% - 4rem, 82rem);
+    margin-inline: auto;
+  }
+}
+
+/* ───────── Date ─────────
+ * Il calendario condiviso prende i colori dalle variabili in cima al file;
+ * sugli schermi larghi i due mesi occupano tutta la larghezza.
+ */
+.e-dates .cal__months {
+  min-height: 0;
+}
+
+/* ───────── Contatti ───────── */
+.e-contact {
+  background: var(--ink);
+}
+
+.e-contact__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+}
+
+.e-contact__intro {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--text);
+}
+
+.e-contact__text {
+  max-width: 30rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.e-contact__portals {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(2.5rem, 7vw, 4.5rem);
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--text);
+}
+
+.e-contact__portals > div {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+@media (min-width: 64rem) {
+  .e-contact__grid,
+  .e-contact__portals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .theme-e .request {
+    padding: 1.75rem;
+  }
+}
+
+/* ───────── Piè di pagina ───────── */
+.e-footer {
+  padding-block: 2.75rem 1.5rem;
+  border-top: 2px solid var(--ink);
+  font-size: 0.9375rem;
+}
+
+.e-footer__grid {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.e-footer__brand {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  justify-items: start;
+  line-height: 1.4;
+}
+
+.e-footer__brand strong {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.e-footer__logo img {
+  width: 5.5rem;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.e-footer__nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.e-footer__nav ul {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.e-footer__nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.e-footer__nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.e-footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  margin-top: 2.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink);
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+}
+
+@media (min-width: 60rem) {
+  .e-footer__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr);
+    gap: 4rem;
+  }
+}
+
+/* ───────── Pagina informativa ───────── */
+.e-page {
+  padding-block: clamp(1.25rem, 4vw, 3rem) clamp(3.5rem, 9vw, 6rem);
+}
+
+.e-page__head {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin-bottom: 2rem;
+}
+
+.theme-e .privacy__section h2 {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}

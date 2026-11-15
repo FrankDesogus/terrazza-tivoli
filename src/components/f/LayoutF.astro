@@ -1,0 +1,62 @@
+---
+/**
+ * DEMO F — "Cartoline da Tivoli": cornice comune delle pagine.
+ * In alto un'intestazione sottile con marchio, lingue e voci della pagina;
+ * su smartphone, in basso, la barra "Chiedi disponibilità" / "Chiama" con il
+ * bordo a righe della posta aerea.
+ * Ordine dei fogli di stile: base → componenti condivisi → identità della demo F.
+ */
+import Base from '../../layouts/Base.astro';
+import themeCss from '../../styles/f.css?url';
+import componentsCss from '../../styles/components.css?url';
+import { Font } from 'astro:assets';
+import { useT, type Lang } from '../../i18n/index.ts';
+import type { Route } from '../../lib/routes.ts';
+import DemoRibbon from '../shared/DemoRibbon.astro';
+import MobileDock from '../shared/MobileDock.astro';
+import FooterF from './FooterF.astro';
+import HeaderF from './HeaderF.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Indirizzo del modulo di richiesta: bersaglio di tutti i "Chiedi disponibilità". */
+  requestHref: string;
+}
+
+const { route, lang, title, description, requestHref } = Astro.props;
+const t = useT(lang);
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  route={route}
+  themeColor="#f6efe0"
+  bodyClass="theme-f has-dock"
+  sharePhoto="esterni/vista-terrazzo-autunno"
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={componentsCss} />
+    <link rel="stylesheet" href={themeCss} />
+    <!-- Dei titoli si usa solo il tondo: il corsivo non viene né precaricato né scaricato -->
+    <Font cssVariable="--font-dm-serif" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-figtree" preload />
+    <Font cssVariable="--font-caveat" preload />
+  </Fragment>
+
+  <a class="skip-link" href="#contenuto">{t.a11y.skip}</a>
+  <DemoRibbon lang={lang} />
+  <HeaderF route={route} lang={lang} requestHref={requestHref} />
+  <main id="contenuto" tabindex="-1">
+    <slot />
+  </main>
+  <FooterF route={route} lang={lang} />
+
+  <MobileDock lang={lang} requestHref={requestHref} />
+
+  <slot name="after" />
+</Base>

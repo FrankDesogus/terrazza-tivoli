@@ -1,0 +1,157 @@
+---
+/**
+ * Demo A — le camere.
+ * Prima un confronto in quattro righe (foto, nome, ospiti, letti, vista), poi
+ * i capitoli numerati con foto grandi. Ciò che è uguale per tutte (bagno e
+ * spazio esterno privati) è detto una volta nell'introduzione.
+ * "Chiedi disponibilità" porta al modulo con la camera già selezionata.
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { roomKeyFacts, roomViewLabel } from '../../lib/room-facts.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+
+interface Props {
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+}
+
+const { lang, requestHref } = Astro.props;
+const t = useT(lang);
+const a = t.a.rooms;
+---
+
+<section class="a-section a-rooms" id={t.anchors.rooms} aria-labelledby="a-rooms-title">
+  <div class="wrap a-section__head">
+    <p class="overline">{a.overline}</p>
+    <h2 class="a-title" id="a-rooms-title">{a.title}</h2>
+    <p class="a-section__intro">{a.intro}</p>
+  </div>
+
+  <nav class="wrap a-compare" aria-label={t.rooms.compare}>
+    <ul class="a-compare__list">
+      {
+        rooms.map((room) => (
+          <li>
+            <a class="a-compare__item" href={`#${room.slug[lang]}`} data-room-summary={room.id}>
+              <Photo
+                id={room.cover}
+                lang={lang}
+                ratio="1x1"
+                class="arch a-compare__thumb"
+                sizes="(min-width: 64rem) 6rem, 4.25rem"
+                widths={[136, 204, 288]}
+                alt=""
+              />
+              <span class="a-compare__name">{room.name[lang]}</span>
+              <span class="a-compare__facts">
+                <span>{t.rooms.guestsUpTo(room.guests)}</span>
+                <span>{room.beds[lang]}</span>
+                <span>
+                  {roomViewLabel(room, lang)} · {t.rooms.sqm(room.sizeSqm)}
+                </span>
+              </span>
+              <Icon name="arrow-down" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <ol class="wrap a-rooms__list">
+    {
+      rooms.map((room, index) => {
+        const group = `camera-${room.id}`;
+        const name = room.name[lang];
+        // Accanto alla copertina: ciò che distingue la camera e il bagno.
+        const extras = room.highlights;
+        return (
+          <li class="a-room" id={room.slug[lang]} data-room-card={room.id}>
+            <div class="a-room__media">
+              <ZoomLink id={room.cover} group={group} lang={lang} class="a-room__cover">
+                <Photo
+                  id={room.cover}
+                  lang={lang}
+                  ratio="4x5"
+                  class="arch"
+                  sizes="(min-width: 64rem) 30rem, (min-width: 40rem) 60vw, 88vw"
+                  widths={[400, 640, 960, 1280, 1500]}
+                />
+              </ZoomLink>
+              <div class="a-room__extras">
+                {extras.map((id) => (
+                  <ZoomLink id={id} group={group} lang={lang}>
+                    <Photo id={id} lang={lang} ratio="1x1" sizes="(min-width: 64rem) 11rem, 30vw" widths={[240, 400, 640]} />
+                  </ZoomLink>
+                ))}
+              </div>
+            </div>
+
+            <div class="a-room__body">
+              <p class="a-room__num">{a.number(index + 1)}</p>
+              <h3 class="a-room__name">{name}</h3>
+              <p class="a-room__kind">{room.kind[lang]}</p>
+              <p class="a-room__text">{room.description[lang]}</p>
+
+              <dl class="a-room__specs">
+                {roomKeyFacts(room, lang).map((fact) => (
+                  <div>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>{t.rooms.bathOutdoor}</dt>
+                  <dd>{t.rooms.bathOutdoorValue}</dd>
+                </div>
+              </dl>
+
+              <div class="a-room__actions">
+                <a
+                  class="btn btn--primary"
+                  href={requestHref}
+                  data-select-room={room.id}
+                  data-room-request
+                  aria-label={t.rooms.requestOf(name)}
+                >
+                  {t.rooms.request}
+                </a>
+                <div class="a-room__links">
+                  <ZoomLink
+                    id={room.photos[0] ?? room.cover}
+                    group={group}
+                    lang={lang}
+                    class="link-arrow"
+                    textLink
+                  >
+                    <span>{t.rooms.seePhotos}</span>
+                    <span class="a-room__count">{room.photos.length}</span>
+                    <span class="sr-only">– {name}</span>
+                  </ZoomLink>
+                  {showAvailability && (
+                    <a
+                      class="link-arrow"
+                      href={`#${t.anchors.availability}`}
+                      data-select-room={room.id}
+                      aria-label={t.rooms.seeAvailabilityOf(name)}
+                    >
+                      <span>{t.rooms.seeAvailability}</span>
+                      <Icon name="arrow-right" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <p class="wrap a-rooms__note">{t.rooms.sourceNote}</p>
+</section>

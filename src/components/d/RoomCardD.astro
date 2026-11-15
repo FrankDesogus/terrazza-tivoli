@@ -1,0 +1,102 @@
+---
+/**
+ * Demo D — scheda di una camera, pensata per il confronto.
+ * L'essenziale resta sulla scheda, sempre nello stesso ordine: foto, nome,
+ * ospiti (in evidenza), letti, vista, superficie. Due azioni:
+ *   "Chiedi disponibilità" → modulo di richiesta con la camera già scelta
+ *   "Dettagli"             → la scheda che sale dal basso (RoomSheetD.astro);
+ *                            senza JavaScript è una normale ancora.
+ * La foto apre la galleria della camera.
+ */
+import type { Room } from '../../config/rooms.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { roomKeyFacts, roomViewLabel } from '../../lib/room-facts.ts';
+import Icon from '../shared/Icon.astro';
+import Photo from '../shared/Photo.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import { copy } from './copy.ts';
+
+interface Props {
+  room: Room;
+  lang: Lang;
+  /** Ancora del modulo di richiesta. */
+  requestHref: string;
+  /** Identificativo della scheda dei dettagli (compare nell'indirizzo dopo il #). */
+  sheetId: string;
+}
+
+const { room, lang, requestHref, sheetId } = Astro.props;
+const t = useT(lang);
+const c = copy[lang].rooms;
+const name = room.name[lang];
+
+// La vista è scritta per esteso ("Vista giardino"), così si legge anche senza etichetta.
+const facts = roomKeyFacts(room, lang).map((fact) =>
+  fact.key === 'view' ? { ...fact, value: roomViewLabel(room, lang) } : fact,
+);
+const guests = facts.find((fact) => fact.key === 'guests');
+const others = facts.filter((fact) => fact.key !== 'guests');
+---
+
+<li class="d-card" data-room-card={room.id}>
+  <div class="d-card__media">
+    <ZoomLink id={room.cover} group={`camera-${room.id}`} lang={lang}>
+      <Photo
+        id={room.cover}
+        lang={lang}
+        ratio="4x5"
+        class="d-arch d-arch--45"
+        sizes="(min-width: 68rem) 17rem, (min-width: 40rem) 44vw, 7.25rem"
+        widths={[240, 400, 640, 900]}
+      />
+    </ZoomLink>
+    {/* Fuori dal link: il suo nome resta "Ingrandisci: …" e il numero di foto è un testo a sé. */}
+    <p class="d-card__count">
+      <Icon name="images" />
+      {t.rooms.photoCount(room.photos.length)}
+    </p>
+  </div>
+
+  <div class="d-card__body">
+    <h3 class="d-card__name">{name}</h3>
+    {
+      guests && (
+        <p class="d-card__guests">
+          <Icon name={guests.icon} />
+          <span>
+            <span class="sr-only">{guests.label}: </span>
+            {guests.value}
+          </span>
+        </p>
+      )
+    }
+    <ul class="d-card__facts">
+      {
+        others.map((fact) => (
+          <li>
+            <Icon name={fact.icon} />
+            <span>
+              <span class="sr-only">{fact.label}: </span>
+              {fact.value}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="d-card__actions">
+    <a
+      class="btn btn--primary"
+      href={requestHref}
+      data-select-room={room.id}
+      data-room-request
+      aria-label={t.rooms.requestOf(name)}
+    >
+      {t.rooms.request}
+    </a>
+    <a class="btn btn--ghost" href={`#${sheetId}`} data-sheet-open aria-label={c.detailsOf(name)}>
+      {c.details}
+    </a>
+  </div>
+</li>

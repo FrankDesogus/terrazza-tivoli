@@ -1,0 +1,62 @@
+---
+/**
+ * Demo G — "l'arco della giornata": un piccolo segno grafico (non una
+ * fotografia) che apre ogni capitolo. Una linea d'orizzonte, il percorso del
+ * sole a puntini e il sole nel punto che corrisponde al momento: basso a
+ * sinistra al mattino, in alto di giorno, a destra nel pomeriggio, mezzo
+ * disco sull'orizzonte al tramonto, la luna di notte. Riprende l'arco e il
+ * sole del logo. È decorativo: il nome del momento è sempre scritto accanto.
+ */
+import type { Moment } from './copy.ts';
+
+interface Props {
+  moment: Moment;
+  class?: string;
+}
+
+const { moment, class: className } = Astro.props;
+
+// Centro e raggio dell'arco nel riquadro 64 × 36.
+const CX = 32;
+const CY = 30;
+const R = 23;
+
+/** Gradi lungo l'arco: 0 = orizzonte a sinistra, 90 = punto più alto, 180 = orizzonte a destra. */
+const angles: Record<Exclude<Moment, 'night' | 'sunset'>, number> = {
+  morning: 30,
+  departure: 68,
+  day: 90,
+  arrival: 138,
+};
+
+const round = (value: number) => Math.round(value * 100) / 100;
+
+const sun =
+  moment === 'night' || moment === 'sunset'
+    ? null
+    : {
+        x: round(CX - R * Math.cos((angles[moment] * Math.PI) / 180)),
+        y: round(CY - R * Math.sin((angles[moment] * Math.PI) / 180)),
+      };
+---
+
+<svg class:list={['g-arc', className]} viewBox="0 0 64 36" aria-hidden="true" focusable="false">
+  <path class="g-arc__path" d={`M${CX - R} ${CY} A${R} ${R} 0 0 1 ${CX + R} ${CY}`}></path>
+  {sun && <circle class="g-arc__sun" cx={sun.x} cy={sun.y} r="5"></circle>}
+  {
+    moment === 'sunset' && (
+      <path class="g-arc__sun" d={`M${CX + R - 6} ${CY} A6 6 0 0 1 ${CX + R + 6} ${CY} Z`} />
+    )
+  }
+  {
+    moment === 'night' && (
+      <>
+        <path class="g-arc__sun" d="M33.74 4.48 A8 8 0 1 0 38.52 14.74 A7 7 0 0 1 33.74 4.48 Z" />
+        <circle class="g-arc__star" cx="48.5" cy="8" r="1.1" />
+        <circle class="g-arc__star" cx="17" cy="11" r="0.9" />
+        <circle class="g-arc__star" cx="53" cy="19" r="0.8" />
+      </>
+    )
+  }
+  <line class="g-arc__horizon" x1="2" y1={CY} x2="62" y2={CY}></line>
+</svg>

@@ -1,0 +1,40 @@
+---
+/**
+ * Link che apre una foto nella galleria a tutto schermo.
+ * È un vero link all'immagine grande: senza JavaScript la foto si apre comunque.
+ */
+import type { PhotoId } from '../../data/photos.ts';
+import { getPhoto } from '../../data/photos.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { largeImageUrl } from '../../lib/lightbox.ts';
+
+interface Props {
+  id: PhotoId;
+  /** Nome del gruppo dichiarato in Lightbox.astro. */
+  group: string;
+  lang: Lang;
+  class?: string;
+  /**
+   * true quando il link contiene testo leggibile (es. "Guarda le foto"):
+   * in quel caso il nome accessibile è il testo stesso. Con le miniature
+   * invece il nome è "Ingrandisci: <descrizione della foto>".
+   */
+  textLink?: boolean;
+}
+
+const { id, group, lang, class: className, textLink = false } = Astro.props;
+const t = useT(lang);
+const href = await largeImageUrl(id);
+const accessibleName = textLink ? undefined : t.gallery.open(getPhoto(id).alt[lang]);
+---
+
+<a
+  class:list={['zoom-link', !textLink && 'zoom-link--thumb', className]}
+  href={href}
+  data-lightbox-group={group}
+  data-lightbox-photo={id}
+  aria-label={accessibleName}
+  aria-haspopup="dialog"
+>
+  <slot />
+</a>

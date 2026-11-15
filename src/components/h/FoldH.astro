@@ -1,0 +1,39 @@
+---
+/**
+ * Demo H — una voce espandibile ("tocca per aprire").
+ * È un <details> nativo: funziona senza JavaScript, con il tocco e con la
+ * tastiera (Invio o Spazio), e comunica da solo lo stato aperto/chiuso.
+ * Lo stato non è affidato al colore: il segno cambia da + a −.
+ * Se la voce ha un `id`, un link a "#id" la apre (src/scripts/h-details.ts).
+ */
+import type { IconName } from '../../lib/icons.ts';
+import Icon from '../shared/Icon.astro';
+
+interface Props {
+  /** Ancora della sezione (es. "come-arrivare"). */
+  id?: string;
+  icon: IconName;
+  label: string;
+  /** Una riga che dice che cosa c'è dentro. */
+  hint: string;
+}
+
+const { id, icon, label, hint } = Astro.props;
+---
+
+<details class="h-fold" id={id}>
+  <summary class="h-fold__summary">
+    <span class="h-fold__icon"><Icon name={icon} /></span>
+    <span class="h-fold__text">
+      <span class="h-fold__label">{label}</span>
+      <span class="h-fold__hint">{hint}</span>
+    </span>
+    <span class="h-sign" aria-hidden="true">
+      <Icon name="plus" class="h-sign__plus" strokeWidth={2} />
+      <Icon name="minus" class="h-sign__minus" strokeWidth={2} />
+    </span>
+  </summary>
+  <div class="h-fold__panel">
+    <slot />
+  </div>
+</details>

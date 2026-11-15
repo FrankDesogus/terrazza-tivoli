@@ -1,0 +1,73 @@
+---
+/**
+ * Demo H — piè di pagina compatto: logo completo, indice delle sezioni
+ * (ogni voce apre la sezione corrispondente), dati legali, privacy.
+ * Porta `data-dock-hide`: quando compare, la barra in basso si fa da parte e
+ * non copre i collegamenti.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-la-terrazza.jpg';
+import { showAvailability } from '../../config/availability.ts';
+import { site } from '../../config/site.ts';
+import { useT, type Lang } from '../../i18n/index.ts';
+import { privacyPath, sectionPath, type AnchorKey, type Route } from '../../lib/routes.ts';
+import LegalLines from '../shared/LegalLines.astro';
+
+interface Props {
+  route: Route;
+  lang: Lang;
+}
+
+const { route, lang } = Astro.props;
+const t = useT(lang);
+const onHome = route.kind === 'home';
+const href = (anchor: AnchorKey) => (onHome ? `#${t.anchors[anchor]}` : sectionPath('h', lang, anchor));
+
+const links = (
+  [
+    ['rooms', t.nav.rooms],
+    ['services', t.nav.services],
+    ['directions', t.nav.directions],
+    ['tivoli', t.nav.tivoli],
+    ['gallery', t.nav.gallery],
+    ['availability', t.nav.availability],
+    ['contact', t.nav.contact],
+  ] as [AnchorKey, string][]
+).filter(([anchor]) => anchor !== 'availability' || showAvailability);
+
+const year = new Date().getFullYear();
+---
+
+<footer class="h-footer" data-dock-hide>
+  <div class="h-footer__brand">
+    <span class="h-footer__logo">
+      <Image src={logo} alt="" width={96} densities={[1, 2]} loading="lazy" />
+    </span>
+    <p>
+      <strong>{site.name}</strong><br />
+      {site.city} ({site.province})
+    </p>
+  </div>
+
+  <nav class="h-footer__nav" aria-label={t.a11y.footerNav}>
+    <ul>
+      {
+        links.map(([anchor, label]) => (
+          <li>
+            <a href={href(anchor)}>{label}</a>
+          </li>
+        ))
+      }
+      <li>
+        <a href={privacyPath('h', lang)}>{t.footer.privacy}</a>
+      </li>
+    </ul>
+  </nav>
+
+  <LegalLines lang={lang} />
+
+  <div class="h-footer__small">
+    <p>{t.footer.noTracking}</p>
+    <p>© {year} {site.name}. {t.footer.rights}</p>
+  </div>
+</footer>

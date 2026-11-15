@@ -1,0 +1,337 @@
+---
+/**
+ * DEMO B — "Boutique contemporanea": pagina iniziale.
+ * Ordine: presentazione (giardino e panorama, due azioni) → camere →
+ * essenziale → fotografie (con filtri) → posizione → disponibilità (due mesi)
+ * → contatti. Ogni camera ha poi una scheda dedicata (RoomPageB.astro).
+ * Su smartphone resta in basso la barra "Chiedi disponibilità" / "Chiama".
+ */
+import { showAvailability } from '../../config/availability.ts';
+import { rooms } from '../../config/rooms.ts';
+import { getPhoto, photoIds, type PhotoCategory, type PhotoId } from '../../data/photos.ts';
+import { goodToKnow, servicesInRoom, servicesShared, type ServiceItem } from '../../data/services.ts';
+import { places, transport } from '../../data/tivoli.ts';
+import { useT, type L } from '../../i18n/index.ts';
+import type { IconName } from '../../lib/icons.ts';
+import type { Route } from '../../lib/routes.ts';
+import AddressBlock from '../shared/AddressBlock.astro';
+import AvailabilityCalendar from '../shared/AvailabilityCalendar.astro';
+import ContactButtons from '../shared/ContactButtons.astro';
+import Icon from '../shared/Icon.astro';
+import Lightbox from '../shared/Lightbox.astro';
+import Photo from '../shared/Photo.astro';
+import PortalLinks from '../shared/PortalLinks.astro';
+import RequestBuilder from '../shared/RequestBuilder.astro';
+import ZoomLink from '../shared/ZoomLink.astro';
+import LayoutB from './LayoutB.astro';
+import RoomCardB from './RoomCardB.astro';
+
+interface Props {
+  route: Extract<Route, { kind: 'home' }>;
+}
+
+const { route } = Astro.props;
+const lang = route.lang;
+const t = useT(lang);
+const b = t.b;
+const d = t.directions;
+const anchor = (key: keyof typeof t.anchors) => `#${t.anchors[key]}`;
+/** Modulo di richiesta: bersaglio di tutti i "Chiedi disponibilità". */
+const requestHref = '#richiesta-b';
+
+// ───── Fotografie: le prime otto sono scelte a mano, poi tutte le altre ─────
+const featured: PhotoId[] = [
+  'esterni/vista-terrazzo-autunno',
+  'gialla/letto-fronte',
+  'quadrupla-deluxe/letto-seconda-stanza',
+  'esterni/giardino-edificio-sole',
+  'tripla-deluxe/finestra-scrittoio',
+  'bianca/letto-finestra',
+  'sala-comune/angolo-caffe-tavolo',
+  'esterni/vista-tramonto-pianura',
+];
+const galleryIds: PhotoId[] = [...featured, ...photoIds.filter((id) => !featured.includes(id))];
+const INITIAL = 8;
+
+const categories: { key: PhotoCategory; label: string }[] = [
+  { key: 'rooms', label: t.gallery.filterRooms },
+  { key: 'shared', label: t.gallery.filterShared },
+  { key: 'outdoors', label: t.gallery.filterOutdoors },
+  { key: 'details', label: t.gallery.filterDetails },
+];
+
+const groups: Record<string, PhotoId[]> = {
+  all: galleryIds,
+  ...Object.fromEntries(
+    categories.map(({ key }) => [key, galleryIds.filter((id) => getPhoto(id).category === key)]),
+  ),
+};
+
+// ───── Essenziale ─────
+const serviceGroups: { title: string; items: ServiceItem[] }[] = [
+  { title: t.services.inRoom, items: servicesInRoom },
+  { title: t.services.shared, items: servicesShared },
+  { title: t.services.goodToKnow, items: goodToKnow },
+];
+
+// ───── Posizione ─────
+const ways: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'car', title: d.car, text: d.carText },
+  { icon: 'train-front', title: d.train, text: d.trainText },
+  { icon: 'bus', title: d.bus, text: d.busText },
+  { icon: 'plane', title: d.plane, text: d.planeText },
+];
+const distances: { name: L; distance: string; text?: L }[] = [...places, ...transport];
+
+let section = 0;
+const next = () => String(++section).padStart(2, '0');
+---
+
+<LayoutB
+  route={route}
+  lang={lang}
+  title={t.meta.title}
+  description={t.meta.description}
+  requestHref={requestHref}
+>
+  <section class="b-hero" id={t.anchors.top}>
+    <div class="b-wrap b-hero__grid">
+      <div class="b-hero__text">
+        <p class="b-label">{b.hero.overline}</p>
+        <h1 class="b-hero__title">{b.hero.title}</h1>
+        <p class="b-hero__lead">{b.hero.lead}</p>
+        <div class="b-hero__actions" data-dock-hide>
+          <a class="btn btn--primary" href={anchor('rooms')}>{b.hero.ctaRooms}</a>
+          <a class="btn btn--secondary" href={requestHref}>{b.hero.ctaRequest}</a>
+        </div>
+      </div>
+      <div class="b-hero__pair">
+        <figure>
+          <Photo
+            id="esterni/giardino-sentiero-verde"
+            lang={lang}
+            ratio="4x5"
+            sizes="(min-width: 64rem) 19rem, 50vw"
+            widths={[320, 480, 640, 800, 1000]}
+            eager
+          />
+          <figcaption>{b.hero.captionGarden}</figcaption>
+        </figure>
+        <figure>
+          <Photo
+            id="esterni/vista-panorama-ora-blu"
+            lang={lang}
+            ratio="4x5"
+            sizes="(min-width: 64rem) 19rem, 50vw"
+            widths={[320, 480, 640, 800, 1000]}
+            eager
+          />
+          <figcaption>{b.hero.captionView}</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <dl class="b-wrap b-facts">
+      {
+        b.facts.map((fact) => (
+          <div class="b-fact">
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="b-section" id={t.anchors.rooms} aria-labelledby="b-rooms-title">
+    <div class="b-wrap">
+      <header class="b-head">
+        <p class="b-head__num" aria-hidden="true">{next()}</p>
+        <h2 class="b-title" id="b-rooms-title">{b.rooms.title}</h2>
+        <p class="b-head__text">{b.rooms.text}</p>
+      </header>
+      <ul class="b-cards">
+        {rooms.map((room) => <RoomCardB room={room} lang={lang} requestHref={requestHref} />)}
+      </ul>
+      <p class="b-note">{t.rooms.sourceNote}</p>
+    </div>
+  </section>
+
+  <section class="b-section" id={t.anchors.services} aria-labelledby="b-services-title">
+    <div class="b-wrap">
+      <header class="b-head">
+        <p class="b-head__num" aria-hidden="true">{next()}</p>
+        <h2 class="b-title" id="b-services-title">{b.services.title}</h2>
+        <p class="b-head__text">{b.services.text}</p>
+      </header>
+      <div class="b-sheet">
+        {
+          serviceGroups.map((group) => (
+            <div class="b-sheet__row">
+              <h3 class="b-sheet__label">{group.title}</h3>
+              <ul class="b-sheet__items">
+                {group.items.map((item) => (
+                  <li>
+                    <Icon name={item.icon} />
+                    <span>
+                      {item.label[lang]}
+                      {item.note && <small>{item.note[lang]}</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section" id={t.anchors.gallery} aria-labelledby="b-gallery-title">
+    <div class="b-wrap">
+      <header class="b-head">
+        <p class="b-head__num" aria-hidden="true">{next()}</p>
+        <h2 class="b-title" id="b-gallery-title">{b.gallery.title}</h2>
+        <p class="b-head__text">{t.gallery.count(galleryIds.length)}</p>
+      </header>
+
+      <div class="b-gallery" data-gallery data-initial={INITIAL}>
+        <div class="b-filters" role="group" aria-label={t.gallery.filterLabel} data-gallery-filters hidden>
+          <button type="button" class="b-chip" data-filter="all" aria-pressed="true">{t.gallery.filterAll}</button>
+          {
+            categories.map(({ key, label }) => (
+              <button type="button" class="b-chip" data-filter={key} aria-pressed="false">
+                {label}
+              </button>
+            ))
+          }
+        </div>
+
+        <ul class="b-gallery__grid">
+          {
+            galleryIds.map((id, index) => (
+              <li data-category={getPhoto(id).category} data-extra={index >= INITIAL ? '' : undefined}>
+                <ZoomLink id={id} group="all" lang={lang}>
+                  <Photo
+                    id={id}
+                    lang={lang}
+                    ratio="1x1"
+                    sizes="(min-width: 64rem) 19rem, (min-width: 40rem) 31vw, 46vw"
+                    widths={[240, 400, 640, 900]}
+                  />
+                </ZoomLink>
+              </li>
+            ))
+          }
+        </ul>
+
+        <p class="b-gallery__more" data-gallery-more hidden>
+          <button
+            type="button"
+            class="btn btn--ghost"
+            data-gallery-toggle
+            aria-expanded="false"
+            data-more-label={t.gallery.showAll(galleryIds.length)}
+            data-less-label={t.gallery.showLess}
+          >
+            {t.gallery.showAll(galleryIds.length)}
+          </button>
+        </p>
+        <p class="sr-only" role="status" aria-live="polite" data-gallery-status data-template={t.gallery.shownStatus}></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section" id={t.anchors.directions} aria-labelledby="b-location-title">
+    <div class="b-wrap">
+      <header class="b-head">
+        <p class="b-head__num" aria-hidden="true">{next()}</p>
+        <h2 class="b-title" id="b-location-title">{b.location.title}</h2>
+        <p class="b-head__text">{b.location.text}</p>
+      </header>
+
+      <div class="b-location">
+        <div>
+          <h3 class="b-label" id={t.anchors.tivoli}>{b.location.nearby}</h3>
+          <ul class="b-distances">
+            {
+              distances.map((item) => (
+                <li>
+                  <span class="b-distances__name">{item.name[lang]}</span>
+                  <span class="b-distances__value">
+                    <span class="sr-only">{t.tivoli.about} </span>
+                    <span aria-hidden="true">~</span>
+                    {item.distance}
+                  </span>
+                  {item.text && <span class="b-distances__text">{item.text[lang]}</span>}
+                </li>
+              ))
+            }
+          </ul>
+          <p class="b-note">{t.tivoli.distancesNote}</p>
+        </div>
+
+        <div>
+          <h3 class="b-label">{b.location.gettingHere}</h3>
+          <ul class="b-ways">
+            {
+              ways.map((way) => (
+                <li>
+                  <Icon name={way.icon} />
+                  <div>
+                    <h4>{way.title}</h4>
+                    <p>{way.text}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <AddressBlock lang={lang} class="b-address" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    showAvailability && (
+      <section class="b-section b-section--tint" id={t.anchors.availability} aria-labelledby="b-availability-title">
+        <div class="b-wrap">
+          <header class="b-head">
+            <p class="b-head__num" aria-hidden="true">{next()}</p>
+            <h2 class="b-title" id="b-availability-title">{b.availability.title}</h2>
+            <p class="b-head__text">{b.availability.text}</p>
+          </header>
+          <AvailabilityCalendar lang={lang} months={2} contactHref={requestHref} id="calendario-b" />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="b-section b-contact on-dark" id={t.anchors.contact} aria-labelledby="b-contact-title" data-dock-hide>
+    <div class="b-wrap b-contact__grid">
+      <div class="b-contact__intro">
+        <p class="b-head__num" aria-hidden="true">{next()}</p>
+        <h2 class="b-title b-title--xl" id="b-contact-title">{b.contact.title}</h2>
+        <p class="b-contact__text">{b.contact.text}</p>
+        <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-b" />
+        <p class="b-note">{t.contact.noBooking}</p>
+      </div>
+      <RequestBuilder lang={lang} class="theme-light" id="richiesta-b" />
+    </div>
+
+    <div class="b-wrap b-contact__portals">
+      <div>
+        <h3 class="b-label">{t.contact.portalsTitle}</h3>
+        <p>{t.contact.portalsText}</p>
+        <p class="b-note">{t.contact.reviewsNote}</p>
+      </div>
+      <PortalLinks lang={lang} />
+    </div>
+  </section>
+
+  <Lightbox slot="after" lang={lang} groups={groups} />
+</LayoutB>
+
+<script>
+  import '../../scripts/gallery-filter.ts';
+</script>

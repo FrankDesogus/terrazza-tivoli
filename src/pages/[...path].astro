@@ -1,0 +1,63 @@
+---
+/**
+ * UNICA ROTTA DEL SITO
+ * L'elenco delle pagine arriva da src/lib/routes.ts e dipende dalla modalità
+ * (demo: /demo-a/ … /demo-h/ + confronto; live: solo la proposta scelta).
+ * Ogni proposta ha la sua cartella in src/components/<lettera>/.
+ */
+import type { GetStaticPaths } from 'astro';
+import HomeA from '../components/a/HomeA.astro';
+import PrivacyA from '../components/a/PrivacyA.astro';
+import HomeB from '../components/b/HomeB.astro';
+import PrivacyB from '../components/b/PrivacyB.astro';
+import RoomPageB from '../components/b/RoomPageB.astro';
+import HomeC from '../components/c/HomeC.astro';
+import PrivacyC from '../components/c/PrivacyC.astro';
+import HomeD from '../components/d/HomeD.astro';
+import PrivacyD from '../components/d/PrivacyD.astro';
+import HomeE from '../components/e/HomeE.astro';
+import PrivacyE from '../components/e/PrivacyE.astro';
+import HomeF from '../components/f/HomeF.astro';
+import PrivacyF from '../components/f/PrivacyF.astro';
+import HomeG from '../components/g/HomeG.astro';
+import PrivacyG from '../components/g/PrivacyG.astro';
+import HomeH from '../components/h/HomeH.astro';
+import PrivacyH from '../components/h/PrivacyH.astro';
+import Chooser from '../components/Chooser.astro';
+import { getRoutes, type Route } from '../lib/routes.ts';
+import { assertReleaseReady } from '../lib/validate-release.ts';
+
+export const getStaticPaths = (() => {
+  assertReleaseReady();
+  return getRoutes().map((route) => ({
+    params: { path: route.path === '/' ? undefined : route.path.slice(1, -1) },
+    props: { route },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  route: Route;
+}
+
+const { route } = Astro.props;
+
+const homes = { a: HomeA, b: HomeB, c: HomeC, d: HomeD, e: HomeE, f: HomeF, g: HomeG, h: HomeH };
+const privacyPages = {
+  a: PrivacyA,
+  b: PrivacyB,
+  c: PrivacyC,
+  d: PrivacyD,
+  e: PrivacyE,
+  f: PrivacyF,
+  g: PrivacyG,
+  h: PrivacyH,
+};
+
+const Home = route.kind === 'home' ? homes[route.variant] : null;
+const Privacy = route.kind === 'privacy' ? privacyPages[route.variant] : null;
+---
+
+{route.kind === 'chooser' && <Chooser route={route} />}
+{route.kind === 'home' && Home && <Home route={route} />}
+{route.kind === 'privacy' && Privacy && <Privacy route={route} />}
+{route.kind === 'room' && <RoomPageB route={route} />}

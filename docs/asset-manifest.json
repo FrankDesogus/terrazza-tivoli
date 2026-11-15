@@ -1,0 +1,1812 @@
+{
+  "generatedAt": "2026-11-13",
+  "note": "Foto recuperate da annunci pubblici della struttura. Prima della pubblicazione il proprietario deve confermare il diritto di riutilizzo di ogni immagine.",
+  "method": "Per la verifica visiva sono state scaricate miniature a bassa risoluzione di tutte le foto elencate negli annunci (24 foto uniche da Airbnb, 71 da Booking): sono rimaste nella cartella temporanea della sessione di lavoro e non fanno parte del progetto. In alta risoluzione sono state scaricate solo le 59 foto selezionate; 58 sono nel progetto (57 fotografie e il logo), una è stata scartata. Per sapere quali dimensioni offrono i due archivi di immagini sono state fatte una ventina di richieste di prova su due foto. Nessuna immagine è stata generata o presa da altre strutture.",
+  "sources": [
+    {
+      "name": "Booking.com – La Terrazza",
+      "providedLink": "https://www.booking.com/Share-EMj6c8",
+      "resolvedUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+      "consulted": "2026-11-13",
+      "access": "accessibile",
+      "how": "Il link breve reindirizza alla scheda. Con una semplice richiesta HTTP il sito risponde con una verifica automatica del browser; la pagina si è aperta regolarmente in un normale Chrome (pilotato da Playwright), senza CAPTCHA e senza strumenti per eludere i controlli. Una sola visita con il browser.",
+      "usedFor": "descrizione del proprietario, tipologie di camera con superficie, ospiti e letti, servizi, orari di check-in/check-out, regole, codici CIN e regionale, distanze dichiarate, associazione foto ↔ camera, fotografie",
+      "photosListed": 71
+    },
+    {
+      "name": "Expedia – La Terrazza",
+      "providedLink": "https://expe.onelink.me/hnLd/2uvh501l",
+      "resolvedUrl": "https://www.expedia.it/Tivoli-Hotel-La-Terrazza.h122817684.Informazioni-Hotel",
+      "consulted": "2026-11-13",
+      "access": "NON accessibile",
+      "how": "Il link breve reindirizza alla scheda, ma il sito risponde con la pagina di verifica «Sei un robot?» (HTTP 429) sia alla richiesta HTTP sia al browser. Il controllo non è stato aggirato: nessun contenuto e nessuna fotografia provengono da Expedia.",
+      "usedFor": "solo l'indirizzo della scheda, per il collegamento all'annuncio",
+      "photosListed": 0
+    },
+    {
+      "name": "Airbnb – La Terrazza, confort & relax, camera bianca",
+      "providedLink": "https://www.airbnb.it/rooms/1331190131692021165",
+      "resolvedUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+      "consulted": "2026-11-13",
+      "access": "accessibile",
+      "how": "Pagina pubblica letta con una richiesta HTTP e, una volta, in un normale Chrome per le sezioni caricate dopo l'apertura.",
+      "usedFor": "nome «camera bianca», descrizione, dati di registrazione (CIN), categorie delle foto per ambiente, orari, fotografie",
+      "photosListed": 13
+    },
+    {
+      "name": "Airbnb – La terrazza, confort e relax, camera gialla",
+      "providedLink": "https://www.airbnb.it/rooms/1338494390105397249",
+      "resolvedUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+      "consulted": "2026-11-13",
+      "access": "accessibile",
+      "how": "Come sopra.",
+      "usedFor": "nome «camera gialla», descrizione, dati di registrazione (CIN), categorie delle foto per ambiente, fotografie",
+      "photosListed": 16,
+      "note": "5 delle 16 foto sono le stesse dell'annuncio della camera bianca (spazi comuni)."
+    }
+  ],
+  "photos": [
+    {
+      "id": "esterni/vista-panorama-ora-blu",
+      "file": "src/assets/photos/esterni/vista-panorama-ora-blu.jpg",
+      "width": 2000,
+      "height": 1500,
+      "bytes": 300295,
+      "sha256": "72c7bd047dd060a84785589d267a87158aeca67e0bf42ce42c793dfa87c3adf2",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513431.jpg?k=f5c0b891a77c3a8019b1e04c1bd3b3732ece95fd003ec1c478038a4dfe251017&o=",
+        "photoId": "618513431",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe",
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "2856x2142"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "esterni / vista",
+        "status": "non assegnata a una camera",
+        "basis": "Booking: foto associata a «Camera Tripla Deluxe / Camera Quadrupla Deluxe»; usata come foto generale"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "esterni/vista-tramonto-pianura",
+      "file": "src/assets/photos/esterni/vista-tramonto-pianura.jpg",
+      "width": 2000,
+      "height": 1500,
+      "bytes": 394389,
+      "sha256": "61a44bae5b731335fc1fa79bae5d7263f42ec26437b501e671909ac2ea4bf902",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/778245474.jpg?k=c346a9a39d4000831436ac1fe61ccf94280aa24110c87603543dd5b34a8e41c2&o=",
+        "photoId": "778245474",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe",
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "5712x4284"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "esterni / vista",
+        "status": "non assegnata a una camera",
+        "basis": "Booking: foto associata a «Camera Tripla Deluxe / Camera Quadrupla Deluxe»; usata come foto generale"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "esterni/vista-alberi-autunno",
+      "file": "src/assets/photos/esterni/vista-alberi-autunno.jpg",
+      "width": 2000,
+      "height": 900,
+      "bytes": 498420,
+      "sha256": "7344adc5f8324e9407044d9ea52cbf69744822bf0bd6a19270cdf70e008552bf",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513696.jpg?k=69b192f74f41b179ab04e764f13708acd156576bd9e2f382f3d4f77a4311e36b&o=",
+        "photoId": "618513696",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe",
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "2856x2142"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "esterni / vista",
+        "status": "non assegnata a una camera",
+        "basis": "Booking: foto associata a «Camera Tripla Deluxe / Camera Quadrupla Deluxe»; usata come foto generale"
+      },
+      "edits": "ritaglio della fascia superiore (2000x900) per escludere le auto parcheggiate e le targhe"
+    },
+    {
+      "id": "esterni/vista-terrazzo-autunno",
+      "file": "src/assets/photos/esterni/vista-terrazzo-autunno.jpg",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 365673,
+      "sha256": "64a81debe8fe6991c16744f1c73be4c9da68fd4f326d18223535752dbbe067ad",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513672.jpg?k=e577678c338a680d3f2cd2bbeea149cda309d8b2fd16e235a4a74fca94677b5f&o=",
+        "photoId": "618513672",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "2856x2142"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "esterni / vista",
+        "status": "non assegnata a una camera",
+        "basis": "Booking: foto associata a «Camera Tripla Deluxe»; usata come foto generale"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "esterni/giardino-sentiero-tramonto",
+      "file": "src/assets/photos/esterni/giardino-sentiero-tramonto.jpg",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 288481,
+      "sha256": "41bf79191de352222a19e52027efc481412379bd2e276e1fad637563356a402c",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/778245493.jpg?k=c02a29b06bf92bfd29071b46e11f4ba146a1d28132f0f89f2c5809b79d74d414&o=",
+        "photoId": "778245493",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [],
+        "originalSize": "5712x4284"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "esterni / vista",
+        "status": "non assegnata a una camera",
+        "basis": "Booking: foto generale della struttura"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "esterni/giardino-edificio-sole",
+      "file": "src/assets/photos/esterni/giardino-edificio-sole.jpg",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 465215,
+      "sha256": "9f64c061ed4228ce1376a239aacf07c115f837e7e5a51d5477a0e51066b59fd8",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/778245876.jpg?k=f1056c20e3c00713c0936a63f3b92e4c9c52a8a0109d413559ad67d041174cd9&o=",
+        "photoId": "778245876",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [],
+        "originalSize": "5712x4284"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "esterni / vista",
+        "status": "non assegnata a una camera",
+        "basis": "Booking: foto generale della struttura"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "esterni/giardino-pergolato",
+      "file": "src/assets/photos/esterni/giardino-pergolato.jpg",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 410763,
+      "sha256": "d579461cbbc36e9d32d9ac2932684e018df0aeae8cc20de97e00fb0c26ba1c24",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/778245785.jpg?k=177282e4155d7f7f3c40b63031b196e358a887861741c1b16aad905bc6667f9c&o=",
+        "photoId": "778245785",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [],
+        "originalSize": "5712x4284"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "esterni / vista",
+        "status": "non assegnata a una camera",
+        "basis": "Booking: foto generale della struttura"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "esterni/giardino-sentiero-verde",
+      "file": "src/assets/photos/esterni/giardino-sentiero-verde.jpg",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 518027,
+      "sha256": "b42d3f91301c574463227eb266313fec91794fee135394d0da2f237e51a91776",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/888401798.jpg?k=fdd6e59ef30119abde47600b8927961c064dea7c9e570e289c806e63ad04623a&o=",
+        "photoId": "888401798",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [],
+        "originalSize": "5712x4284"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "esterni / vista",
+        "status": "non assegnata a una camera",
+        "basis": "Booking: foto generale della struttura"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "brand/logo-la-terrazza",
+      "file": "src/assets/brand/logo-la-terrazza.jpg",
+      "width": 1431,
+      "height": 1944,
+      "bytes": 150298,
+      "sha256": "17241a3ed393936b7bfb0bccd21e507a15e91d15f8a118739d17a39c7e68cc10",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/888401732.jpg?k=26c06a6b692c6d165c8ca35c24d80811181986fb8dbcefa89d533afb8f4d80f4&o=",
+        "photoId": "888401732",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [],
+        "originalSize": "1431x1944"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "marchio",
+        "status": "verificata",
+        "basis": "Booking: immagine del logo pubblicata tra le foto della struttura"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "sala-comune/angolo-caffe",
+      "file": "src/assets/photos/sala-comune/angolo-caffe.jpg",
+      "width": 1920,
+      "height": 1280,
+      "bytes": 138511,
+      "sha256": "404f37307e706421ec839ec2a60de2ddbdc158c82bd1f04e647e0fb62b683f26",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/7eacaa2a-e4f0-4ff3-91e6-a34ebd274a58.jpeg?im_w=1920",
+        "photoUuid": "7eacaa2a-e4f0-4ff3-91e6-a34ebd274a58",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065687551",
+            "sectionOnSource": "Zona pranzo condivisa"
+          },
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072650886",
+            "sectionOnSource": "Foto aggiuntive"
+          }
+        ]
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "sala comune",
+        "status": "verificata",
+        "basis": "Airbnb: sezione «Zona pranzo condivisa» / Booking: foto della struttura; verifica visiva"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "sala-comune/angolo-caffe-tavolo",
+      "file": "src/assets/photos/sala-comune/angolo-caffe-tavolo.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 83013,
+      "sha256": "d0b8703b5b0e3f6ed97e44ba2b0da57d61e0e9f2315bcede8faa247141a4cf76",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/b2296ea2-4a92-43b8-a438-8fa44e8ff51d.jpeg?im_w=1440",
+        "photoUuid": "b2296ea2-4a92-43b8-a438-8fa44e8ff51d",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065693317",
+            "sectionOnSource": "Zona pranzo condivisa"
+          },
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072650898",
+            "sectionOnSource": "Foto aggiuntive"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513602",
+          "roomsOnSource": [],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": null,
+        "area": "sala comune",
+        "status": "verificata",
+        "basis": "Airbnb: sezione «Zona pranzo condivisa» / Booking: foto della struttura; verifica visiva"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "sala-comune/tavolo-finestra",
+      "file": "src/assets/photos/sala-comune/tavolo-finestra.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 78819,
+      "sha256": "42b11c8d0fb3aaafb4711283c7d5b69b048284bb373626dce46a5ccca614c38d",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/d7d461c7-7d78-4971-91a6-2fa985866c2f.jpeg?im_w=1440",
+        "photoUuid": "d7d461c7-7d78-4971-91a6-2fa985866c2f",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065693511",
+            "sectionOnSource": "Zona pranzo condivisa"
+          },
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072650900",
+            "sectionOnSource": "Zona pranzo"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513721",
+          "roomsOnSource": [],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": null,
+        "area": "sala comune",
+        "status": "verificata",
+        "basis": "Airbnb: sezione «Zona pranzo condivisa» / Booking: foto della struttura; verifica visiva"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "sala-comune/tavolo-orchidea",
+      "file": "src/assets/photos/sala-comune/tavolo-orchidea.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 111280,
+      "sha256": "b635e77f5ed1a5395819b62762392934d1eee7889e3493b3c3b09d17e18bb0f9",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/18e7a8cb-9024-47f4-8554-d2f4dbf9f5c2.jpeg?im_w=1440",
+        "photoUuid": "18e7a8cb-9024-47f4-8554-d2f4dbf9f5c2",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065693484",
+            "sectionOnSource": "Zona pranzo condivisa"
+          },
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072650899",
+            "sectionOnSource": "Zona pranzo"
+          }
+        ]
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "sala comune",
+        "status": "verificata",
+        "basis": "Airbnb: sezione «Zona pranzo condivisa» / Booking: foto della struttura; verifica visiva"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "sala-comune/orchidea-angolo-caffe",
+      "file": "src/assets/photos/sala-comune/orchidea-angolo-caffe.jpg",
+      "width": 1333,
+      "height": 2000,
+      "bytes": 119780,
+      "sha256": "ddf79ca9e758ea181f219776ff923e23a84322e92c155cb0b377afacd70637f2",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513517.jpg?k=bb0c9c99f98a3ec58b85bd6d2aaae53b3ed69bdb535a5cff8abb4a5f7a268778&o=",
+        "photoId": "618513517",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [],
+        "originalSize": "2640x3960"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "sala comune",
+        "status": "verificata",
+        "basis": "Airbnb: sezione «Zona pranzo condivisa» / Booking: foto della struttura; verifica visiva"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "bianca/letto-finestra",
+      "file": "src/assets/photos/bianca/letto-finestra.jpg",
+      "width": 1920,
+      "height": 1280,
+      "bytes": 129833,
+      "sha256": "31d4a85a3f7265773e4b4c1f965336d9d8e3ba7fbf2a5366bc6f96ecf4fe6c73",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/78374fd5-d0e2-44bd-af25-19025b8c0fcf.jpeg?im_w=1920",
+        "photoUuid": "78374fd5-d0e2-44bd-af25-19025b8c0fcf",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065689082",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "619291201",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        },
+        {
+          "site": "Booking.com",
+          "photoId": "618513709",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "bianca",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera bianca», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Matrimoniale con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "bianca/letto-fronte",
+      "file": "src/assets/photos/bianca/letto-fronte.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 52456,
+      "sha256": "57c3407abbb8166036f81d28af1ea49ed7962ee9de980376cf1f25d758b11399",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/b5dec7c8-5282-4da8-861b-3d24c7c7e764.jpeg?im_w=1440",
+        "photoUuid": "b5dec7c8-5282-4da8-861b-3d24c7c7e764",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065688907",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513495",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "bianca",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera bianca», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Matrimoniale con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "bianca/scrittoio-tv",
+      "file": "src/assets/photos/bianca/scrittoio-tv.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 83852,
+      "sha256": "6605606e5c2af809630ce41e250e285db02b35cfcbaba0e752ff760edb229f87",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/df00b28a-5999-4658-855a-40c6c63cc237.jpeg?im_w=1440",
+        "photoUuid": "df00b28a-5999-4658-855a-40c6c63cc237",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065689070",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "619291416",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        },
+        {
+          "site": "Booking.com",
+          "photoId": "618513452",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "bianca",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera bianca», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Matrimoniale con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "bianca/quadri",
+      "file": "src/assets/photos/bianca/quadri.jpg",
+      "width": 1920,
+      "height": 1440,
+      "bytes": 236017,
+      "sha256": "a069dbf78714914ee68e7206afabe4eea420b68e5cbc42e6c6db481a02a43e6d",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/5685ce1e-677f-4347-b441-df44258bfe9f.jpeg?im_w=1920",
+        "photoUuid": "5685ce1e-677f-4347-b441-df44258bfe9f",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065687630",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "619301049",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "bianca",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera bianca», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Matrimoniale con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "bianca/comodino",
+      "file": "src/assets/photos/bianca/comodino.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 68448,
+      "sha256": "4b378597fa78421d8500a5dfbeb3245132e4680df7a8a9791265949d57f338a9",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/ee2020a4-b7a8-40a8-9674-b70912d4b75a.jpeg?im_w=1440",
+        "photoUuid": "ee2020a4-b7a8-40a8-9674-b70912d4b75a",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065688950",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "619292970",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        },
+        {
+          "site": "Booking.com",
+          "photoId": "618513363",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "bianca",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera bianca», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Matrimoniale con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "bianca/portafinestra-giardino",
+      "file": "src/assets/photos/bianca/portafinestra-giardino.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 301703,
+      "sha256": "51e502a44b1617dda2b5c93fa234fb9a9be078a1ee28dfb8a4ee4289e99ad439",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/2e8dc729-70cc-40bb-b712-a6194cfb94a9.jpeg?im_w=1440",
+        "photoUuid": "2e8dc729-70cc-40bb-b712-a6194cfb94a9",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065689014",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513591",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "bianca",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera bianca», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Matrimoniale con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "bianca/bagno-lavabo-doccia",
+      "file": "src/assets/photos/bianca/bagno-lavabo-doccia.jpg",
+      "width": 1440,
+      "height": 2159,
+      "bytes": 57864,
+      "sha256": "95fd4e522266e861294686a54af2bb23dad67839a5b100962b06818ad212d7a0",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1331190131692021165/original/0cbb4b9e-2128-4657-a5fd-0bafd743ff8f.jpeg?im_w=1440",
+        "photoUuid": "0cbb4b9e-2128-4657-a5fd-0bafd743ff8f",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065688920",
+            "sectionOnSource": "Bagno completo"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "619292017",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        },
+        {
+          "site": "Booking.com",
+          "photoId": "618513462",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "bianca",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera bianca», sezione «Bagno completo»; stessa foto su Booking nella tipologia «Camera Matrimoniale con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "bianca/bagno",
+      "file": "src/assets/photos/bianca/bagno.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 134402,
+      "sha256": "238754177cd7430f93334fdd628926c73226288bab04cc69e55aab6432563f9e",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTMzMTE5MDEzMTY5MjAyMTE2NQ%3D%3D/original/0cd2c099-f24e-4f4b-80ea-4b6f02734ace.jpeg?im_w=1440",
+        "photoUuid": "0cd2c099-f24e-4f4b-80ea-4b6f02734ace",
+        "foundIn": [
+          {
+            "listing": "camera bianca",
+            "pageUrl": "https://www.airbnb.it/rooms/1331190131692021165",
+            "photoId": "2065822238",
+            "sectionOnSource": "Bagno completo"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513723",
+          "roomsOnSource": [
+            "Camera Matrimoniale con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "bianca",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera bianca», sezione «Bagno completo»; stessa foto su Booking nella tipologia «Camera Matrimoniale con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/letto-fronte",
+      "file": "src/assets/photos/gialla/letto-fronte.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 115613,
+      "sha256": "a57f634480ec0bdfb30e301d93d21c97cf3de07f497b753723a63a53a6279ef9",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/4273ae61-ad5a-4dab-949f-8a1689b138ea.jpeg?im_w=1440",
+        "photoUuid": "4273ae61-ad5a-4dab-949f-8a1689b138ea",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072660438",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513540",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/letto-sera",
+      "file": "src/assets/photos/gialla/letto-sera.jpg",
+      "width": 1440,
+      "height": 1920,
+      "bytes": 76615,
+      "sha256": "7ca3db6a1fa779200fdccc45d0bc07ab78cf39dec61b27b0c66a384ae2adf3db",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/6ca35a78-75b8-4184-8f33-2b34ce83991f.jpeg?im_w=1440",
+        "photoUuid": "6ca35a78-75b8-4184-8f33-2b34ce83991f",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072660993",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Camera da letto»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/letto-sera-orizzontale",
+      "file": "src/assets/photos/gialla/letto-sera-orizzontale.jpg",
+      "width": 2000,
+      "height": 1500,
+      "bytes": 161495,
+      "sha256": "6f91d1758c4252a2bb06a451990e662831cec599d6e4fdea8d17c050bb3d2c42",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/619293202.jpg?k=9e36cf1c8261e28d087eeda37953e3be2041dab3765dbe7d29892d74e5f32815&o=",
+        "photoId": "619293202",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Queen con Vista Giardino"
+        ],
+        "originalSize": "2856x2142"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/camera-luce",
+      "file": "src/assets/photos/gialla/camera-luce.jpg",
+      "width": 1284,
+      "height": 1926,
+      "bytes": 197914,
+      "sha256": "d1d2fd32ef58e5b72ad71b79f43a73ac122393497d291d717c497ae63a97dd98",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513679.jpg?k=a7d38e1fbe4a0ee516f62cc90a87c4f2164508d89832da579612c54242357b4c&o=",
+        "photoId": "618513679",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Queen con Vista Giardino"
+        ],
+        "originalSize": "1284x1926"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/lampada-parete-gialla",
+      "file": "src/assets/photos/gialla/lampada-parete-gialla.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 45633,
+      "sha256": "f6764d07c555e10ff8f49680731a847740e69c67598ff817a4fdc8b30509ec50",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/e3d65b3a-5482-4ca5-b4e5-6fe973950bed.jpeg?im_w=1440",
+        "photoUuid": "e3d65b3a-5482-4ca5-b4e5-6fe973950bed",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072656290",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513646",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/lampada-dettaglio",
+      "file": "src/assets/photos/gialla/lampada-dettaglio.jpg",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 173089,
+      "sha256": "25d7dac2fa8940a2c5756e9f3e918ce2e12432db43b95bf4f9c073ea8890a3a7",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513580.jpg?k=c238b9af4a5387aea262b1c98ef4c943161e6cd198bea456d1291643aa99e315&o=",
+        "photoId": "618513580",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Queen con Vista Giardino"
+        ],
+        "originalSize": "2856x2142"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/dettaglio-luce",
+      "file": "src/assets/photos/gialla/dettaglio-luce.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 34182,
+      "sha256": "c21fef51ca99de0237d33520eec4d0b12c40dff2c38b1a0258110d946d56f4a4",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/fa1663e5-5b06-4cc4-9d88-024e33b033a4.jpeg?im_w=1440",
+        "photoUuid": "fa1663e5-5b06-4cc4-9d88-024e33b033a4",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072656608",
+            "sectionOnSource": "Camera da letto"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "619293686",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Camera da letto»; stessa foto su Booking nella tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/camera-armadio-scrittoio",
+      "file": "src/assets/photos/gialla/camera-armadio-scrittoio.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 192342,
+      "sha256": "4990e9fcfaf82f4a95e9b3099736ac9cb86a7011da6673bda0ca14b41c85b417",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/4decc9a8-b0cc-40d0-82f3-4a9730b505ab.jpeg?im_w=1440",
+        "photoUuid": "4decc9a8-b0cc-40d0-82f3-4a9730b505ab",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072656664",
+            "sectionOnSource": "Foto aggiuntive"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "619293752",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        },
+        {
+          "site": "Booking.com",
+          "photoId": "618513525",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Foto aggiuntive»; stessa foto su Booking nella tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/scrittoio-poltroncina",
+      "file": "src/assets/photos/gialla/scrittoio-poltroncina.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 227315,
+      "sha256": "fee0ec7ce6c2b59453b64b3c8f6280abd2ca0816423471b4fbdd9dc561539b37",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/e51f4846-1e3d-4af5-b815-2d8455354a45.jpeg?im_w=1440",
+        "photoUuid": "e51f4846-1e3d-4af5-b815-2d8455354a45",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072656948",
+            "sectionOnSource": "Foto aggiuntive"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "619293859",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        },
+        {
+          "site": "Booking.com",
+          "photoId": "618513469",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Foto aggiuntive»; stessa foto su Booking nella tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/armadio-orchidea",
+      "file": "src/assets/photos/gialla/armadio-orchidea.jpg",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 104870,
+      "sha256": "da6c8850b8bd481ea796b21629cc6b8c04f39e93f83d04623714fd502b65686d",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/f8e84562-605c-4968-a308-d4903475b30a.jpeg?im_w=1440",
+        "photoUuid": "f8e84562-605c-4968-a308-d4903475b30a",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072656614",
+            "sectionOnSource": "Foto aggiuntive"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513649",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Foto aggiuntive»; stessa foto su Booking nella tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/portafinestra-giardino",
+      "file": "src/assets/photos/gialla/portafinestra-giardino.jpg",
+      "width": 1440,
+      "height": 2161,
+      "bytes": 245151,
+      "sha256": "6e76bdb4a71810dd5c4322a245c37a0af2807cccbc6ab1ed63cd207bb8bcc95f",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/750bcdd4-2e49-4c89-9ee0-bbf9a6f4220a.jpeg?im_w=1440",
+        "photoUuid": "750bcdd4-2e49-4c89-9ee0-bbf9a6f4220a",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072656916",
+            "sectionOnSource": "Foto aggiuntive"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513349",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Foto aggiuntive»; stessa foto su Booking nella tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "dettagli/dipinto-paesaggio",
+      "file": "src/assets/photos/dettagli/dipinto-paesaggio.jpg",
+      "width": 1920,
+      "height": 1440,
+      "bytes": 144593,
+      "sha256": "0a77fdcdbf0bf0d47c33735f097fcfaa63b24f32c2f5fcc7ed336a403c40c3e1",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/57672fa5-667d-47ba-aea8-020b7513e69d.jpeg?im_w=1920",
+        "photoUuid": "57672fa5-667d-47ba-aea8-020b7513e69d",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072660987",
+            "sectionOnSource": "Foto aggiuntive"
+          }
+        ]
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "dettagli",
+        "status": "non verificabile",
+        "basis": "Airbnb: caricata nell'annuncio «camera gialla» tra le «Foto aggiuntive»; la stanza in cui si trova non è verificabile, quindi non è assegnata"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "dettagli/dipinti-paesaggi",
+      "file": "src/assets/photos/dettagli/dipinti-paesaggi.jpg",
+      "width": 1440,
+      "height": 1920,
+      "bytes": 75549,
+      "sha256": "3dd1a52f53441168f29d5f9b12bd455f4882b27892293b41f414a466b6b6d782",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/373228cb-c198-4f7c-9b2a-e89c66b867f8.jpeg?im_w=1440",
+        "photoUuid": "373228cb-c198-4f7c-9b2a-e89c66b867f8",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072661650",
+            "sectionOnSource": "Foto aggiuntive"
+          }
+        ]
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": null,
+        "area": "dettagli",
+        "status": "non verificabile",
+        "basis": "Airbnb: caricata nell'annuncio «camera gialla» tra le «Foto aggiuntive»; la stanza in cui si trova non è verificabile, quindi non è assegnata"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "gialla/bagno",
+      "file": "src/assets/photos/gialla/bagno.jpg",
+      "width": 1440,
+      "height": 2158,
+      "bytes": 128032,
+      "sha256": "04513b896ba710baa97e6c1a9edc8e1a362ba5708644bf94692e68d4732bffc3",
+      "origin": {
+        "site": "Airbnb",
+        "imageUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-1338494390105397249/original/7a7467eb-3ba3-418e-a173-02e1151aa34d.jpeg?im_w=1440",
+        "photoUuid": "7a7467eb-3ba3-418e-a173-02e1151aa34d",
+        "foundIn": [
+          {
+            "listing": "camera gialla",
+            "pageUrl": "https://www.airbnb.it/rooms/1338494390105397249",
+            "photoId": "2072656743",
+            "sectionOnSource": "Bagno completo"
+          }
+        ]
+      },
+      "alsoSeenOn": [
+        {
+          "site": "Booking.com",
+          "photoId": "618513663",
+          "roomsOnSource": [
+            "Camera Queen con Vista Giardino"
+          ],
+          "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html"
+        }
+      ],
+      "association": {
+        "room": "gialla",
+        "status": "verificata",
+        "basis": "Airbnb: annuncio «camera gialla», sezione «Bagno completo»; stessa foto su Booking nella tipologia «Camera Queen con Vista Giardino»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/letto",
+      "file": "src/assets/photos/tripla-deluxe/letto.jpg",
+      "width": 1156,
+      "height": 1734,
+      "bytes": 168761,
+      "sha256": "d977322180cdc53de1e3408e369aa9b077d7c3ea6de07ee8c6d8a1fcb9d73d32",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/619294196.jpg?k=3411ada6dc57f65cff1de0cd29cdec8bc8c13d3bd8e2ded2b54c5c174987a9ac&o=",
+        "photoId": "619294196",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1156x1734"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/divano-finestra",
+      "file": "src/assets/photos/tripla-deluxe/divano-finestra.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 195786,
+      "sha256": "c1caa1dbfbf9d159f7a9ffd7a95cb365271f1ecd4c2f4fd076337ebe1f9e9496",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/619294145.jpg?k=ce7ab61f1a175a26192d315b1105b0d9e0f397544c6642e73076d84585082586&o=",
+        "photoId": "619294145",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/finestra-scrittoio",
+      "file": "src/assets/photos/tripla-deluxe/finestra-scrittoio.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 233980,
+      "sha256": "71579c9e4160bce6f18d6f65c9e62aad3746824b96337aa7b51d5b8ee38d4c8d",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513369.jpg?k=6c8a68cee0fefc2412c5b91415152ce9795a5dc71893fb5247b430635ddae72d&o=",
+        "photoId": "618513369",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/scrittoio-tv",
+      "file": "src/assets/photos/tripla-deluxe/scrittoio-tv.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 219586,
+      "sha256": "87e5c48f6b980838c677a52e16b4e00dab96589ca10614da104c19adde564e3f",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513565.jpg?k=ffb7f3113f565dbf41da0e350c332daae287e702f0d0b50ce95c04cfe69e4598&o=",
+        "photoId": "618513565",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/letto-dettaglio",
+      "file": "src/assets/photos/tripla-deluxe/letto-dettaglio.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 96997,
+      "sha256": "b44b2cbc410c5b9c054b8f85222d853a6c18eeaaff7ab146bd3ea09b8cfb4fbe",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513554.jpg?k=abbefda06a14c767f4b6795358710c61a948af704d27e363d54e5b87c6184451&o=",
+        "photoId": "618513554",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/lampada",
+      "file": "src/assets/photos/tripla-deluxe/lampada.jpg",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 181040,
+      "sha256": "65da343142a98dd3b0762c863012443b57cb0cbb3dd7c7fea4a450bf3b5857fd",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513485.jpg?k=885c3f39310e858d8a9326aa11149b9904eda8b25b3aa69b1d6aae3e54ee1b91&o=",
+        "photoId": "618513485",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "2016x1512"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/bagno-doccia",
+      "file": "src/assets/photos/tripla-deluxe/bagno-doccia.jpg",
+      "width": 1980,
+      "height": 1320,
+      "bytes": 126805,
+      "sha256": "cd498e387a4b9d5a2e04595852ea82bd56469e5b8676dad41133c75f3ef9abc1",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513588.jpg?k=3ea66087687af1c0bdddd2f4609c2128363f5491fa8d773fccea02f3cecf1cdd&o=",
+        "photoId": "618513588",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1980x1320"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/bagno-lavabo",
+      "file": "src/assets/photos/tripla-deluxe/bagno-lavabo.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 147064,
+      "sha256": "523de3f0250de95f92422879fc4d21fc64c53c85218e1cbd3c79993cee9bda5c",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513616.jpg?k=3cec6928c2516068fc5089328af55b843e5f4654877cecbe934553f5dab561b4&o=",
+        "photoId": "618513616",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/bagno-sanitari",
+      "file": "src/assets/photos/tripla-deluxe/bagno-sanitari.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 201543,
+      "sha256": "4eab3823dbcb81f8405092e951d97f4b48994c5b94516a256321ae19b6b961fb",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513724.jpg?k=6ba6d89351c2232a6cca0d8858ac38d73efdabea98c692cdf626162ffe0bcce2&o=",
+        "photoId": "618513724",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "tripla-deluxe/bagno-dettaglio",
+      "file": "src/assets/photos/tripla-deluxe/bagno-dettaglio.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 96460,
+      "sha256": "240c0d7c178ec90231ba9b3615c211602dedc066bf432a18387925b482a819cc",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513549.jpg?k=4e4c3d1c5a4ea5e9ddbd3770dfa88baacc00e7f51d9df7237e23f186ef52fe03&o=",
+        "photoId": "618513549",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Tripla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "tripla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Tripla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/letto-parete-verde",
+      "file": "src/assets/photos/quadrupla-deluxe/letto-parete-verde.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 167878,
+      "sha256": "903c298a70b1a85ba5e6a9f2d3fed8b099c6173632bb7b80966a2eac54829298",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/619295031.jpg?k=be498b3d7a6086f0d9795fa7916b1051e27784ed2780c14f63205f2c45e85776&o=",
+        "photoId": "619295031",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/letto-fronte",
+      "file": "src/assets/photos/quadrupla-deluxe/letto-fronte.jpg",
+      "width": 1333,
+      "height": 2000,
+      "bytes": 91393,
+      "sha256": "ac50de24aad7c00cf6470ca7f7e64054c55524757f840a58cf0f9249b9d52c0a",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513636.jpg?k=0d36a5eacb6afc1ac299dad41d2be49343e809ead2ef596d0a9ed5e2d8134708&o=",
+        "photoId": "618513636",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "1353x2030"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/letto-seconda-stanza",
+      "file": "src/assets/photos/quadrupla-deluxe/letto-seconda-stanza.jpg",
+      "width": 1333,
+      "height": 2000,
+      "bytes": 183995,
+      "sha256": "477db26b1567841393a7ef3c3c35175ed0e41f3b70826b97dec7a7d8d2badad4",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/619294775.jpg?k=2b00723155b271b6bb1856e752e580438d56ec300adfcb758d1487e42781a027&o=",
+        "photoId": "619294775",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "2640x3960"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/porte-scorrevoli-poltrona",
+      "file": "src/assets/photos/quadrupla-deluxe/porte-scorrevoli-poltrona.jpg",
+      "width": 1333,
+      "height": 2000,
+      "bytes": 195460,
+      "sha256": "224c738dd85682812dcb580e7c4b43fc5e5dd382b16a81f8f87d8722e17e97ff",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/619294883.jpg?k=7849cfb058e186903a6420ac1bce78c2861e3a560e4555f47e74270ce1ecd2e6&o=",
+        "photoId": "619294883",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "2640x3960"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/letto-dettaglio",
+      "file": "src/assets/photos/quadrupla-deluxe/letto-dettaglio.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 88566,
+      "sha256": "58402cd9236c1005ed925cf7371bf9e99fc58945fdfb85cb19428d8cb7831d17",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513246.jpg?k=4b923b0fabc65bc145157e0b6e508d6f5bf523340ccc9b1b6c10a3e2c24469cd&o=",
+        "photoId": "618513246",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/poltrona-tv",
+      "file": "src/assets/photos/quadrupla-deluxe/poltrona-tv.jpg",
+      "width": 1333,
+      "height": 2000,
+      "bytes": 110294,
+      "sha256": "d71ea871e7413591c3180abe3209f55a3c44c76a1e69ae312b10c3664fd6708e",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513596.jpg?k=32da642f520263380b30714474d3df9140a1f8abdbfbe745c1ae644fd5e0e247&o=",
+        "photoId": "618513596",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "2640x3960"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/scrittoio",
+      "file": "src/assets/photos/quadrupla-deluxe/scrittoio.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 178730,
+      "sha256": "161fca26b92b6c4107b138efa88f42b44ffe1f421b05b0332d3f0386a0415576",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513609.jpg?k=362135ece6fddd96a7eaa168904dd3b3270d51ef3e91dde34410637fc070bba7&o=",
+        "photoId": "618513609",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/quadri",
+      "file": "src/assets/photos/quadrupla-deluxe/quadri.jpg",
+      "width": 2000,
+      "height": 1500,
+      "bytes": 218128,
+      "sha256": "84ce8798a43ab4c85a7701ddaea746732b9168f9d7b155148636f409662823a8",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513497.jpg?k=eabebed3042accc87d74953f294cf357c149ee580af9279b7fff826e29c82286&o=",
+        "photoId": "618513497",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "2856x2142"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/finestra-vista",
+      "file": "src/assets/photos/quadrupla-deluxe/finestra-vista.jpg",
+      "width": 1289,
+      "height": 1934,
+      "bytes": 259559,
+      "sha256": "4904350b9581b3bb114809d1bf40dd8f693e3409836fa7b877c65e243503f43a",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513657.jpg?k=3ffd2c6cf8f349f3dcde81a46b1bd8c22ba7acdc2b19f31c928e3fd7dc522ab6&o=",
+        "photoId": "618513657",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "1289x1934"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/bagno-lavabo",
+      "file": "src/assets/photos/quadrupla-deluxe/bagno-lavabo.jpg",
+      "width": 1333,
+      "height": 2000,
+      "bytes": 128223,
+      "sha256": "31561fdd55fbc3324af8891d4aff626297e16a25bd5633442c6d1924bdd916fa",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/619294441.jpg?k=aa0bd8d3bbeaa1da3b78aea3c1175475e1b1bf44ce560d24f13313991606205c&o=",
+        "photoId": "619294441",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "2640x3960"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/bagno",
+      "file": "src/assets/photos/quadrupla-deluxe/bagno.jpg",
+      "width": 1320,
+      "height": 1980,
+      "bytes": 108644,
+      "sha256": "5194446cecf99fa10ef772cd6784d1cd13906254e9a3d18f5bc7d2eb035657b0",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513400.jpg?k=96984d36e8cee99324abdba060255d6f32d88a22cb85bd4203a5f13f9643b02a&o=",
+        "photoId": "618513400",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "1320x1980"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    },
+    {
+      "id": "quadrupla-deluxe/bagno-sanitari",
+      "file": "src/assets/photos/quadrupla-deluxe/bagno-sanitari.jpg",
+      "width": 1333,
+      "height": 2000,
+      "bytes": 103548,
+      "sha256": "4bcd80acf9b8bbd1906ae6ec4f5eba2a5ddff8cf51503b86ba79b49d5a34791f",
+      "origin": {
+        "site": "Booking.com",
+        "imageUrl": "https://cf.bstatic.com/xdata/images/hotel/max2000/618513480.jpg?k=3b92ab5620da493cb464984278bf2d11c8f23c87f4a82e611f7532f2cf021aec&o=",
+        "photoId": "618513480",
+        "pageUrl": "https://www.booking.com/hotel/it/la-terrazza-tivoli.it.html",
+        "roomsOnSource": [
+          "Camera Quadrupla Deluxe"
+        ],
+        "originalSize": "2640x3960"
+      },
+      "alsoSeenOn": [],
+      "association": {
+        "room": "quadrupla-deluxe",
+        "status": "verificata",
+        "basis": "Booking: foto associata alla tipologia «Camera Quadrupla Deluxe»"
+      },
+      "edits": "nessuna (file identico all'originale scaricato)"
+    }
+  ],
+  "notUsed": [
+    {
+      "what": "Viale alberato in autunno (Airbnb, foto aggiuntive; Booking photoId 618513504)",
+      "why": "ritrae auto parcheggiate, un furgone con insegna e un passante: esclusa per riservatezza"
+    }
+  ]
+}
