@@ -27,8 +27,10 @@ const a = t.a.rooms;
 
 <section class="a-section a-rooms" id={t.anchors.rooms} aria-labelledby="a-rooms-title">
   <div class="wrap a-section__head">
-    <p class="overline">{a.overline}</p>
-    <h2 class="a-title" id="a-rooms-title">{a.title}</h2>
+    <h2 class="a-title a-heading" id="a-rooms-title">
+      <span class="overline">{a.overline}</span>
+      <span>{a.title}</span>
+    </h2>
     <p class="a-section__intro">{a.intro}</p>
   </div>
 

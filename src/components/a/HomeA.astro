@@ -89,8 +89,10 @@ const groups: Record<string, PhotoId[]> = {
         <figcaption>{a.hero.caption}</figcaption>
       </figure>
       <div class="a-hero__text">
-        <p class="overline">{a.hero.overline}</p>
-        <h1 class="a-hero__title">{a.hero.title} <em>{a.hero.titleAccent}</em></h1>
+        <h1 class="a-hero__title a-heading">
+          <span class="overline">{a.hero.overline}</span>
+          <span>{a.hero.title} <em>{a.hero.titleAccent}</em></span>
+        </h1>
         <p class="a-hero__lead">{a.hero.lead}</p>
         <div class="a-hero__cta" data-dock-hide>
           <a class="btn btn--primary" href={`#${requestId}`}>{a.hero.ctaPrimary}</a>
@@ -108,8 +110,10 @@ const groups: Record<string, PhotoId[]> = {
   <section class="a-section a-house" id={t.anchors.house} aria-labelledby="a-house-title">
     <div class="wrap a-house__grid">
       <div class="a-house__intro">
-        <p class="overline">{a.house.overline}</p>
-        <h2 class="a-title" id="a-house-title">{a.house.title}</h2>
+        <h2 class="a-title a-heading" id="a-house-title">
+          <span class="overline">{a.house.overline}</span>
+          <span>{a.house.title}</span>
+        </h2>
         <p class="a-house__lead">{a.house.p1}</p>
         <p>{a.house.p2}</p>
         <ul class="a-facts">

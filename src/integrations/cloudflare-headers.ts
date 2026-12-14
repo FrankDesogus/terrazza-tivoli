@@ -3,7 +3,10 @@
  *
  * In modalità 'demo' aggiunge `X-Robots-Tag: noindex` a OGNI risposta
  * (pagine, immagini, font), in aggiunta al meta tag nelle pagine.
- * In modalità 'live' l'intestazione noindex NON viene scritta.
+ * In modalità 'live' l'intestazione noindex NON viene scritta per il dominio,
+ * ma resta sull'indirizzo `<progetto>.pages.dev` della produzione: altrimenti
+ * quell'indirizzo servirebbe una copia indicizzabile del sito (regola indicata
+ * nella documentazione Cloudflare Pages, «Headers»).
  *
  * Nota: `astro preview` non applica questo file; per provarlo in locale
  * servirebbe `wrangler pages dev dist` (vedi README).
@@ -25,6 +28,14 @@ export function buildHeadersFile(demo: boolean): string {
     '/*',
     ...everywhere.map((line) => `  ${line}`),
     '',
+    ...(demo
+      ? []
+      : [
+          '# Il sito vero è solo sul dominio: l\'indirizzo *.pages.dev resta fuori dai motori di ricerca.',
+          'https://:project.pages.dev/*',
+          '  X-Robots-Tag: noindex',
+          '',
+        ]),
     '# I file in /_astro/ hanno un nome che cambia a ogni modifica: si possono tenere in cache a lungo.',
     '/_astro/*',
     '  Cache-Control: public, max-age=31536000, immutable',

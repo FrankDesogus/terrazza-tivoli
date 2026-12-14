@@ -6,9 +6,9 @@ import type { it } from './it.ts';
 
 export const en: typeof it = {
   meta: {
-    title: 'La Terrazza · Rooms in Tivoli',
+    title: 'La Terrazza · Rooms in Tivoli near Rome, by Villa d’Este',
     description:
-      'Four rooms with private bathroom and outdoor space in Tivoli, close to the old town and Villa d’Este. Wi-Fi, air conditioning, Smart TV and a shared lounge.',
+      'Four rooms with private bathroom and outdoor space in Tivoli, near Rome, close to the old town and Villa d’Este. Wi-Fi, air conditioning, Smart TV and a shared lounge.',
     roomDescription: (room: string, kind: string) =>
       `${room} at La Terrazza, Tivoli: ${kind.toLowerCase()}, with private bathroom and outdoor space.`,
     privacyTitle: 'Privacy notice (draft) · La Terrazza',
@@ -284,7 +284,7 @@ export const en: typeof it = {
   // ───────────────────────── DEMO A ─────────────────────────
   a: {
     hero: {
-      overline: 'Rooms in Tivoli (Rome)',
+      overline: 'La Terrazza · Tivoli, near Rome',
       title: 'Your stay in Tivoli,',
       titleAccent: 'between garden and view.',
       lead: 'Four rooms with private bathroom and outdoor space, close to the old town.',

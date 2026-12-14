@@ -22,8 +22,10 @@ const groups: { title: string; items: ServiceItem[] }[] = [
 <section class="a-section a-services" id={t.anchors.services} aria-labelledby="a-services-title">
   <div class="wrap">
     <div class="a-section__head">
-      <p class="overline">{a.overline}</p>
-      <h2 class="a-title" id="a-services-title">{a.title}</h2>
+      <h2 class="a-title a-heading" id="a-services-title">
+        <span class="overline">{a.overline}</span>
+        <span>{a.title}</span>
+      </h2>
     </div>
 
     <div class="a-services__grid">

@@ -24,6 +24,9 @@ contengono versioni precedenti dei componenti condivisi. Per proseguire, partire
 dal rapporto di verifica aggiornato. Restano da scegliere la proposta definitiva e completare i dati
 elencati in `docs/DATI-MANCANTI.md`.
 
+**Proposta scelta: A** (13 dicembre 2026). Roadmap, flusso di lavoro, deploy, SEO e checklist di lancio sono in
+[`docs/00-INDICE.md`](docs/00-INDICE.md).
+
 **Le demo non sono pubblicate e non vanno indicizzate** (vedi la sezione 5). Le proposte si possono combinare:
 condividono dati, componenti e regole, cambia solo la veste (`src/components/<lettera>/` e
 `src/styles/<lettera>.css`).
@@ -58,7 +61,7 @@ npm run dev          # sviluppo: http://localhost:4321  (si aggiorna a ogni salv
 npm run build        # genera il sito nella cartella dist/
 npm run preview      # mostra dist/ su http://localhost:4321
 
-npm test             # prove della logica: calendario / iCal (calendari sintetici) e modulo di richiesta
+npm test             # prove della logica: calendario / iCal (calendari sintetici), modulo di richiesta, _headers
 npm run check        # controllo dei tipi + coerenza tra foto, manifest e testi alternativi
 npm run verify       # dopo la build: verifica nel browser e screenshot (richiede Google Chrome)
 ```
@@ -229,7 +232,8 @@ indicano nel modulo, e «Chiedi disponibilità» sotto il calendario porta al mo
 
 In modalità «live» viene generata **solo la proposta scelta**, direttamente alla radice (`/`, `/en/`, …):
 le altre demo e la pagina di confronto non esistono più nel sito, il nastro «Demo» sparisce, `noindex` non viene
-scritto né nelle pagine né in `_headers`, e compaiono `canonical`, `hreflang`, `sitemap.xml` e l'immagine di
+scritto né nelle pagine né in `_headers` (tranne che per l'indirizzo `*.pages.dev`, che resta fuori dai motori per
+non creare una copia del sito), e compaiono `canonical`, `hreflang`, `sitemap.xml` e l'immagine di
 anteprima per le condivisioni. Per tornare indietro basta rimettere `mode: 'demo'`.
 
 > Suggerimento: impostando le tre variabili **solo nell'ambiente «Production»** di Cloudflare Pages, le
@@ -256,8 +260,8 @@ indirizzo e dati della struttura saranno confermati.
 
    Non serve nessun adapter: il sito è interamente statico.
 3. **Indirizzo di prova.** Cloudflare assegna `nome-progetto.pages.dev`. Le anteprime dei rami ricevono da
-   Cloudflare un `noindex` automatico; l'indirizzo principale `*.pages.dev` no — per questo in modalità demo il
-   progetto lo aggiunge da sé. Per mostrare la demo solo a chi si vuole si può valutare Cloudflare Access (condizioni non verificate in questa sede).
+   Cloudflare un `noindex` automatico; l'indirizzo principale `*.pages.dev` no — per questo il progetto lo aggiunge da sé:
+   in demo a tutto il sito, in live solo a `*.pages.dev`. Per mostrare la demo solo a chi si vuole si può valutare Cloudflare Access (condizioni non verificate in questa sede).
 4. **Dominio.** *Custom domains* → *Set up a domain*. Per il dominio «nudo» (`dominio.it`) Cloudflare richiede
    che il DNS del dominio sia gestito da Cloudflare (cambio dei nameserver presso il registrar); per un
    sottodominio come `www` basta un record CNAME verso `nome-progetto.pages.dev`. Il certificato HTTPS è incluso.
