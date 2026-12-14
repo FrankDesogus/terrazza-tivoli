@@ -104,11 +104,25 @@
 }
 
 .theme-a .overline {
+  font-family: var(--font-body);
   font-size: 0.75rem;
+  font-style: normal;
   font-weight: 600;
+  line-height: 1.6;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  text-wrap: wrap;
   color: var(--accent-strong);
+}
+
+/*
+ * Titolo con occhiello: l'occhiello («Come arrivare», «Le camere»…) sta DENTRO
+ * l'intestazione, così titolo e lettori di schermo dicono di che sezione si tratta.
+ * Aspetto invariato: la distanza tra occhiello e titolo è quella del contenitore.
+ */
+.theme-a .a-heading {
+  display: grid;
+  gap: inherit;
 }
 
 .theme-a .on-dark .overline {

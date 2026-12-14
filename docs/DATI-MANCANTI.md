@@ -1,6 +1,6 @@
 # Dati mancanti e dati da confermare
 
-Aggiornato al 14 novembre 2026. Tutto ciò che segue si inserisce in **`src/config/site.ts`** (contatti, indirizzo,
+Aggiornato al 14 dicembre 2026 (aggiunta la sezione F). Tutto ciò che segue si inserisce in **`src/config/site.ts`** (contatti, indirizzo,
 dati legali), salvo dove indicato. Finché un dato manca il sito lo mostra come «Demo» o «da completare»: nessun
 numero, indirizzo o nome è stato inventato o ricavato da strutture omonime o dal mittente dei messaggi.
 
@@ -30,7 +30,7 @@ Sono già in configurazione, ma marcati come non confermati.
 | --- | --- | --- | --- |
 | Indirizzo | Vicolo Nicolò Arnaldi, 4 – 00019 Tivoli (RM) | scheda Booking | **non compare**: solo «Tivoli (RM)», nessun link alle mappe |
 | CIN | IT058104C2QKFZSOT8 | Airbnb («Dati di registrazione», entrambi gli annunci) e Booking («Numero di licenza») | nel piè di pagina, con l'etichetta «da confermare» |
-| Codice regionale | 058104-LOC-00025 | scheda Booking | nel piè di pagina, «da confermare»; in modalità live compare solo se confermato |
+| Codice regionale | 058104-LOC-00025 | scheda Booking | nel piè di pagina, «da confermare»; in modalità live compare solo se confermato. «LOC» fa pensare a una locazione turistica: vedi F.1 |
 | Check-in / check-out | 15:00–20:00 / entro le 11:00 | Booking e Airbnb, coincidenti | nei servizi |
 | Lingue parlate | italiano, inglese, spagnolo | Booking e profilo Airbnb | nei contatti e nei servizi |
 | Superfici | 15, 22, 25 e 35 m² | schede camera Booking | nelle camere |
@@ -102,3 +102,20 @@ corregge il numero, ma avvisa e propone le camere adatte.
 - **Feed iCal** di ogni camera, per collegare il calendario reale (`CALENDARIO-ICAL.md`).
 - **Testo sulla scheda Google** (`address.mapsQuery`), se si vuole che «Apri in Mappe» porti alla scheda della
   struttura invece che all'indirizzo.
+
+## F. Accoglienza e prenotazione diretta (aggiunte il 14 dicembre 2026)
+
+Non bloccano la build, ma decidono la strategia locale e che cosa succede dopo una richiesta. Vanno nello **stesso
+messaggio** al proprietario delle sezioni precedenti (testo pronto in `MESSAGGIO-PROPRIETARIO.md`). Le ragioni sono in `05-SEO.md` §2 e §6; finché non c'è una
+risposta, sul sito non compare nulla.
+
+| # | Tema | Perché serve | Domanda per il proprietario |
+| --- | --- | --- | --- |
+| F.1 | **Tipo di struttura** | Il codice regionale contiene «LOC», che fa pensare a una locazione turistica (da confermare). Google non ammette schede per case vacanza e immobili in affitto; le strutture ricettive con accoglienza di persona sì. Il tipo decide anche le parole del sito e il tipo nei dati strutturati | Che tipo di struttura risulta dalla licenza (affittacamere, B&B, locazione turistica…)? All'arrivo c'è qualcuno di persona? |
+| F.2 | **Scheda su Google Maps** | Può esistere già, creata dai dati dei portali: in quel caso si rivendica, non si duplica | Avete già una scheda su Google o Google Maps? Chi la gestisce? |
+| F.3 | **Vantaggio diretto** | Chi arriva da Booking ha già «prenota con un clic»: senza un motivo concreto non scrive | Che cosa offrite a chi prenota direttamente (prezzo migliore, cancellazione più flessibile, check-out più tardi…)? Si può scrivere sul sito? |
+| F.4 | **Tempi di risposta** | Chi scrive vuole sapere quando avrà una risposta | Entro quanto rispondete di solito? Si può scrivere sul sito? |
+| F.5 | **Conferma della prenotazione diretta** | Il sito promette «ci mettiamo d'accordo direttamente» | Come confermate (caparra, bonifico, altro)? Con quali condizioni di cancellazione? |
+| F.6 | **Date sui portali** | Evitare di vendere due volte la stessa camera | Come bloccate le date su Booking e Airbnb quando arriva una prenotazione diretta? Usate un channel manager o la sincronizzazione dei calendari? |
+| F.7 | **WhatsApp Business** | Messaggio di benvenuto, risposte rapide in italiano e inglese, etichetta «dal sito» per contare le richieste senza tracciare i visitatori | Usate WhatsApp Business o l'app normale? Il numero sarà lo stesso indicato sul sito? |
+| F.8 | **Ospiti tipici** | Orienta i testi e le eventuali pagine nuove | Chi viene di solito (coppie, famiglie, gruppi, lavoro, eventi) e perché? |

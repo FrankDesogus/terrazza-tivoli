@@ -17,8 +17,10 @@ const a = t.a.availability;
 <section class="a-section a-availability" id={t.anchors.availability} aria-labelledby="a-availability-title">
   <div class="wrap a-availability__grid">
     <div class="a-availability__intro">
-      <p class="overline">{a.overline}</p>
-      <h2 class="a-title" id="a-availability-title">{a.title}</h2>
+      <h2 class="a-title a-heading" id="a-availability-title">
+        <span class="overline">{a.overline}</span>
+        <span>{a.title}</span>
+      </h2>
       <p>{a.text}</p>
       <p class="a-availability__small">{t.contact.noBooking}</p>
     </div>

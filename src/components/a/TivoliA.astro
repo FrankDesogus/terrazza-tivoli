@@ -26,8 +26,10 @@ const ways: { icon: IconName; title: string; text: string }[] = [
 <section class="a-section a-tivoli on-dark" id={t.anchors.tivoli} aria-labelledby="a-tivoli-title">
   <div class="wrap a-tivoli__grid">
     <div class="a-tivoli__intro">
-      <p class="overline">{a.tivoli.overline}</p>
-      <h2 class="a-title" id="a-tivoli-title">{a.tivoli.title}</h2>
+      <h2 class="a-title a-heading" id="a-tivoli-title">
+        <span class="overline">{a.tivoli.overline}</span>
+        <span>{a.tivoli.title}</span>
+      </h2>
       <p class="a-tivoli__text">{a.tivoli.text}</p>
     </div>
 
@@ -55,8 +57,10 @@ const ways: { icon: IconName; title: string; text: string }[] = [
 <section class="a-section a-directions" id={t.anchors.directions} aria-labelledby="a-directions-title">
   <div class="wrap">
     <div class="a-section__head">
-      <p class="overline">{a.directions.overline}</p>
-      <h2 class="a-title" id="a-directions-title">{a.directions.title}</h2>
+      <h2 class="a-title a-heading" id="a-directions-title">
+        <span class="overline">{a.directions.overline}</span>
+        <span>{a.directions.title}</span>
+      </h2>
     </div>
 
     <div class="a-directions__grid">

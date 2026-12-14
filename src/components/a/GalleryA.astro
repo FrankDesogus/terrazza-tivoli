@@ -18,8 +18,10 @@ const a = t.a.gallery;
 <section class="a-section a-gallery" id={t.anchors.gallery} aria-labelledby="a-gallery-title">
   <div class="wrap">
     <div class="a-section__head">
-      <p class="overline">{a.overline}</p>
-      <h2 class="a-title" id="a-gallery-title">{a.title}</h2>
+      <h2 class="a-title a-heading" id="a-gallery-title">
+        <span class="overline">{a.overline}</span>
+        <span>{a.title}</span>
+      </h2>
       <p class="a-section__intro">{t.gallery.hint}</p>
     </div>
 

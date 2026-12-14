@@ -12,7 +12,7 @@
  */
 export const it = {
   meta: {
-    title: 'La Terrazza · Camere a Tivoli',
+    title: 'La Terrazza · Camere a Tivoli vicino a Villa d’Este',
     description:
       'Quattro camere con bagno privato e spazio esterno a Tivoli, vicino al centro storico e a Villa d’Este. Wi-Fi, aria condizionata, Smart TV e sala comune.',
     roomDescription: (room: string, kind: string) =>
@@ -295,7 +295,7 @@ export const it = {
   // ───────────────────────── DEMO A ─────────────────────────
   a: {
     hero: {
-      overline: 'Camere a Tivoli (Roma)',
+      overline: 'La Terrazza · Tivoli (Roma)',
       title: 'Il tuo soggiorno a Tivoli,',
       titleAccent: 'tra giardino e panorama.',
       lead: 'Quattro camere con bagno privato e spazio all’aperto, vicino al centro storico.',

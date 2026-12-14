@@ -19,8 +19,10 @@ const a = t.a.contact;
 <section class="a-section a-contact on-dark" id={t.anchors.contact} aria-labelledby="a-contact-title" data-dock-hide>
   <div class="wrap a-contact__grid">
     <div class="a-contact__intro">
-      <p class="overline">{a.overline}</p>
-      <h2 class="a-title" id="a-contact-title">{a.title}</h2>
+      <h2 class="a-title a-heading" id="a-contact-title">
+        <span class="overline">{a.overline}</span>
+        <span>{a.title}</span>
+      </h2>
       <p class="a-contact__text">{a.text}</p>
       <ContactButtons lang={lang} withNote withEmail showNumber id="contatti-a" />
       <p class="a-contact__small">{t.contact.noBooking}</p>

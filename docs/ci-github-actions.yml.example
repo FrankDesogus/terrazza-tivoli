@@ -1,0 +1,38 @@
+name: Controlli
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controlli-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualita:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tipi e coerenza foto/manifest
+        run: npm run check
+
+      - name: Prove della logica
+        run: npm test
+
+      # Build in modalità demo (nessun dato reale necessario).
+      # La verifica nel browser (npm run verify) resta manuale: vedi docs/03-WORKFLOW.md.
+      - name: Build
+        run: npm run build
